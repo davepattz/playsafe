@@ -222,6 +222,132 @@ export const newsArticles: NewsArticle[] = [
       },
     ],
   },
+  {
+    slug: "is-star-wars-galactic-racer-safe-for-kids",
+    disqusIdentifier: "blog-star-wars-galactic-racer-parents-guide",
+    title: "Is STAR WARS: Galactic Racer Safe for Kids? Our Parent's Guide and Review",
+    publishedAt: "2026-10-06",
+    imageUrl: "/news/star-wars-galactic-racer.jpg",
+    imageAlt: "Thumbnail from the official Star Wars: Galactic Racer launch trailer",
+    openingSentence: "High-speed racing, spectacular environments and a galaxy full of competition. But is this Star Wars adventure suitable for younger players?",
+    sections: [
+      {
+        body: [
+          "For generations, Star Wars has captured the imagination of children and adults alike. From lightsaber battles to the iconic podracing sequences, the franchise has introduced audiences to some of science fiction's most memorable adventures.",
+          "**STAR WARS: Galactic Racer**, developed by Fuse Games and released on [6 October 2026](https://www.starwars.com/news/star-wars-galactic-racer-reveal-trailer), brings the excitement of futuristic racing to a new generation of players.",
+          "But beneath its familiar Star Wars branding is a competitive racing game featuring aggressive driving, underground gambling themes and online multiplayer.",
+          "So, is it a suitable choice for children?",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Watch the launch trailer",
+        body: "",
+        youtubeUrl: "https://www.youtube.com/watch?v=pR-V3j-sc7s",
+      },
+      {
+        heading: "Racing in a Galaxy Far, Far Away",
+        body: [
+          "Set after the fall of the Empire, Galactic Racer introduces players to an unofficial racing league operating in the Outer Rim.",
+          "Players take on the role of Shade, a racer seeking revenge and recognition, competing across dangerous circuits in a variety of futuristic vehicles, including podracers, speeder bikes and landspeeders.",
+          "Unlike traditional racing games, Galactic Racer encourages physical competition between vehicles. Players can collide with opponents and attempt to eliminate rivals from races.",
+          "The game combines vehicle customisation, strategic decision-making and an ongoing campaign with high-speed action.",
+          "It's an exciting premise for young Star Wars fans, although the experience is considerably more intense than family-oriented racing games such as Mario Kart.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Is STAR WARS: Galactic Racer Safe for Children?",
+        body: [
+          "**PlaySafe's assessment identified several potential concerns that parents should consider before allowing their children to play.**",
+          "Official age classifications vary considerably between regions:",
+          "- **Australia:** [PG](https://www.classification.gov.au/titles/star-wars-galactic-racertm-0)\n- **Europe:** PEGI 12\n- **Germany:** USK 6\n- **Saudi Arabia:** 12\n- **South Korea:** 15\n- **Taiwan:** 12+",
+          "Australia's PG classification is relatively accessible, but the European PEGI 12 rating suggests that some elements may be better suited to older children.",
+          "The primary concerns identified by PlaySafe include:",
+          "- Violence and aggressive competition\n- Coarse language\n- Gambling themes\n- Online interaction\n- Additional purchases",
+          "Parents should look beyond the Star Wars branding and consider these individual elements when deciding whether the game is appropriate.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Violence and Aggressive Racing",
+        body: [
+          "While Galactic Racer is primarily a racing game, combat between vehicles forms part of its gameplay.",
+          "Players are encouraged to drive aggressively, damage competing vehicles and use collisions to gain an advantage.",
+          "The violence appears to be predominantly centred around fictional vehicle combat rather than direct combat between characters.",
+          "PlaySafe did not identify evidence of graphic violence or gore in the available game information. However, this does not guarantee that such content is entirely absent.",
+          "Children who are comfortable with action-packed Star Wars movies and competitive racing games may find the intensity manageable. More sensitive children could find the collisions, destruction and constant pressure overwhelming.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Gambling Themes",
+        body: [
+          "One of the less obvious concerns is the game's underground racing setting.",
+          "The fictional racing league operates within a world where gambling, criminal organisations, reputation and financial rewards are part of the surrounding culture.",
+          "The Australian PG classification lists mild gambling themes, mild drug references and scary scenes.",
+          "It is important to distinguish between gambling references within a fictional storyline and actual gambling mechanics involving real money.",
+          "The available information does not establish that players can gamble with real money, but parents concerned about the normalisation of gambling should be aware of its presence within the game's narrative.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Online Multiplayer and Safety",
+        body: [
+          "Galactic Racer offers both a single-player campaign and competitive online multiplayer, including cross-platform play.",
+          "While online racing can be an enjoyable social experience, it introduces additional considerations for younger players, particularly when competing against strangers.",
+          "Parents should investigate the game's communication features, privacy settings and available multiplayer restrictions before enabling online play.",
+          "The available information does not fully establish what voice or text communication options are available.",
+          "Fortunately, the single-player campaign offers an alternative for families who prefer to avoid online interaction altogether.",
+          "For younger children, starting with single-player mode would be our preferred approach.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "In-Game Purchases and Additional Content",
+        body: [
+          "The game is available in Standard and Deluxe editions, with additional downloadable content also available for purchase.",
+          "The Deluxe content includes exclusive vehicles, vehicle designs, racing challenges, multiplayer profile customisation and a digital art book.",
+          "Official classifications also identify in-game purchases as a consideration.",
+          "However, the available evidence does not establish whether the game contains repeatable microtransactions, premium currencies or randomised paid rewards.",
+          "Parents should enable purchase restrictions where appropriate and explain to children that additional content may cost real money.",
+          "The Standard Edition may be a sensible starting point for families.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Are There Positive Gameplay Benefits?",
+        body: [
+          "Despite its more mature themes, Galactic Racer offers several opportunities for players to develop and practise useful gaming skills.",
+          "High-speed racing can involve hand-eye coordination, concentration, reaction timing and spatial awareness.",
+          "Vehicle customisation and different handling characteristics may also encourage experimentation, strategic thinking and problem-solving.",
+          "Learning racing circuits and improving performance over time can reward patience, practice and persistence.",
+          "These are potential benefits of the gameplay rather than proven educational outcomes. Galactic Racer is designed primarily for entertainment, not as an educational experience.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "What Should Parents Consider?",
+        body: [
+          "Galactic Racer is likely to appeal most to children who already enjoy racing games, science fiction and competitive challenges.",
+          "Its fast-paced gameplay and aggressive opponents may lead to frustration, especially for younger or inexperienced players.",
+          "The revenge-driven storyline and underground racing culture also give the game a more mature atmosphere than many other Star Wars titles aimed at children.",
+          "Parents of younger players may wish to watch some gameplay first, supervise initial sessions and establish clear boundaries around online play and spending.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "PlaySafe's Recommendation",
+        body: [
+          "**Recommended with parental guidance — particularly for children aged 12 and older.**",
+          "STAR WARS: Galactic Racer offers an appealing combination of imaginative science fiction, competitive racing and vehicle customisation.",
+          "While Australia’s PG classification means some younger children may find the game suitable with parental guidance, we would generally recommend it for ages 12 and above, taking into account its combat-focused racing, gambling references and online features.",
+          "For children aged 8–11 who are experienced gamers and enthusiastic Star Wars fans, supervised single-player sessions may be appropriate, depending on their maturity and individual sensitivities.",
+          "For younger children, gentler racing alternatives such as Mario Kart or LEGO 2K Drive may offer a more accessible introduction to the genre, although parents should review their online and spending features separately.",
+          "Galactic Racer isn't necessarily an unsuitable game for children, but it is one where how a child plays matters almost as much as what they play.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Check the Full Safety Report",
+        body: [
+          "Want to know more before deciding?",
+          "[View the full STAR WARS: Galactic Racer safety report on PlaySafe.games](/games/4078430/star-wars-galactic-racertm) for age classifications, content considerations, gameplay features, online safety and spending information.",
+          "*About this review: This is an evidence-based parental safety review using available game information, official classification information reported by Steam and PlaySafe's assessment. It is not a hands-on gameplay review. PlaySafe's recommended age is editorial guidance, not an official classification.*",
+        ].join("\n\n"),
+      },
+    ],
+  },
 ];
 
 export function getAllNewsArticles() {

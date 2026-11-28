@@ -65,7 +65,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
 }) {
   const coverage = reportCoverage(game, sources);
   const overview = reportOverviewStatus(assessment.categories, coverage);
-  const features = positiveGameplayFeatures(game.tags, assessment.categories);
+  const features = positiveGameplayFeatures(assessment.categories);
   const positiveFinding = assessment.categories.find(({ category }) => category === "positive");
   const modes = steamGameModes(game);
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
@@ -141,7 +141,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         </ul> : <p className="text-sm text-[#514960]">No game modes are listed in the available Steam data.</p>}
       </ReportSection>
       <ReportSection id="positive" title="Positive gameplay features">
-        <p className="mb-4 text-sm text-[#514960]">Steam’s feature listings and community tags can point to creative play, learning, exploration, problem-solving or local play. However, these features can coexist with content concerns.</p>
+        <p className="mb-4 text-sm text-[#514960]">Select a feature for a brief explanation.</p>
         <PositiveFeatureChips features={features} />
         {!!positiveFinding?.evidence.length && <ReportEvidence evidence={positiveFinding.evidence}
           coverage={reportFinding(positiveFinding, coverage).evidenceCoverage} />}

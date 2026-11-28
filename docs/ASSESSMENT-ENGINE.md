@@ -26,7 +26,7 @@ On 25 November 2026 the live English tag catalogue had 446 entries and version h
 | Online interaction | Online Co-op tag, listed online multiplayer features, or explicit interaction or chat advice. Generic multiplayer, local play and LAN alone leave online interaction unknown. |
 | User-generated content and modifications | Steam Workshop, explicit user-generated content disclosures, or the Moddable tag |
 | In-game purchases | Listed in-app purchases or explicit purchase disclosures. The rules require affirmative evidence for paid random items. |
-| Positive gameplay and educational features | Education, Language Learning, Puzzle, Relaxing and Local Co-Op tags, or listed shared/split-screen play. These identify gameplay features and do not verify educational outcomes. |
+| Positive gameplay and educational features | Described mechanics such as solving puzzles, customising equipment, practising spelling or managing resources. An explicit co-op listing supports cooperation. |
 
 Findings use four states.
 
@@ -41,7 +41,9 @@ Known board authorities and Steam-generated identifiers (`steam_*`) are reported
 
 ## Coverage and limitations
 
-Steam's developer notes and rating advice are processed with bounded phrase matches. The engine skips clauses with clear negation markers and avoids free text from titles, marketing descriptions, and genre labels. Mixed or ambiguous text may go unflagged. Publisher wording, locale, and edition can differ. No matching evidence is a coverage result and does not establish absence.
+Safety rules process Steam's mature-content notes and rating advice with bounded phrase matches and skip clauses with clear negation. Their evidence comes from the safety sources listed above.
+
+Positive gameplay rules look for specific mechanics in the developer's short description and About This Game copy. Steam's explicit co-op listings can establish cooperation. Selected community tags such as Building, Puzzle and Relaxing can support their own findings. Tags such as Tactical and Co-op require developer or structured evidence for the same feature. Evidence for equivalent features is grouped under one chip and labelled by source. Publisher wording, locale and edition can affect which mechanics are identified. Positive features are independent of safety findings.
 
 The numeric descriptor labels come from Valve's published five-category UGC descriptor enum. The live Store samples exposed IDs 1, 2 and 5. IDs 3 and 4 are based on the enum and were exercised with fixtures. Valve documents this enum for UGC, so applying it to Store payloads is an assumption. Unknown IDs are preserved in coverage and do not produce a category finding. The combined violence-or-gore ID cannot distinguish the two. [Valve Steamworks descriptor enum](https://partner.steamgames.com/doc/api/ISteamUGC#EUGCContentDescriptorID)
 

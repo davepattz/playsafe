@@ -49,7 +49,7 @@ export type AssessmentRules = {
 };
 
 export const ASSESSMENT_RULES: AssessmentRules = {
-  version: "1.1.0",
+  version: "1.3.0",
   tags: {
     4667: { category: "violence", label: "Violent", state: "potential_concern" },
     4345: { category: "graphicViolence", label: "Gore", state: "potential_concern" },
@@ -62,11 +62,6 @@ export const ASSESSMENT_RULES: AssessmentRules = {
     16250: { category: "gambling", label: "Gambling", state: "potential_concern" },
     3843: { category: "onlineInteraction", label: "Online Co-Op", state: "potential_concern" },
     1669: { category: "userContent", label: "Moddable", state: "potential_concern" },
-    1036: { category: "positive", label: "Education", state: "no_concerns_identified" },
-    21635: { category: "positive", label: "Language Learning", state: "no_concerns_identified" },
-    1654: { category: "positive", label: "Relaxing", state: "no_concerns_identified" },
-    1664: { category: "positive", label: "Puzzle", state: "no_concerns_identified" },
-    3841: { category: "positive", label: "Local Co-Op", state: "no_concerns_identified" },
   },
   descriptors: {
     1: { category: "sexualContent", label: "Some nudity or sexual content", state: "potential_concern" },
@@ -76,14 +71,11 @@ export const ASSESSMENT_RULES: AssessmentRules = {
     5: { category: "matureThemes", label: "General mature content", state: "potential_concern" },
   },
   features: {
-    24: { category: "positive", label: "Shared/Split Screen", state: "no_concerns_identified" },
     27: { category: "onlineInteraction", label: "Cross-Platform Multiplayer", state: "potential_concern" },
     30: { category: "userContent", label: "Steam Workshop", state: "potential_concern" },
     35: { category: "purchases", label: "In-App Purchases", state: "potential_concern" },
     36: { category: "onlineInteraction", label: "Online PvP", state: "potential_concern" },
-    37: { category: "positive", label: "Shared/Split Screen PvP", state: "no_concerns_identified" },
     38: { category: "onlineInteraction", label: "Online Co-op", state: "potential_concern" },
-    39: { category: "positive", label: "Shared/Split Screen Co-op", state: "no_concerns_identified" },
     51: { category: "userContent", label: "Steam Workshop", state: "potential_concern" },
   },
   text: [

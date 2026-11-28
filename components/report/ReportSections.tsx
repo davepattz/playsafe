@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NONE_IDENTIFIED, REPORT_STATE_LABELS } from "@/lib/reportPresentation";
-import type { ReportState, reportFinding } from "@/lib/reportPresentation";
+import type { ReportState, positiveGameplayFeatures, reportFinding } from "@/lib/reportPresentation";
 import type { SteamAssessment } from "@/lib/assessmentEngine";
 
 type Category = SteamAssessment["categories"][number];
@@ -62,7 +62,8 @@ const sourceLabels: Record<Category["evidence"][number]["source"], string> = {
   steam_descriptor: "Steam content descriptor",
   steam_generated_rating: "Steam-generated rating",
   steam_feature: "Steam feature",
-  community_tag: "Community tag",
+  developer_description: "Steam developer description",
+  community_tag: "Steam community tag",
 };
 
 export function ReportStatus({ state, label = REPORT_STATE_LABELS[state], tooltip }: {
@@ -87,7 +88,7 @@ export function ReportSection({ id, title, children }: { id: string; title: stri
   </section>;
 }
 
-export function PositiveFeatureChips({ features }: { features: { label: string; description: string }[] }) {
+export function PositiveFeatureChips({ features }: { features: ReturnType<typeof positiveGameplayFeatures> }) {
   const empty = features.length === 0;
   return <ul aria-label="Gameplay feature explanations" className="flex flex-wrap items-start gap-2">
     {(empty ? [NONE_IDENTIFIED] : features).map(({ label, description }) => <li key={label} className="max-w-full">

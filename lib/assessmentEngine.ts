@@ -2,8 +2,11 @@ import type { SteamGameMetadata } from "./steamMetadata";
 import { ASSESSMENT_CATEGORIES, ASSESSMENT_RULES } from "./assessmentRules.ts";
 import type { AssessmentRules, AssessmentState, Category, Finding } from "./assessmentRules.ts";
 
+import { detectPositiveGameplay } from "./positiveGameplay.ts";
+import type { PositiveFeature } from "./positiveGameplay";
+
 type Source = "official_classification" | "developer_disclosure" | "steam_descriptor"
-  | "steam_generated_rating" | "steam_feature" | "community_tag" | "manual_review";
+  | "steam_generated_rating" | "steam_feature" | "community_tag" | "manual_review" | "developer_description";
 
 type Evidence = {
   source: Source;
@@ -11,6 +14,7 @@ type Evidence = {
   state: Finding;
   id?: number;
   weight?: number | null;
+  positiveFeature?: PositiveFeature;
   authority?: string;
   sourceName?: string;
   sourceUrl?: string;
@@ -30,6 +34,7 @@ type CategoryAssessment = {
 const sourceOrder: Record<Source, number> = {
   official_classification: 0,
   developer_disclosure: 1,
+  developer_description: 1,
   manual_review: 2,
   steam_descriptor: 3,
   steam_generated_rating: 4,
@@ -82,6 +87,7 @@ function assessCategory(category: Category, matches: Evidence[]): CategoryAssess
     const intro = {
       official_classification: "Classification board advice lists",
       developer_disclosure: "The developer disclosure mentions",
+      developer_description: "The developer describes",
       manual_review: "A documented review identifies",
       steam_descriptor: "Steam lists the content descriptor",
       steam_generated_rating: "Steam-generated rating advice lists",
@@ -125,6 +131,7 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
   }
 
   if (eligible) {
+    for (const item of detectPositiveGameplay(metadata)) add("positive", { ...item, state: "no_concerns_identified" });
     for (const { authority, descriptors } of officialClassifications) addText(descriptors, "official_classification", authority);
     for (const { authority, descriptors } of steamGeneratedRatings) addText(descriptors, "steam_generated_rating", authority);
     addText(metadata.developerMatureDisclosure ?? metadata.contentDescriptors?.notes ?? null, "developer_disclosure");
@@ -169,7 +176,7 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     if (finding.state === "insufficient_information" && unresolved.has(category)) finding.unresolvedMention = true;
     return finding;
   });
-  const concerns = categories.filter(({ state }) => state === "significant_concern" || state === "potential_concern");
+  const concerns = categories.filter(({ category, state }) => category !== "positive" && (state === "significant_concern" || state === "potential_concern"));
   const significant = concerns.filter(({ state }) => state === "significant_concern");
   const listed = (significant.length ? significant : concerns).slice(0, 3).map(({ label }) => label.toLowerCase()).join(", ");
   const unknownCount = categories.filter(({ state }) => state === "insufficient_information").length;

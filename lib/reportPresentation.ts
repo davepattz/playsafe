@@ -4,6 +4,9 @@ import type { MetadataSnapshot } from "./metadataCache";
 import { ASSESSMENT_RULES, ASSESSMENT_STATE_LABELS } from "./assessmentRules.ts";
 import type { AssessmentState, Category } from "./assessmentRules";
 
+import { POSITIVE_FEATURES } from "./positiveGameplay.ts";
+import type { PositiveFeature } from "./positiveGameplay";
+
 type UnresolvedState = "insufficient_information" | "not_mentioned" | "information_unavailable";
 export type ReportState = AssessmentState | UnresolvedState;
 export type AssessmentSources = Pick<MetadataSnapshot["sources"], "appdetails" | "getItems">;
@@ -18,7 +21,7 @@ export const REPORT_STATE_LABELS: Record<ReportState, string> = {
 
 export const NONE_IDENTIFIED = {
   label: "None identified",
-  description: "The available game information does not identify any specific positive gameplay features. This does not mean the game has no positive benefits.",
+  description: "No specific positive gameplay features were identified from the available game information.",
 };
 
 export const ONLINE_INTERACTION_EXPLANATION = "The available evidence suggests players may interact with other people online. Check who your child can play or communicate with and which privacy controls the game offers.";
@@ -47,12 +50,11 @@ export function reportCoverage(game: SteamGameMetadata, sources: AssessmentSourc
     return sources.appdetails && sources.getItems ? "not_mentioned" : "insufficient_information";
   };
   const content = coverage(advice || tags);
-  const gameplay = coverage(features || tags);
   return {
     violence: content, graphicViolence: content, strongLanguage: content, sexualContent: content,
     substances: content, horror: content, gambling: content, matureThemes: content,
     onlineInteraction: coverage(advice || features || tags), userContent: coverage(advice || features || tags),
-    purchases: coverage(advice || features), positive: gameplay,
+    purchases: coverage(advice || features), positive: coverage(Boolean(game.shortDescription || game.aboutTheGame) || features || tags),
   };
 }
 
@@ -103,49 +105,26 @@ export function reportOverviewStatus(categories: SteamAssessment["categories"], 
 }
 
 export function reportOverview(categories: SteamAssessment["categories"]) {
-  const significant = categories.filter(({ state }) => state === "significant_concern");
-  const potential = categories.filter(({ state }) => state === "potential_concern");
+  const significant = categories.filter(({ category, state }) => category !== "positive" && state === "significant_concern");
+  const potential = categories.filter(({ category, state }) => category !== "positive" && state === "potential_concern");
   return {
     status: significant.length ? "significant_concern" : potential.length ? "potential_concern" : "insufficient_information",
     concerns: [...significant, ...potential].slice(0, 4),
   } as const;
 }
 
-const positiveTagDescriptions = new Map([
-  ["Sandbox", "Players can choose their own goals, experiment or create at their own pace."],
-  ["Building", "Players can construct things such as buildings, bases or structures in the game world."],
-  ["Crafting", "Players combine materials to make items, tools or equipment."],
-  ["Education", "The game includes activities designed to teach or practise a subject or skill."],
-  ["Language Learning", "The game includes activities for practising a language."],
-  ["Exploration", "Players can discover places, paths or secrets in the game world."],
-  ["Puzzle", "Players solve challenges using clues, logic or experimentation."],
-  ["Local Co-Op", "Players in the same room can work together toward a shared goal."],
-  ["Local Multiplayer", "Players in the same room can play together. The game may support a shared screen, split screen or separate nearby devices."],
-  ["Split Screen", "Two or more players use the same display, with a separate view for each player."],
-  ["Relaxing", "Players on Steam describe the game as relaxing. How it feels can vary from player to player."],
-]);
-
-const positiveListedDescriptions = new Map([
-  ["Shared/Split Screen", "Players can use the same display. They may share one view or each have a separate view."],
-  ["Shared/Split Screen Co-op", "Players work together on one display, either sharing a view or using separate views."],
-  ["Shared/Split Screen PvP", "Players compete against each other on one display, either sharing a view or using separate views."],
-]);
-
-export function positiveSteamTags(tags: SteamGameMetadata["tags"]) {
-  return [...new Set(tags?.flatMap(({ name }) => name && positiveTagDescriptions.has(name) ? [name] : []))];
-}
-
-export function positiveGameplayFeatures(tags: SteamGameMetadata["tags"], findings: SteamAssessment["categories"]) {
-  const features = new Map<string, string>();
-  for (const tag of positiveSteamTags(tags)) {
-    const description = positiveTagDescriptions.get(tag);
-    if (description) features.set(tag, description);
+export function positiveGameplayFeatures(findings: SteamAssessment["categories"]) {
+  const byFeature = new Map<PositiveFeature, CategoryAssessment["evidence"]>();
+  for (const item of findings.find(({ category }) => category === "positive")?.evidence ?? []) {
+    if (!item.positiveFeature) continue;
+    const evidence = byFeature.get(item.positiveFeature) ?? [];
+    evidence.push(item);
+    byFeature.set(item.positiveFeature, evidence);
   }
-  for (const { label, source } of findings.find(({ category }) => category === "positive")?.evidence ?? []) {
-    const description = positiveListedDescriptions.get(label);
-    if (source === "steam_feature" && description) features.set(label, description);
-  }
-  return [...features].map(([label, description]) => ({ label, description }));
+  return [...byFeature].map(([feature, evidence]) => {
+    const [label, description] = POSITIVE_FEATURES[feature];
+    return { label, description, evidence };
+  });
 }
 
 const playModeDescriptions = new Map([
@@ -154,11 +133,11 @@ const playModeDescriptions = new Map([
   ["coop", "Players can work together toward a shared goal."],
   ["onlinecoop", "Players can work together over the internet."],
   ["onlinemultiplayer", "Two or more players can play together over the internet."],
-  ["localcoop", positiveTagDescriptions.get("Local Co-Op")!],
-  ["localmultiplayer", positiveTagDescriptions.get("Local Multiplayer")!],
-  ["shared/splitscreen", positiveListedDescriptions.get("Shared/Split Screen")!],
-  ["shared/splitscreencoop", positiveListedDescriptions.get("Shared/Split Screen Co-op")!],
-  ["shared/splitscreenpvp", positiveListedDescriptions.get("Shared/Split Screen PvP")!],
+  ["localcoop", "Players in the same room can work together toward a shared goal."],
+  ["localmultiplayer", "Players in the same room can play together."],
+  ["shared/splitscreen", "Players can use the same display. They may share one view or each have a separate view."],
+  ["shared/splitscreencoop", "Players work together on one display, either sharing a view or using separate views."],
+  ["shared/splitscreenpvp", "Players compete against each other on one display, either sharing a view or using separate views."],
   ["pvp", "Players can compete against each other."],
   ["onlinepvp", "Players can compete against each other over the internet."],
   ["localpvp", "Players in the same room can compete against each other."],

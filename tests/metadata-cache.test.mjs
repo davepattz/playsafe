@@ -150,3 +150,22 @@ test("reports regenerate from identical cached metadata when rules or overrides 
   assert.equal(before.categories.find(({ category }) => category === "violence").state, "potential_concern");
   assert.equal(after.categories.find(({ category }) => category === "violence").state, "significant_concern");
 });
+
+test("legacy Steam snapshots are reassessed without a version-driven upstream refresh", async () => {
+  const { cache, counts, setClock } = fixtures({
+    read: async () => record,
+    load: async () => ({ ...observation, metadata: { ...metadata, aboutTheGame: "Solve logic puzzles." } }),
+  });
+  const old = await cache(1);
+  const reassessed = assessSteamGame(old.snapshot.metadata, old.snapshot.retrieved_at);
+  assert.equal(reassessed.rulesVersion, ASSESSMENT_RULES.version);
+  assert.equal(reassessed.categories.find(({ category }) => category === "positive").evidence.length, 0);
+  assert.equal(counts().writes, 0);
+  assert.equal(old.diagnostics.refresh, "not_needed");
+
+  setClock(timestamp + 1001);
+  const fresh = await cache(1);
+  assert.equal(fresh.diagnostics.refresh, "stored");
+  assert.equal(assessSteamGame(fresh.snapshot.metadata, fresh.snapshot.retrieved_at)
+    .categories.find(({ category }) => category === "positive").evidence[0].positiveFeature, "problemSolving");
+});

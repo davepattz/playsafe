@@ -22,6 +22,8 @@ export function metadataCoverage(metadata: SteamGameMetadata, sources: MetadataS
   const coverage: Coverage = {};
   for (const [name, present] of Object.entries(sources)) if (present) coverage[`source:${name}`] = true;
   for (const [name, value] of Object.entries(metadata)) {
+    // Extended store copy is optional and may be removed without losing safety coverage.
+    if (name === "aboutTheGame") continue;
     if (value != null && (!Array.isArray(value) || value.length)) coverage[`field:${name}`] = true;
   }
   for (const rating of metadata.classifications ?? []) {

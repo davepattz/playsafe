@@ -11,6 +11,7 @@ const sources: Record<SteamAssessment["categories"][number]["evidence"][number][
   steam_descriptor: "Steam content descriptor",
   steam_generated_rating: "Steam-generated rating",
   steam_feature: "Steam feature",
+  developer_description: "Steam developer description",
   community_tag: "Community tag",
 };
 export default function AssessmentPanel({ assessment, game, sources: availability, showJson = false }: {

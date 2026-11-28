@@ -57,9 +57,10 @@ test("missing and empty fields stay insufficient across all categories", () => {
   assert.equal(result.rulesVersion, ASSESSMENT_RULES.version);
 });
 
-test("positive tags and their weights cannot cancel a mature disclosure", () => {
+test("confirmed positive features and community tag weights cannot cancel a mature disclosure", () => {
   const inputs = {
-    tags: [tag(1036, 10000), tag(4345, 1)],
+    tags: [{ ...tag(1036, 10000), name: "Education" }, tag(4345, 1)],
+    shortDescription: "Practise spelling in interactive exercises.",
     developerMatureDisclosure: "Includes intense violence and blood, strong language, and gore.",
   };
   const result = assess(inputs);

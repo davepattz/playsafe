@@ -22,6 +22,7 @@ export default function Methodology() {
       </ReportSection>
       <ReportSection id="rules" title="How findings are generated">
         <p className="leading-relaxed">Versioned rules identify potential or significant concerns using the available evidence. Classification advice and developer disclosures carry more weight than community tags. Tags alone cannot establish a significant concern. A documented game-specific review is shown with its reason and source.</p>
+        <p className="leading-relaxed">Positive gameplay features draw on Steam developer descriptions, supported features such as co-op modes, and selected community tags. Reports identify the source of each feature. These findings are independent of safety concerns.</p>
       </ReportSection>
       <ReportSection id="limits" title="What the report can tell you">
         <dl className="space-y-2 leading-relaxed">

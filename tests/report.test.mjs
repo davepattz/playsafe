@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { australianRatingLabel, positiveGameplayFeatures, positiveSteamTags, reportCoverage, reportFinding, reportOverview, reportOverviewStatus, steamGameModes } from "../lib/reportPresentation.ts";
+import { australianRatingLabel, positiveGameplayFeatures, reportCoverage, reportFinding, reportOverview, reportOverviewStatus, steamGameModes } from "../lib/reportPresentation.ts";
 import { assessSteamGame } from "../lib/assessmentEngine.ts";
 
 const completeSources = { appdetails: true, getItems: true };
@@ -43,7 +43,7 @@ test("cached Steam data distinguishes unidentified concerns from an empty featur
     assert.equal(categories[key].evidenceCoverage, "Relevant Steam data reviewed");
   }
   assert.equal(categories.positive.label, "None identified");
-  assert.equal(categories.positive.explanation, "The available game information does not identify any specific positive gameplay features. This does not mean the game has no positive benefits.");
+  assert.equal(categories.positive.explanation, "No specific positive gameplay features were identified from the available game information.");
   assert.equal(categories.positive.tooltip, undefined);
   assert.equal(overall.label, "No concerns flagged in available data");
 });
@@ -77,7 +77,7 @@ test("partial retrieval and unresolved mentions retain Insufficient information"
 test("supported concerns and positive findings keep their existing status even with partial coverage", () => {
   const { categories, overall } = present({
     ...cachedGame, developerMatureDisclosure: "Strong violence",
-    categories: [...cachedGame.categories, { id: 35, name: "In-App Purchases" }, { id: 24, name: "Shared/Split Screen" }],
+    categories: [...cachedGame.categories, { id: 35, name: "In-App Purchases" }, { id: 39, name: "Shared/Split Screen Co-op" }],
   }, { appdetails: true, getItems: false });
   assert.equal(categories.violence.label, "Significant concern");
   assert.equal(categories.purchases.label, "Potential concern");
@@ -85,7 +85,7 @@ test("supported concerns and positive findings keep their existing status even w
   assert.equal(categories.positive.tooltip, undefined);
   assert.deepEqual(categories.positive.explanationEvidence, {
     start: "Available evidence highlights ".length,
-    label: "Shared/Split Screen",
+    label: "Shared/Split Screen Co-op",
   });
   assert.equal(overall.label, "Significant concerns identified");
 });
@@ -126,44 +126,20 @@ test("positive or missing evidence cannot produce an overall clearance", () => {
   });
 });
 
-test("report shows only recognised positive tags and avoids duplicate or missing labels", () => {
-  assert.deepEqual(positiveSteamTags(null), []);
-  assert.deepEqual(positiveSteamTags([
-    { name: "Exploration" }, { name: "Exploration" }, { name: "Puzzle" }, { name: "Gore" }, { name: null },
-  ]), ["Exploration", "Puzzle"]);
-});
-
-test("gameplay explanations cover reported community tags and Steam-listed local features", () => {
+test("gameplay chips group evidence by feature and put the developer description first", () => {
   const game = {
     ...cachedGame,
-    tags: [
-      { name: "Sandbox" }, { name: "Local Multiplayer" }, { name: "Split Screen" },
-      { name: "Sandbox" }, { name: "Unsupported tag" },
-    ],
+    shortDescription: "Solve logic puzzles with friends. Work together to solve the challenges.",
+    tags: [{ id: 1664, name: "Puzzle" }, { id: 3810, name: "Sandbox" }],
     categories: [{ id: 39, name: "Shared/Split Screen Co-op" }],
   };
   const assessment = assessSteamGame(game, "2026-11-27");
-  const features = positiveGameplayFeatures(game.tags, assessment.categories);
-  assert.deepEqual(features.map(({ label }) => label), ["Sandbox", "Local Multiplayer", "Split Screen", "Shared/Split Screen Co-op"]);
-  assert.match(features[0].description, /choose their own goals/);
-  assert.match(features[1].description, /same room/);
-  assert.match(features[2].description, /separate view/);
-  assert.match(features[3].description, /work together/);
-  assert.deepEqual(positiveGameplayFeatures(null, []), []);
-});
-
-test("gameplay explanations only appear on reports for games that list those features", () => {
-  const fixtures = [
-    { tags: [{ name: "Sandbox" }], categories: null, expected: ["Sandbox"] },
-    { tags: null, categories: [{ id: 24, name: "Shared/Split Screen" }], expected: ["Shared/Split Screen"] },
-    { tags: [{ name: "Local Multiplayer" }], categories: null, expected: ["Local Multiplayer"] },
-    { tags: null, categories: null, expected: [] },
-  ];
-  fixtures.forEach(({ tags, categories, expected }, index) => {
-    const game = { ...cachedGame, appId: 1000 + index, tags, categories };
-    const assessment = assessSteamGame(game, "2026-11-27");
-    assert.deepEqual(positiveGameplayFeatures(game.tags, assessment.categories).map(({ label }) => label), expected);
-  });
+  const features = positiveGameplayFeatures(assessment.categories);
+  assert.deepEqual(features.map(({ label }) => label), ["Problem-solving", "Cooperation and teamwork", "Sandbox"]);
+  assert.match(features[0].description, /solve puzzles/);
+  assert.deepEqual(features[0].evidence.map(({ source }) => source), ["developer_description", "community_tag"]);
+  assert.deepEqual(features[1].evidence.map(({ source }) => source), ["developer_description", "steam_feature"]);
+  assert.deepEqual(positiveGameplayFeatures([]), []);
 });
 
 test("Australian rating formatting preserves unknown codes", () => {
