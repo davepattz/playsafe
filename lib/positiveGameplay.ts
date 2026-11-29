@@ -1,7 +1,9 @@
 import type { SteamGameMetadata } from "./steamMetadata";
 
 export const POSITIVE_FEATURES = {
-  creativity: ["Creativity", "Players can make or design their own creations in the game."],
+  creativity: ["Creativity", "Players can make, design or paint something of their own in the game."],
+  observation: ["Visual observation", "Players look for details that help them spot hidden targets or tell things apart."],
+  spatialReasoning: ["Spatial reasoning", "Players work out how objects or shapes fit together or where to place them."],
   problemSolving: ["Problem-solving", "Players can solve puzzles or challenges using clues, logic or experimentation."],
   strategy: ["Strategic thinking", "Players can plan, prepare or adapt their approach to a challenge."],
   decisions: ["Choices and consequences", "Players can make decisions that change what happens in the game."],
@@ -29,9 +31,24 @@ type PositiveEvidence = {
   weight?: number | null;
 };
 
+const paintingCamouflage = /\b(?:paint|(?:splash|apply) paint (?:across|over|on)) (?:[\w'-]+ ){0,4}(?:body|character|avatar)\b[^.!?]{0,55}\b(?:to blend (?:in|into)|to camouflage|(?:to|and) match (?:the|your) (?:[\w'-]+ ){0,3}(?:surroundings|walls?|scenery|stage|background))\b/i;
+
 const patterns = {
   creativity: [
     /\b(?:build(?:ing)?|design(?:ing)?|construct(?:ing)?|creat(?:e|ing)|decorat(?:e|ing)|rebuild) (?:[\w'-]+ ){0,5}(?:cities|city|farms?|buildings?|structures?|houses?|homes?|valley|worlds?|bases?|scrapbooks?|pages|levels?|maps|gardens?|puzzles?)\b/i,
+    /\b(?:paint|draw|sketch|doodle) (?:freely|on (?:(?:a|your) (?:blank )?canvas|any surface)|(?:your own|original) (?:body|artwork|pictures?|paintings?|portraits?))\b/i,
+    /\bturn (?:[\w'-]+ ){1,6}into (?:[\w'-]+ ){0,3}canvas\b[^.!?]{0,65}\b(?:paint|draw|do whatever you please)\b/i,
+    paintingCamouflage,
+  ],
+  observation: [
+    /\b(?:spot|find|look for|search for|reveal|pick out) (?:[\w'-]+ ){0,4}(?:hidden|disguised|camouflaged) (?:players?|hiders?|characters?|objects?|targets?)\b/i,
+    /\bseekers?\b[^.!?]{0,40}\b(?:find|spot|locate) (?:everyone|(?:all |the )?hiders?)\b/i,
+    /\b(?:spot|notice|identify|find) (?:[\w'-]+ ){0,4}(?:differences|outliers|impostors?)\b[^.!?]{0,50}\b(?:between|among|in) (?:[\w'-]+ ){0,3}(?:pictures?|images?|scenes?|crowds?|objects?|characters?)\b/i,
+  ],
+  spatialReasoning: [
+    /\b(?:rotate|flip|rearrange|position|orient) (?:[\w'-]+ ){0,4}(?:shapes?|pieces?|blocks?|objects?|tiles?)\b[^.!?]{0,55}\b(?:to fit|to fill|to form|until they fit|into (?:the |a )?(?:outline|grid|container))\b/i,
+    /\b(?:pack|fit) (?:[\w'-]+ ){0,4}(?:objects?|items?|shapes?|pieces?)\b[^.!?]{0,40}\binto (?:[\w'-]+ ){0,4}(?:spaces?|boxes?|containers?|grids?|outlines?)\b/i,
+    /\b(?:sort|stack|arrange|organi[sz]e) (?:[\w'-]+ ){0,4}(?:objects?|items?|pieces?)\b[^.!?]{0,40}\binto (?:just )?the (?:right|correct) (?:spots?|positions?|places?)\b/i,
   ],
   problemSolving: [
     /\bsolv(?:e|ing) (?:[\w-]+ ){0,4}(?:puzzles?|riddles?|logic challenges?)\b/i,
@@ -41,6 +58,8 @@ const patterns = {
     /\b(?:piece together|connect|compare|cross[- ]reference) (?:[\w'-]+ ){0,4}(?:clues|evidence|testimony)\b/i,
     /\b(?:investigate|reconstruct) (?:[\w'-]+ ){0,4}(?:murders?|crimes?|disappearances?|incidents?)\b[^.!?]{0,90}\b(?:clues|evidence|suspects|witnesses)\b/i,
     /\b(?:solve|crack) (?:[\w'-]+ ){0,4}(?:murders?|murder investigations?|cases?)\b/i,
+    /\bmultiple solutions\b[^.!?]{0,55}\bpuzzl(?:e|es)\b/i,
+    /\b(?:deduce|work out|figure out|infer) (?:[\w'-]+ ){0,5}(?:impostors?|suspects?|culprits?|which players?)\b[^.!?]{0,65}\b(?:from|using|based on)\b[^.!?]{0,35}\b(?:behaviou?r|clues|evidence|testimony)\b/i,
   ],
   strategy: [
     /\b(?:make|weigh) (?:[\w-]+ ){0,3}(?:strategic|tactical) (?:decisions|choices)\b/i,
@@ -51,6 +70,10 @@ const patterns = {
     /\b(?:weigh|adapt to) (?:[\w-]+ ){0,3}(?:trade[- ]offs|changing conditions)\b[^.!?]{0,60}\b(?:tactics|strategy|plans?)\b/i,
     /\b(?:rush|charge) in\b[^.!?]{0,50}\bor\b[^.!?]{0,35}\bprepare\b/i,
     /\b(?:choose|plan|change) (?:[\w'-]+ ){0,4}(?:approach|route|loadout)\b[^.!?]{0,80}\b(?:depending on|based on|to suit|before each)\b/i,
+    paintingCamouflage,
+    /\b(?:pose|position|disguise) (?:[\w'-]+ ){0,4}(?:body|character|avatar|yourself)\b[^.!?]{0,50}\b(?:to blend (?:in|into)|to camouflage|to match (?:the|your) surroundings)\b/i,
+    /\b(?:choose|pick|switch|change) (?:[\w'-]+ ){0,4}(?:hiding spots?|poses?|disguises?)\b[^.!?]{0,65}\b(?:to (?:avoid|evade|fool|blend|hide|match)|depending on|based on)\b/i,
+    /\bblend (?:in with|into) (?:[\w'-]+ ){0,5}(?:crowds?|npcs?|ai characters)\b[^.!?]{0,65}\b(?:to (?:evade|avoid|fool)|before (?:they|other players))\b/i,
   ],
   decisions: [
     /\b(?:your|player) (?:choices|decisions|actions)\b[^.!?]{0,55}\b(?:shape|affect|change|influence|determine|alter)\b[^.!?]{0,45}\b(?:story|plot|world|outcomes?|endings?|relationships?|what happens)\b/i,
@@ -88,6 +111,7 @@ const patterns = {
     /\b(?:co-?op|cooperative) (?:[\w-]+ ){0,4}(?:campaign|puzzles?|missions?)\b/i,
     /\b(?:explore|build|solve)\b[^.!?]{0,70}\bside[- ]by[- ]side\b/i,
     /\b(?:coordinate|divide up|share) (?:[\w-]+ ){0,3}(?:tasks|roles|responsibilities) (?:with (?:your )?(?:teammates|other players)|to (?:complete|achieve) (?:[\w-]+ ){0,3}(?:objectives?|goals?))\b/i,
+    /\b(?:coordinate|share|combine) (?:[\w'-]+ ){0,3}(?:clues|information|discoveries|abilities|search efforts)\b[^.!?]{0,55}\b(?:with (?:your )?teammates|to (?:solve|complete|find|identify))\b/i,
   ],
   education: [
     /\bpracti[cs]e (?:[\w-]+ ){0,3}(?:arithmetic|multiplication|maths?|spelling|vocabulary|grammar|pronunciation|typing|traffic rules|driving maneuvers)\b/i,

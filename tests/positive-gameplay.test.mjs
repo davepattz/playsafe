@@ -1,6 +1,7 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
 import { assessSteamGame } from "../lib/assessmentEngine.ts";
+import { ASSESSMENT_RULES } from "../lib/assessmentRules.ts";
 import { positiveGameplayFeatures } from "../lib/reportPresentation.ts";
 
 const date = "2026-11-29T00:00:00Z";
@@ -196,7 +197,7 @@ test("Dawnwalker surfaces described mechanics alongside mature content findings"
 test("Dawnwalker's legacy cached short description is reassessed without the extended field", () => {
   const legacy = JSON.parse(JSON.stringify({ ...dawnwalker, aboutTheGame: undefined }));
   const report = assess(legacy);
-  assert.equal(report.rulesVersion, "1.4.0");
+  assert.equal(report.rulesVersion, ASSESSMENT_RULES.version);
   assert.deepEqual(positiveGameplayFeatures(report.categories).map(({ label }) => label), ["Choices and consequences"]);
 });
 
@@ -223,4 +224,56 @@ test("management and detective mechanics rely on actions rather than story setup
   });
   assert.deepEqual(features.map(({ label }) => label), ["Problem-solving", "Time management", "Resource management"]);
   assert.ok(features.every(({ evidence }) => evidence[0].source === "developer_description"));
+});
+
+const camouflagePlay = "Paint your white body to blend into the stage. The Seekers win if they find everyone within the time limit.";
+
+test("MECCHA CHAMELEON finds painting, observation and tactics from complete cached descriptions", () => {
+  const metadata = {
+    appId: 4704690,
+    shortDescription: "Paint your own body! Blend in like a chameleon in this hide-and-seek game!",
+    aboutTheGame: "<p>" + camouflagePlay + "</p><p>Split into Hider and Seeker teams.</p>",
+    categories: ids(1, 27, 36, 49),
+    tags: tags("Party Game", "Multiplayer", "Team-Based", "Co-op"),
+  };
+  const initial = chips(metadata);
+  assert.deepEqual(initial.map(({ label }) => label), ["Creativity", "Visual observation", "Strategic thinking"]);
+  assert.ok(initial.every(({ evidence }) => evidence.length === 1 && evidence[0].source === "developer_description"));
+  assert.deepEqual(chips({ ...metadata, detailedDescription: camouflagePlay }), initial);
+  const before = assess({ ...metadata, shortDescription: null, aboutTheGame: null });
+  const after = assess(metadata);
+  const safety = ({ categories }) => categories.filter(({ category }) => category !== "positive");
+  assert.deepEqual(safety(after), safety(before));
+  assert.equal(after.summary, before.summary);
+});
+
+test("party, painting and arranging games surface different supported mechanics", () => {
+  const examples = [
+    [303590, "Blend into the crowd of AI characters and beat the other players before they spot you.",
+      ["Strategic thinking"]],
+    [5296390, "Splash paint across your character and match the graffiti walls. Splatter suspicious objects to reveal hidden players.",
+      ["Creativity", "Visual observation", "Strategic thinking"]],
+    [1293180, "Turn your studio into a canvas and do whatever you please with it.",
+      ["Creativity"]],
+    [1629520, "Sort and organize household objects into just the right spot. Multiple solutions make for satisfying puzzle design.",
+      ["Spatial reasoning", "Problem-solving"]],
+  ];
+  for (const [appId, aboutTheGame, expected] of examples) {
+    assert.deepEqual(chips({ appId, aboutTheGame }).map(({ label }) => label), expected);
+  }
+});
+
+test("explicit deduction, spatial fitting and clue sharing support distinct features", () => {
+  const features = chips({
+    shortDescription: "Rotate the tiles to fit the outline. Figure out which players are impostors based on their behaviour. Share clues with your teammates to identify the culprit.",
+  });
+  assert.deepEqual(features.map(({ label }) => label), ["Spatial reasoning", "Problem-solving", "Cooperation and teamwork"]);
+});
+
+test("preset cosmetics, hand-painted scenery, generic searching and team membership do not imply these mechanics", () => {
+  assert.deepEqual(chips({
+    shortDescription: "Choose a preset skin for your character. Explore the hand-painted art style. Search for friends in the lobby and compete as teams. There is no way to paint your own body or find disguised players.",
+    tags: tags("Hidden Object", "Party Game", "Team-Based", "Co-op"),
+    categories: ids(1, 36, 49),
+  }), []);
 });
