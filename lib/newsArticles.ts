@@ -337,6 +337,136 @@ export const newsArticles: NewsArticle[] = [
       },
     ],
   },
+  {
+    slug: "is-grand-theft-auto-v-enhanced-safe-for-kids",
+    safetyReportUrl: "/games/3240220/grand-theft-auto-v-enhanced",
+    title: "Is Grand Theft Auto V Enhanced Safe for Kids? Our Parent's Guide and Review",
+    publishedAt: "2026-11-29",
+    imageUrl: "/blog/grand-theft-auto-v-enhanced.jpg",
+    imageAlt: "Rockstar?s official Grand Theft Auto V trailer thumbnail",
+    openingSentence: "Grand Theft Auto V is one of the most recognisable video games in the world, offering a huge open world filled with driving, action and adventure. But behind its popularity lies an experience designed for mature audiences. So, is GTA V suitable for children?",
+    sections: [
+      {
+        body: [
+          "Few video games have achieved the lasting popularity of Grand Theft Auto V. Its enormous fictional city, impressive attention to detail and freedom to explore have attracted millions of players around the world.",
+          "With the release of Grand Theft Auto V Enhanced for PC in March 2025, Rockstar Games introduced improved graphics, faster loading and additional features for GTA Online.",
+          "For younger players, the appeal is easy to understand. They can drive cars, fly aircraft, explore the countryside and experience a living, breathing virtual world.",
+          "However, the freedom that makes Grand Theft Auto V so appealing also introduces some significant concerns for parents.",
+          "So, what exactly should families know before allowing their children to play?",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Watch the official Grand Theft Auto V trailer",
+        body: "[Watch Rockstar?s GTA V Enhanced PC trailer](https://www.youtube.com/watch?v=dtJj0So2yq4)",
+        youtubeUrl: "https://www.youtube.com/watch?v=hvoD7ehZPcM",
+      },
+      {
+        heading: "Exploring the World of Los Santos",
+        body: [
+          "Grand Theft Auto V takes place in Los Santos, a fictional American city inspired by Los Angeles, surrounded by beaches, mountains, deserts and small towns.",
+          "The main story follows three criminals — Michael, Franklin and Trevor — whose lives become intertwined through robberies, organised crime and increasingly dangerous situations.",
+          "Players can follow structured story missions or explore the world freely, driving vehicles, purchasing properties, participating in activities and discovering hidden locations.",
+          "The Enhanced edition also includes GTA Online, an extensive multiplayer experience where players create their own characters, undertake missions, compete in races and build criminal enterprises.",
+          "It's an extraordinarily detailed virtual playground, but one deliberately built around adult themes.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Is Grand Theft Auto V Safe for Children?",
+        body: [
+          "**Grand Theft Auto V Enhanced is not recommended for children.**",
+          "Unlike some games where potentially concerning content is limited to occasional scenes, mature material is central to GTA V's story, characters and gameplay.",
+          "Official age classifications reinforce this:",
+          "- **Australia:** [R 18+ (Restricted)](https://www.classification.gov.au/titles/grand-theft-auto-v-enhanced-pc)\n- **Europe:** [PEGI 18 (PS5 and Xbox Series X|S listing)](https://pegi.info/search-pegi?id=109394)\n- **North America:** [ESRB M (Mature 17+)](https://www.esrb.org/ratings/38445/grand-theft-auto-v/)",
+          "These classifications reflect substantial concerns involving violence, sexual content, drugs and strong language.",
+          "PlaySafe's [Grand Theft Auto V Enhanced safety assessment](/games/3240220/grand-theft-auto-v-enhanced) identifies significant concerns across several categories, including violence, graphic violence, strong language, sexual content and drug use.",
+          "The Enhanced edition improves the game's technology and presentation, but it does not remove the mature content found in the original experience.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Violence, Crime and Strong Language",
+        body: [
+          "Violence is one of the most prominent features of Grand Theft Auto V.",
+          "Players regularly participate in gunfights, robberies, high-speed pursuits and missions involving criminal activity.",
+          "Weapons include firearms and explosives, while the open-world environment allows players to attack civilians as well as hostile characters.",
+          "Violent encounters can feature blood and graphic injuries. The story also includes an extended torture sequence involving direct player participation.",
+          "Strong language is frequent throughout character conversations, radio broadcasts and story missions.",
+          "Importantly, GTA V often presents its violence through dark humour and satire. While this is part of the game's appeal to adult audiences, younger children may struggle to understand the distinction between its exaggerated fictional world and acceptable real-world behaviour.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Sexual Content, Drugs and Adult Themes",
+        body: [
+          "Beyond violence, Grand Theft Auto V contains substantial sexual content and other mature material.",
+          "The game features strip clubs, nudity, sexual situations and frequent sexual references.",
+          "Drug use and alcohol consumption also appear throughout the story, with characters able to consume substances and become intoxicated.",
+          "Many missions revolve around organised crime, corruption, drug trafficking and other adult subject matter.",
+          "These elements are not simply hidden extras. They contribute to the game's overall atmosphere and are sometimes encountered during ordinary story progression.",
+          "Parents should therefore be cautious about treating GTA V as a harmless driving or exploration game, even if their child claims they only intend to drive around the city.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "GTA Online and Interacting With Other Players",
+        body: [
+          "GTA Online introduces an additional layer of consideration.",
+          "Unlike the single-player story, GTA Online allows players to share the world with other people over the internet.",
+          "Players can participate in cooperative missions, competitive activities, races and open-world encounters.",
+          "Although online multiplayer can encourage teamwork and social interaction, it also introduces unpredictable behaviour from other players.",
+          "Potential concerns include interactions with strangers, harassment, inappropriate language and exposure to player-created activities.",
+          "Parents should investigate the available communication, privacy and session controls before allowing anyone to participate in online multiplayer.",
+          "Playing in a private session may reduce unwanted encounters, but it does not change the game's underlying adult themes.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "In-Game Purchases and Spending",
+        body: [
+          "GTA Online also includes opportunities to spend real money.",
+          "Players can purchase Shark Cash Cards, which provide additional virtual currency for use within GTA Online.",
+          "There is also GTA+, an optional paid membership offering benefits and additional content.",
+          "These purchases are not necessary to experience every part of the game, but they create opportunities for ongoing spending.",
+          "GTA Online also features casino-themed activities, including virtual card games and roulette, although access to particular activities can vary by region.",
+          "For parents, this combination of virtual currency, optional memberships and in-game spending deserves attention.",
+          "Steam Families offers parental controls that can help manage game access and purchase requests, but these controls do not make the game's content appropriate for younger audiences.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "Are There Positive Gameplay Features?",
+        body: [
+          "Despite its mature content, Grand Theft Auto V offers several ways to play, including exploration and cooperative missions.",
+          "Its enormous sandbox environment allows players to explore freely, experiment with vehicles and discover different ways to complete activities.",
+          "Driving, flying and navigating the world can involve spatial awareness, coordination and problem-solving.",
+          "Some missions require planning, resource management and strategic decision-making.",
+          "GTA Online also supports cooperative activities where players work together to complete shared objectives.",
+          "PlaySafe identifies **Sandbox** and **Cooperation and teamwork** among the game's positive gameplay features.",
+          "However, these are opportunities within the gameplay rather than proven educational benefits. They do not outweigh the significant concerns identified by official classification authorities.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "What Should Parents Consider?",
+        body: [
+          "One of the challenges with Grand Theft Auto V is that younger players may be attracted to activities that appear relatively harmless.",
+          "Driving a sports car through Los Santos, exploring the countryside or performing stunts can look similar to experiences found in family-friendly racing games.",
+          "But GTA V is not designed as a children's driving simulator.",
+          "Its wider world includes violent encounters, adult businesses, sexual references and mature dialogue, even outside the main missions.",
+          "Parents whose children are particularly interested in the driving and exploration elements might consider alternatives such as LEGO City Undercover or more family-oriented open-world racing games.",
+          "These can offer freedom, vehicles and exploration without the same level of adult content.",
+          "If a child is asking to play GTA V because their friends are playing it, reviewing the official classifications together can provide a useful starting point for discussing why different games have different age restrictions.",
+        ].join("\n\n"),
+      },
+      {
+        heading: "PlaySafe's Recommendation",
+        body: [
+          "**Not recommended for children — Grand Theft Auto V Enhanced is designed for mature audiences.**",
+          "GTA V remains an impressive example of open-world game design, offering extensive freedom, detailed environments and a vast range of activities.",
+          "However, its significant violence, sexual content, drug use, strong language and adult themes make it unsuitable for younger players.",
+          "The inclusion of GTA Online adds further considerations involving interactions with other players, optional purchases and unpredictable online experiences.",
+          "The Australian R 18+ rating for Enhanced on PC, the European PEGI 18 console listing and the North American ESRB Mature 17+ rating all point to an older audience.",
+          "For parents looking for creative exploration, driving and open-world adventures suitable for children, there are better alternatives.",
+          "Grand Theft Auto V may offer remarkable freedom, but that freedom comes with content families should understand before deciding who can play.",
+          "*About this review: This is an evidence-based parental safety review using available game information, official classifications, Rockstar Games documentation and PlaySafe's assessment. It is not a hands-on gameplay review. PlaySafe's recommendation is editorial guidance, not an official classification.*",
+        ].join("\n\n"),
+      },
+    ],
+  },
 ];
 
 export function getAllNewsArticles() {
