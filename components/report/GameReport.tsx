@@ -11,6 +11,7 @@ import { reportClassifications } from "@/lib/reportClassifications";
 import { retailerSearchLinks } from "@/lib/retailers";
 import ReportActions, { ReportShare } from "./ReportActions";
 import { SITE_URL } from "@/lib/siteUrl";
+import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportSection, ReportStatus } from "./ReportSections";
 
 const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
@@ -169,6 +170,10 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         <p className="mb-3 text-sm text-[#514960]">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
         <Link href="/methodology" className="font-bold text-[#563569] underline underline-offset-4">Read the assessment methodology</Link>
       </ReportSection>
+      <p className="px-1 text-sm text-[#514960]">
+        Have feedback or spotted something we&apos;ve missed?{" "}
+        <a href={FEEDBACK_MAILTO} className="font-bold text-[#563569] underline underline-offset-4">Contact us</a>.
+      </p>
       <div className="flex justify-end">
         <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e8ddee] bg-white px-4 text-sm font-bold text-[#563569] hover:bg-[#f2e9f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569]">
           <span aria-hidden="true">↑</span>
