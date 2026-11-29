@@ -34,6 +34,11 @@ export function subscribeAnalytics(callback: () => void) {
 }
 
 type Events = {
+  compare_opened: { source: "navigation" | "report" | "direct" };
+  compare_game_selected: { steam_app_id: number; slot: number };
+  compare_completed: { game1: number; game2: number };
+  compare_shared: { game1: number; game2: number; method: "copy" };
+  compare_report_clicked: { steam_app_id: number };
   game_search: { result_count: number };
   game_select: { steam_app_id: number };
   report_view: { steam_app_id: number };

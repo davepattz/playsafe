@@ -1,5 +1,6 @@
 import type { SteamAssessment } from "./assessmentEngine";
 import type { MetadataSnapshot } from "./metadataCache";
+import { isSafetyCategory } from "./assessmentRules.ts";
 import { gameReportPath, parseSteamAppId, steamArtworkUrl } from "./gameSearch.ts";
 
 export function isCrawler(agent: string) {
@@ -20,7 +21,7 @@ export function isIndexableReport(snapshot: MetadataSnapshot, assessment: SteamA
       !sources.appdetails || !sources.getItems || !sources.getTagList ||
       !(Date.parse(expires_at) > now)) return false;
   const direct = assessment.categories.filter(({ category, state, dataCoverage }) =>
-    category !== "positive" && dataCoverage === "direct_evidence" &&
+    isSafetyCategory(category) && dataCoverage === "direct_evidence" &&
     (state === "significant_concern" || state === "potential_concern"));
   return direct.length >= 2 || (direct.length === 1 && assessment.officialClassifications.length > 0);
 }

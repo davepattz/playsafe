@@ -11,6 +11,7 @@ const styles: Record<ReportState, string> = {
   insufficient_information: neutral,
   not_mentioned: neutral,
   information_unavailable: neutral,
+  informational: neutral,
   no_concerns_identified: "bg-[#e7f3eb] text-[#285740]",
 };
 const informationIcon = "M12 11v5m0-8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z";
@@ -53,6 +54,7 @@ const icons: Record<ReportState, string> = {
   insufficient_information: "M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
   not_mentioned: informationIcon,
   information_unavailable: informationIcon,
+  informational: informationIcon,
   no_concerns_identified: "m8 12 3 3 5-6m6 3a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z",
 };
 const sourceLabels: Record<Category["evidence"][number]["source"], string> = {

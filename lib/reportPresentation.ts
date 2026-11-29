@@ -1,7 +1,7 @@
 import type { SteamAssessment } from "./assessmentEngine";
 import type { SteamGameMetadata } from "./steamMetadata";
 import type { MetadataSnapshot } from "./metadataCache";
-import { ASSESSMENT_RULES, ASSESSMENT_STATE_LABELS } from "./assessmentRules.ts";
+import { ASSESSMENT_RULES, ASSESSMENT_STATE_LABELS, isSafetyCategory } from "./assessmentRules.ts";
 import type { AssessmentState, Category } from "./assessmentRules";
 
 import { POSITIVE_FEATURES } from "./positiveGameplay.ts";
@@ -33,6 +33,7 @@ export const REPORT_STATE_DESCRIPTIONS: Record<UnresolvedState, string> = {
 };
 
 export const REPORT_STATUS_GUIDE = [
+  { label: REPORT_STATE_LABELS.informational, description: "Available Steam information indicates romance or dating. This finding does not affect overall guidance." },
   { label: REPORT_STATE_LABELS.not_mentioned, description: REPORT_STATE_DESCRIPTIONS.not_mentioned },
   NONE_IDENTIFIED,
   { label: REPORT_STATE_LABELS.insufficient_information, description: REPORT_STATE_DESCRIPTIONS.insufficient_information },
@@ -50,25 +51,29 @@ export function reportCoverage(game: SteamGameMetadata, sources: AssessmentSourc
     return sources.appdetails && sources.getItems ? "not_mentioned" : "insufficient_information";
   };
   const content = coverage(advice || tags);
+  const description = Boolean(game.shortDescription || game.aboutTheGame || game.detailedDescription);
   return {
-    violence: content, graphicViolence: content, strongLanguage: content, sexualContent: content,
+    violence: content, graphicViolence: content, strongLanguage: content,
+    romance: coverage(description || advice || tags), sexualContent: content,
     substances: content, horror: content, gambling: content, matureThemes: content,
     onlineInteraction: coverage(advice || features || tags), userContent: coverage(advice || features || tags),
     purchases: coverage(advice || features),
-    positive: coverage(Boolean(game.shortDescription || game.aboutTheGame || game.detailedDescription) || features || tags),
+    positive: coverage(description || features || tags),
   };
 }
 
 export function reportFinding(finding: CategoryAssessment, coverage: ReportCoverage) {
   const positive = finding.category === "positive";
+  const romance = finding.category === "romance";
   const state = finding.state === "insufficient_information"
     ? finding.unresolvedMention ? "insufficient_information" : coverage[finding.category]
     : finding.state;
-  const subject = positive ? "feature" : "concern";
+  const subject = romance ? "relationship content" : positive ? "feature" : "concern";
   const label = positive && state === "no_concerns_identified" ? "Positive features identified"
     : positive && state === "not_mentioned" ? NONE_IDENTIFIED.label : REPORT_STATE_LABELS[state];
   const descriptions = {
-    not_mentioned: positive ? NONE_IDENTIFIED.description : "The available game information was assessed for this concern.",
+    not_mentioned: romance ? "No romantic relationships were identified in the available Steam information."
+      : positive ? NONE_IDENTIFIED.description : "The available game information was assessed for this concern.",
     information_unavailable: `Relevant Steam information about this ${subject} is unavailable.`,
     insufficient_information: `The available evidence does not establish whether this ${subject} applies.`,
   };
@@ -89,7 +94,10 @@ export function reportFinding(finding: CategoryAssessment, coverage: ReportCover
     state, label, evidenceCoverage,
     explanation: unresolved ? descriptions[state] : finding.explanation,
     explanationEvidence: unresolved ? undefined : finding.explanationEvidence,
-    tooltip: state === "not_mentioned" && !positive
+    tooltip: romance && state === "informational"
+      ? "Romance, dating or marriage is indicated by the available evidence. Sexual content and nudity are assessed separately."
+      : romance && state === "not_mentioned" ? "Available Steam information can omit relationship content."
+      : state === "not_mentioned" && !positive
       ? REPORT_STATE_DESCRIPTIONS.not_mentioned
       : state === "potential_concern" ? onlineConcernExplanation : undefined,
   };
@@ -100,15 +108,15 @@ export function reportOverviewStatus(categories: SteamAssessment["categories"], 
   if (overview.status !== "insufficient_information") return {
     ...overview, label: overview.status === "significant_concern" ? "Significant concerns identified" : "Potential concerns identified",
   };
-  const states = categories.filter(({ category }) => category !== "positive").map((finding) => reportFinding(finding, coverage).state);
+  const states = categories.filter(({ category }) => isSafetyCategory(category)).map((finding) => reportFinding(finding, coverage).state);
   const status: UnresolvedState = states.includes("insufficient_information") ? "insufficient_information"
     : states.every((state) => state === "information_unavailable") ? "information_unavailable" : "not_mentioned";
   return { ...overview, status, label: status === "not_mentioned" ? "No concerns flagged in available data" : REPORT_STATE_LABELS[status] };
 }
 
 export function reportOverview(categories: SteamAssessment["categories"]) {
-  const significant = categories.filter(({ category, state }) => category !== "positive" && state === "significant_concern");
-  const potential = categories.filter(({ category, state }) => category !== "positive" && state === "potential_concern");
+  const significant = categories.filter(({ category, state }) => isSafetyCategory(category) && state === "significant_concern");
+  const potential = categories.filter(({ category, state }) => isSafetyCategory(category) && state === "potential_concern");
   return {
     status: significant.length ? "significant_concern" : potential.length ? "potential_concern" : "insufficient_information",
     concerns: [...significant, ...potential].slice(0, 4),
@@ -125,7 +133,7 @@ export function positiveGameplayFeatures(findings: SteamAssessment["categories"]
   }
   return [...byFeature].map(([feature, evidence]) => {
     const [label, description] = POSITIVE_FEATURES[feature];
-    return { label, description, evidence };
+    return { id: feature, label, description, evidence };
   });
 }
 

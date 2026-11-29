@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { analyticsReadyEvent, track } from "@/lib/analytics";
+import { comparisonPath } from "@/lib/comparison";
 import type { RetailerLink } from "@/lib/retailers";
 import { STEAM_STORE } from "@/lib/steamStore";
 
@@ -52,7 +53,7 @@ export function ReportShare({ appId, title, url }: {
     }
   }
 
-  return <div className="flex flex-col items-center text-center md:ml-auto md:shrink-0 md:items-end md:text-right">
+  return <div className="flex flex-col items-start text-left md:ml-auto md:shrink-0 md:items-end md:text-right">
     <button type="button" className="min-h-11 rounded-xl border border-white px-4 font-bold text-white hover:bg-white/15"
       onClick={share}>{copied ? "Copied!" : "Share report"}</button>
     <p role="status" className={status && !copied ? "mt-2 text-sm text-[#f1e6f6]" : "sr-only"}>{status}</p>
@@ -77,8 +78,15 @@ export default function ReportActions({ appId, retailers }: { appId: number; ret
 
   return (
     <div className="min-w-0" aria-label="Report actions" role="group">
-      <div className="flex flex-wrap items-start justify-center gap-2 md:justify-start">
+      <div className="flex flex-wrap items-start justify-start gap-2">
         <SteamStoreLink appId={appId} />
+        <a href={comparisonPath([appId, null], true)}
+          className={`inline-flex items-center gap-2 hover:bg-[#f2e5fa] ${buttonStyle}`}>
+          <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="5" width="7" height="14" rx="1" /><rect x="14" y="5" width="7" height="14" rx="1" />
+          </svg>
+          Compare games
+        </a>
         {retailers.length > 0 && <button type="button" aria-expanded={retailersOpen} aria-controls={panelId}
           className={`inline-flex items-center gap-2 bg-[#f2e5fa] hover:bg-[#e8d7f3] ${buttonStyle}`}
           onClick={() => {

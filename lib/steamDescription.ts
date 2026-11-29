@@ -27,3 +27,14 @@ export function formatSteamDescription(value: string | null | undefined) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+export function steamDescriptionText(html: string) {
+  return html
+    .replace(/<\s*\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(?:nbsp|amp|apos|quot|#39|#160);/gi, (entity) => ({
+      "&nbsp;": " ", "&amp;": "&", "&apos;": "'", "&quot;": '"', "&#39;": "'", "&#160;": " ",
+    })[entity.toLowerCase()] ?? entity)
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replaceAll("’", "'");
+}

@@ -1,10 +1,11 @@
 import type { SteamGameMetadata } from "./steamMetadata";
-import { ASSESSMENT_CATEGORIES, ASSESSMENT_RULES } from "./assessmentRules.ts";
+import { ASSESSMENT_CATEGORIES, ASSESSMENT_RULES, isSafetyCategory } from "./assessmentRules.ts";
 import type { AssessmentRules, AssessmentState, Category, Finding } from "./assessmentRules.ts";
 
 import { detectPositiveGameplay } from "./positiveGameplay.ts";
 import type { PositiveFeature } from "./positiveGameplay";
 import { classificationTagLimit, explicitlyDeniesTag } from "./classificationTagLimits.ts";
+import { steamDescriptionText } from "./steamDescription.ts";
 
 type Source = "official_classification" | "developer_disclosure" | "steam_descriptor"
   | "steam_generated_rating" | "steam_feature" | "community_tag" | "manual_review" | "developer_description";
@@ -44,6 +45,7 @@ const sourceOrder: Record<Source, number> = {
   community_tag: 6,
 };
 const strength: Record<Finding, number> = {
+  informational: 0,
   no_concerns_identified: 0,
   potential_concern: 1,
   significant_concern: 2,
@@ -145,13 +147,37 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     if (!text) return;
     for (const { category, ...match } of matchText(text, rules, unresolved)) add(category, { ...match, source, authority });
   }
+  function addRomance(text: string | null | undefined, source: Source, authority?: string) {
+    if (!text) return;
+    const clauses = new Set(steamDescriptionText(text).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i)
+      .map((clause) => clause.replace(/\s+/g, " ").trim()));
+    for (const label of clauses) {
+      if (!rules.romance.some((pattern) => pattern.test(label))) continue;
+      if (/\b(?:no|not(?! only\b)|without|never|cannot|free of|planned|coming soon|future updates?)\b|\b\w+n't\b/i.test(label)) {
+        unresolved.add("romance");
+      }
+      else if (!evidence.get("romance")?.some((item) => item.source === source && item.label === label && item.authority === authority)) {
+        add("romance", { source, authority, label, state: "informational" });
+      }
+    }
+  }
 
   if (eligible) {
+    for (const description of new Set([metadata.shortDescription, metadata.aboutTheGame, metadata.detailedDescription])) {
+      addRomance(description, "developer_description");
+    }
     for (const item of detectPositiveGameplay(metadata)) add("positive", { ...item, state: "no_concerns_identified" });
-    for (const { authority, descriptors } of officialClassifications) addText(descriptors, "official_classification", authority);
-    for (const { authority, descriptors } of steamGeneratedRatings) addText(descriptors, "steam_generated_rating", authority);
+    for (const { authority, descriptors } of officialClassifications) {
+      addText(descriptors, "official_classification", authority);
+      addRomance(descriptors, "official_classification", authority);
+    }
+    for (const { authority, descriptors } of steamGeneratedRatings) {
+      addText(descriptors, "steam_generated_rating", authority);
+      addRomance(descriptors, "steam_generated_rating", authority);
+    }
     const disclosure = metadata.developerMatureDisclosure ?? metadata.contentDescriptors?.notes ?? null;
     addText(disclosure, "developer_disclosure");
+    addRomance(disclosure, "developer_disclosure");
     for (const id of new Set(metadata.contentDescriptors?.ids)) {
       const signal = rules.descriptors[id];
       if (signal) add(signal.category, { ...signal, source: "steam_descriptor", id });
@@ -201,7 +227,7 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     if (finding.state === "insufficient_information" && unresolved.has(category)) finding.unresolvedMention = true;
     return finding;
   });
-  const concerns = categories.filter(({ category, state }) => category !== "positive" && (state === "significant_concern" || state === "potential_concern"));
+  const concerns = categories.filter(({ category, state }) => isSafetyCategory(category) && (state === "significant_concern" || state === "potential_concern"));
   const significant = concerns.filter(({ state }) => state === "significant_concern");
   const listed = (significant.length ? significant : concerns).slice(0, 3).map(({ label }) => label.toLowerCase()).join(", ");
   const unknownCount = categories.filter(({ state }) => state === "insufficient_information").length;

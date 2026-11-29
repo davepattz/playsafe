@@ -1,4 +1,5 @@
 import type { SteamGameMetadata } from "./steamMetadata";
+import { steamDescriptionText } from "./steamDescription.ts";
 
 export const POSITIVE_FEATURES = {
   creativity: ["Creativity", "Players can make, design or paint something of their own in the game."],
@@ -152,17 +153,6 @@ const corroboratingTags = new Map<string, PositiveFeature>([
 const listedCoop = new Map([
   [9, "Co-op"], [38, "Online Co-op"], [39, "Shared/Split Screen Co-op"], [48, "LAN Co-op"],
 ]);
-
-function steamDescriptionText(html: string) {
-  return html
-    .replace(/<\s*\/?(?:p|br|div|li|h[1-6])\b[^>]*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&(?:nbsp|amp|apos|quot|#39|#160);/gi, (entity) => ({
-      "&nbsp;": " ", "&amp;": "&", "&apos;": "'", "&quot;": '"', "&#39;": "'", "&#160;": " ",
-    })[entity.toLowerCase()] ?? entity)
-    .replace(/[\u200B-\u200D\uFEFF]/g, "")
-    .replaceAll("’", "'");
-}
 
 const negated = /\b(?:no|not(?! only\b)|never(?!-before-seen)|without|cannot|neither|lack(?:s|ing)?|removed|unavailable)\b|\b\w+n't\b/i;
 const nonGameplay = /\b(?:planned|coming soon|future updates?|would (?:like|love) to|will (?:add|include)|used to|imagine if|unlike other games|in (?:the )?(?:demo|sequel|trailer) only|(?:developers?|studio) (?:had to|can|could|wanted to)|(?:trailer|soundtrack) (?:shows?|features?|includes?))\b/i;

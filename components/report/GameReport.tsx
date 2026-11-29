@@ -15,7 +15,7 @@ import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import { formatSteamDescription } from "@/lib/steamDescription";
 import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportSection, ReportStatus } from "./ReportSections";
 
-const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
+const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "romance", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
 const sections = [
   ["classifications", "Age classifications"], ["game-modes", "Game modes"], ["positive", "Positive gameplay"], ["content", "Content suitability"],
   ["online", "Online safety"], ["spending", "Spending"], ["transparency", "How this report works"],

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { assessSteamGame } from "../lib/assessmentEngine.ts";
-import { ASSESSMENT_RULES } from "../lib/assessmentRules.ts";
+import { ASSESSMENT_CATEGORIES, ASSESSMENT_RULES } from "../lib/assessmentRules.ts";
+import { reportCoverage, reportFinding, reportOverviewStatus } from "../lib/reportPresentation.ts";
 
 const date = "2026-11-25T00:00:00.000Z";
 const base = {
@@ -48,13 +49,69 @@ test("documented PC classification covers missing interaction and misspelled hor
 
 test("missing and empty fields stay insufficient across all categories", () => {
   const result = assess({ tags: [], categories: [], contentDescriptors: { ids: [], notes: null } });
-  assert.equal(result.categories.length, 12);
+  assert.equal(result.categories.length, Object.keys(ASSESSMENT_CATEGORIES).length);
   assert.ok(result.categories.every(({ state, dataCoverage }) =>
     state === "insufficient_information" && dataCoverage === "no_matching_evidence"));
   assert.equal(result.officialClassifications.length, 0);
   assert.equal(result.australianOfficialClassification, null);
   assert.equal(result.assessmentDate, date);
   assert.equal(result.rulesVersion, ASSESSMENT_RULES.version);
+});
+
+test("Fields of Mistria and Stardew Valley identify romance from cached store descriptions", () => {
+  for (const [appId, title, aboutTheGame] of [
+    [2142790, "Fields of Mistria", "<p>Find your ideal match and start a family with one of 12 marriage candidates</p>"],
+    [413150, "Stardew Valley", "Court and marry a partner to share your life on the farm with."],
+  ]) {
+    const game = { ...base, appId, title, aboutTheGame, tags: [tag(9551)] };
+    const baseline = assess({ appId, title });
+    const result = assessSteamGame(JSON.parse(JSON.stringify(game)), date);
+    const romance = category(result, "romance");
+    assert.equal(romance.state, "informational", title);
+    assert.equal(romance.dataCoverage, "direct_evidence", title);
+    assert.equal(romance.evidence[0].source, "developer_description", title);
+    assert.equal(romance.evidence[0].label.includes("<p>"), false, title);
+    assert.equal(result.categories[result.categories.indexOf(romance) + 1].category, "sexualContent");
+    assert.equal(result.summary, baseline.summary);
+    assert.equal(result.overallGuidance, baseline.overallGuidance);
+    const noSafetyData = reportCoverage(game, { appdetails: false, getItems: false });
+    assert.equal(reportOverviewStatus(result.categories, noSafetyData).status, "information_unavailable");
+    const presentation = reportFinding(romance, noSafetyData);
+    assert.equal(presentation.label, "Romance identified");
+    assert.match(presentation.tooltip, /assessed separately/);
+  }
+});
+
+test("dating and romance tags stay informational alongside independently detected adult content", () => {
+  const tags = [tag(4947), tag(9551)];
+  const tagged = assess({ tags });
+  assert.equal(category(tagged, "romance").dataCoverage, "community_tags_only");
+  assert.equal(category(tagged, "romance").state, "informational");
+  for (const key of ["sexualContent", "matureThemes"]) {
+    assert.equal(category(tagged, key).state, "insufficient_information");
+  }
+
+  for (const input of [
+    { appId: 339800, title: "HuniePop", developerMatureDisclosure: "Contains frequent nudity." },
+    { appId: 930210, title: "HuniePop 2: Double Date", developerMatureDisclosure: "Contains frequent nudity." },
+    { appId: 9999999, title: "Adult dating sim fixture", contentDescriptors: { ids: [3, 5], notes: null } },
+  ]) {
+    const result = assess({ ...input, tags });
+    const baseline = assess(input);
+    assert.equal(category(result, "romance").state, "informational");
+    assert.equal(category(result, "sexualContent").state, "significant_concern");
+    assert.deepEqual(category(result, "matureThemes"), category(baseline, "matureThemes"));
+    assert.equal(result.overallGuidance, baseline.overallGuidance);
+    assert.equal(result.summary, baseline.summary);
+  }
+});
+
+test("friendship, calendar dates and negated romance claims do not establish romance", () => {
+  const friendship = assess({ shortDescription: "Befriend villagers and build relationships. Save the date for the festival. Fall in love with farm life." });
+  assert.equal(category(friendship, "romance").state, "insufficient_information");
+  const negated = assess({ detailedDescription: "There are no romantic relationships or marriage candidates." });
+  assert.equal(category(negated, "romance").unresolvedMention, true);
+  assert.deepEqual(category(negated, "romance").evidence, []);
 });
 
 test("confirmed positive features and community tag weights cannot cancel a mature disclosure", () => {

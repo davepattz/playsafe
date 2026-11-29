@@ -6,7 +6,7 @@ Phase 2 adds a deterministic evidence assessment to the development Steam inspec
 
 - [steamMetadata.ts](../lib/steamMetadata.ts) supplies normalized metadata from `appdetails`, `GetItems`, and `GetTagList`. Raw payloads remain visible in the inspector.
 - [assessmentRules.ts](../lib/assessmentRules.ts) defines the category labels, selected tag and feature IDs, descriptor mapping, disclosure and consumer-advice patterns, recognized board identifiers, and game-specific overrides. Bump the rules version when a change can alter findings or guidance.
-- [assessmentEngine.ts](../lib/assessmentEngine.ts) takes normalized metadata, an assessment timestamp, and optional rule configuration. The same inputs produce the same result. It returns twelve category findings, evidence and coverage, classifications, overall guidance, a templated summary, the timestamp, and rules version.
+- [assessmentEngine.ts](../lib/assessmentEngine.ts) takes normalized metadata, an assessment timestamp, and optional rule configuration. The same inputs produce the same result. It returns thirteen category findings, evidence and coverage, classifications, overall guidance, a templated summary, the timestamp, and rules version.
 - `GET /api/dev/steam?appId=<id>` adds the assessment to the existing inspection response. Use `/dev/steam` to review category evidence, the assessment JSON, normalized Steam metadata, and upstream payloads. Both routes retain the development-mode guard. Known non-game listings are outside the assessment scope.
 
 ## Rules and evidence
@@ -18,6 +18,7 @@ On 25 November 2026 the live English tag catalogue had 446 entries and version h
 | Violence | Violent tag, explicit violence in board advice or a disclosure, with strong or intense violence classed as significant |
 | Graphic violence and gore | Gore tag, Steam's combined frequent violence or gore descriptor as a potential concern, or specifically disclosed gore or graphic violence |
 | Strong language | Strong or explicit language, offensive or coarse language, profanity or swearing in an explicit source. Mild language and language learning are outside this category. |
+| Romance and relationships | Dating, courtship, marriage or explicit romantic relationships in developer descriptions or content advice. The Dating Sim and Romance tags are supporting evidence. General friendship and social play are outside this category. |
 | Sexual content and nudity | Nudity or sexual-content tags, Steam descriptor IDs 1, 3 and 4, or explicit content advice. Adult-only or frequent Steam descriptors and explicit wording can be significant. |
 | Drugs and alcohol | Substance references in explicit evidence. Graphic or strong drug use can be significant. |
 | Horror and frightening content | Exact horror tags, jump scares or frightening scenes in explicit evidence |
@@ -28,12 +29,13 @@ On 25 November 2026 the live English tag catalogue had 446 entries and version h
 | In-game purchases | Listed in-app purchases or explicit purchase disclosures. The rules require affirmative evidence for paid random items. |
 | Positive gameplay and educational features | Described mechanics such as solving puzzles, customising equipment, practising spelling or managing resources. An explicit co-op listing supports cooperation. |
 
-Findings use four states.
+Findings use five states.
 
 - **Insufficient information** is the default when the available evidence does not establish a finding. A missing tag, empty descriptor list or low classification cannot clear a category.
 - **Potential concern** covers community warnings, advertised interaction or purchases, and direct evidence without a strong qualifier. Community tags alone cannot advance to significant.
 - **Significant concern** requires explicit stronger evidence matched by a rule or recorded in a sourced override.
 - **No concerns identified in available data** is used for an affirmative finding in the positive category or for a narrowly scoped documented review with no conflicting concern. It provides no game-wide clearance.
+- **Romance identified** is the neutral informational state introduced in rules 1.7.0. It leaves overall guidance and concern severity unchanged. Sexual content and mature themes require independent evidence. Existing metadata snapshots are reassessed with the current rules when reports are loaded.
 
 The strongest supported finding wins. For findings of equal strength, explanations prefer board advice, developer disclosures, documented reviews, Steam descriptor IDs, Steam-generated advice, listed features, and then community tags. Evidence from other sources remains visible. Positive evidence cannot lower a warning. One source can establish a finding without establishing full coverage of the category.
 

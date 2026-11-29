@@ -23,6 +23,7 @@ export default function Methodology() {
       <ReportSection id="rules" title="How findings are generated">
         <p className="leading-relaxed">Versioned rules identify potential or significant concerns using the available evidence. Classification advice and developer disclosures carry more weight than community tags. Tags alone cannot establish a significant concern. A documented game-specific review is shown with its reason and source.</p>
         <p className="leading-relaxed">Positive gameplay features draw on Steam developer descriptions, supported features such as co-op modes, and selected community tags. Reports identify the source of each feature. These findings are independent of safety concerns.</p>
+        <p className="mt-3 leading-relaxed">Romance and relationships uses Steam descriptions, content advice and community tags to identify dating, courtship, marriage and other romantic relationships. General friendship and social play are outside this category. Romance is informational and does not affect overall guidance. Sexual content and mature themes are assessed using their own evidence. Dating Sim and Romance tags apply only to the romance finding.</p>
       </ReportSection>
       <ReportSection id="limits" title="What the report can tell you">
         <dl className="space-y-2 leading-relaxed">

@@ -2,6 +2,7 @@ export const ASSESSMENT_CATEGORIES = {
   violence: "Violence",
   graphicViolence: "Graphic violence and gore",
   strongLanguage: "Strong language",
+  romance: "Romance and relationships",
   sexualContent: "Sexual content and nudity",
   substances: "Drugs and alcohol",
   horror: "Horror and frightening content",
@@ -14,14 +15,19 @@ export const ASSESSMENT_CATEGORIES = {
 } as const;
 
 export type Category = keyof typeof ASSESSMENT_CATEGORIES;
-export type Finding = "potential_concern" | "significant_concern" | "no_concerns_identified";
+export type Finding = "potential_concern" | "significant_concern" | "no_concerns_identified" | "informational";
 export type AssessmentState = Finding | "insufficient_information";
 export const ASSESSMENT_STATE_LABELS: Record<AssessmentState, string> = {
   no_concerns_identified: "No concerns identified in available data",
   potential_concern: "Potential concern",
   significant_concern: "Significant concern",
   insufficient_information: "Insufficient information",
+  informational: "Romance identified",
 };
+
+export function isSafetyCategory(category: Category) {
+  return category !== "positive" && category !== "romance";
+}
 type Signal = {
   category: Category;
   label: string;
@@ -43,19 +49,22 @@ export type AssessmentRules = {
   descriptors: Readonly<Partial<Record<number, Signal>>>;
   features: Readonly<Partial<Record<number, Signal>>>;
   text: readonly TextRule[];
+  romance: readonly RegExp[];
   officialAuthorities: readonly string[];
   restrictedAustralianRatings: readonly string[];
   overrides: readonly ManualOverride[];
 };
 
 export const ASSESSMENT_RULES: AssessmentRules = {
-  version: "1.6.0",
+  version: "1.7.0",
   tags: {
     4667: { category: "violence", label: "Violent", state: "potential_concern" },
     4345: { category: "graphicViolence", label: "Gore", state: "potential_concern" },
     6650: { category: "sexualContent", label: "Nudity", state: "potential_concern" },
     12095: { category: "sexualContent", label: "Sexual Content", state: "potential_concern" },
     40500: { category: "sexualContent", label: "Sexual Themes", state: "potential_concern" },
+    4947: { category: "romance", label: "Romance", state: "informational" },
+    9551: { category: "romance", label: "Dating Sim", state: "informational" },
     1667: { category: "horror", label: "Horror", state: "potential_concern" },
     1721: { category: "horror", label: "Psychological Horror", state: "potential_concern" },
     3978: { category: "horror", label: "Survival Horror", state: "potential_concern" },
@@ -90,6 +99,13 @@ export const ASSESSMENT_RULES: AssessmentRules = {
     { category: "onlineInteraction", pattern: /\b(users interact|online interactivity|online interactions?|online multiplayer|online play|voice chat|online chat)\b/i },
     { category: "userContent", pattern: /\b(user[- ]generated content|steam workshop)\b/i },
     { category: "purchases", pattern: /\b(in[- ](?:game|app) purchases?|microtransactions?|paid random items|loot boxes? available for purchase)\b/i },
+  ],
+  romance: [
+    /\bromantic (?:relationships?|interests?|partners?|routes?|options?|themes?)\b/i,
+    /\b(?:romance|dating|marriage) (?:options?|routes?|mechanics?|systems?|candidates?)\b|\bdating sims?\b/i,
+    /\b(?:courtship|get married|propose marriage|(?:court|date) and marry|go on dates?|pursue (?:a )?romance)\b/i,
+    /\btake [^.!?;]{1,55} (?:out )?on (?:(?:a|some|romantic|unlockable) )?dates?\b/i,
+    /\b(?:date|court|romance|marry) (?:a |an |your |the |eligible |other |different |one of (?:the )?|\d+ )?(?:villagers?|characters?|companions?|bachelors?|bachelorettes?|love interests?|partners?|NPCs?)\b/i,
   ],
   officialAuthorities: ["acb", "oflc", "nzoflc", "esrb", "pegi", "usk", "dejus", "kgrb", "cero", "fpb", "mda", "csrr"],
   restrictedAustralianRatings: ["MA15", "R18", "RC"],

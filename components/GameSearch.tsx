@@ -19,7 +19,9 @@ function SearchIcon() {
   );
 }
 
-export default function GameSearch({ popularSearches }: { popularSearches: string[] }) {
+export default function GameSearch({ popularSearches = [], onSelect, excludedAppId, label = "Search for a Steam game" }: {
+  popularSearches?: string[]; onSelect?: (game: SteamSuggestion) => void; excludedAppId?: number; label?: string;
+}) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const revision = useRef(0);
@@ -31,7 +33,7 @@ export default function GameSearch({ popularSearches }: { popularSearches: strin
   const query = normalizeGameQuery(search.value);
   const valid = query.length >= GAME_SEARCH_MIN_LENGTH;
   const current = result?.revision === search.revision ? result : undefined;
-  const suggestions = current?.suggestions ?? [];
+  const suggestions = current?.suggestions.filter(({ appId }) => appId !== excludedAppId) ?? [];
   const popup = open && valid;
   const listbox = `${id}-results`;
 
@@ -89,6 +91,12 @@ export default function GameSearch({ popularSearches }: { popularSearches: strin
     track("game_select", { steam_app_id: game.appId });
     setOpen(false);
     setActive(-1);
+    if (onSelect) {
+      change("");
+      setOpen(false);
+      onSelect(game);
+      return;
+    }
     setReportPending(true);
     // A document navigation identifies this as an interactive report request through the CDN.
     window.location.assign(gameReportPath(game.appId, game.title));
@@ -127,14 +135,14 @@ export default function GameSearch({ popularSearches }: { popularSearches: strin
           event.preventDefault();
           submitSearch();
         }}>
-        <label htmlFor={id} className="sr-only">Search for a Steam game</label>
-        <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-[#cdb9e0] bg-white px-4 text-[#644281] shadow-[0_8px_30px_#39224912] focus-within:ring-2 focus-within:ring-[#755093] sm:gap-4 sm:px-5">
-          <SearchIcon />
+        <label htmlFor={id} className="sr-only">{label}</label>
+        <div className={`flex min-h-16 items-center rounded-2xl border border-[#cdb9e0] bg-white text-[#644281] shadow-[0_8px_30px_#39224912] focus-within:ring-2 focus-within:ring-[#755093] sm:gap-4 sm:px-5 ${onSelect ? "gap-1 px-2" : "gap-3 px-4"}`}>
+          {onSelect ? <span className="hidden sm:block"><SearchIcon /></span> : <SearchIcon />}
           <input ref={input} id={id} role="combobox" aria-autocomplete="list" aria-expanded={popup}
             aria-controls={popup ? listbox : undefined}
             aria-activedescendant={popup && active >= 0 ? `${listbox}-${active}` : undefined}
-            autoComplete="off" enterKeyHint="search" maxLength={GAME_SEARCH_MAX_LENGTH} placeholder="Search for a Steam game"
-            className="min-w-0 flex-1 py-4 text-lg text-[#241631] outline-none placeholder:text-[#6a5e75] sm:text-xl"
+            autoComplete="off" enterKeyHint="search" maxLength={GAME_SEARCH_MAX_LENGTH} placeholder={onSelect ? "Search Steam" : label}
+            className={`min-w-0 flex-1 py-4 text-[#241631] outline-none placeholder:text-[#6a5e75] sm:text-xl ${onSelect ? "text-sm" : "text-lg"}`}
             value={search.value} onFocus={() => setOpen(true)} onChange={(event) => change(event.target.value)}
             onKeyDown={handleKey} />
           {search.value && <button type="button" aria-label="Clear search"
@@ -153,9 +161,9 @@ export default function GameSearch({ popularSearches }: { popularSearches: strin
                     className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left hover:bg-[#f7effc] aria-selected:bg-[#eee0f7] sm:px-4">
                     {game.capsuleImage
                       ? <Image src={game.capsuleImage} alt="" width={116} height={44} unoptimized
-                        referrerPolicy="no-referrer" className="aspect-[116/44] w-20 shrink-0 rounded bg-[#efe4f6] object-cover sm:w-28" />
-                      : <span aria-hidden="true" className="aspect-[116/44] w-20 shrink-0 rounded bg-[#efe4f6] sm:w-28" />}
-                    <span className="min-w-0">
+                        referrerPolicy="no-referrer" className={`aspect-[116/44] shrink-0 rounded bg-[#efe4f6] object-cover sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />
+                      : <span aria-hidden="true" className={`aspect-[116/44] shrink-0 rounded bg-[#efe4f6] sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />}
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
                       <span className="block font-bold leading-tight">{game.title}</span>
                       <span className="mt-1 block text-xs text-[#514960]">
                         {[game.releaseYear, ...(game.platforms ?? [])].filter(Boolean).join(" · ") || "Steam"}
