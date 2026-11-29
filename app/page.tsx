@@ -27,7 +27,7 @@ export default function Home() {
       <main id="main-content" className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-24 pt-16 sm:px-8 sm:pt-[clamp(6rem,16vh,12rem)]">
         <div className="mb-9 text-center">
           <h1 className="text-[clamp(2.5rem,7vw,4.75rem)] font-bold leading-[1.05] tracking-[-0.055em]">
-            Play safe on Steam.
+            Play safe on Steam<span className="text-[#d7f379]">.</span>
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#514960] sm:text-xl">
             {description}
