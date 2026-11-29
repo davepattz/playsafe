@@ -49,7 +49,7 @@ export type AssessmentRules = {
 };
 
 export const ASSESSMENT_RULES: AssessmentRules = {
-  version: "1.3.0",
+  version: "1.4.0",
   tags: {
     4667: { category: "violence", label: "Violent", state: "potential_concern" },
     4345: { category: "graphicViolence", label: "Gore", state: "potential_concern" },

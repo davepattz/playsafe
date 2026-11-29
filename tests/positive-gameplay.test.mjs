@@ -171,3 +171,56 @@ test("description evidence has no effect on safety findings and ineligible apps 
   assert.equal(after.overallGuidance, before.overallGuidance);
   assert.deepEqual(chips({ appType: "dlc", shortDescription }), []);
 });
+
+const dawnwalker = {
+  appId: 3751260,
+  shortDescription: "You play as Coen, fighting to save your family in a story shaped by your actions and the secrets you uncover.",
+  aboutTheGame: "<p>Experience and shape the plot the way you want.</p><p>Rush in head first or risk taking time to prepare.</p><p>Every time you take on a quest, time moves forward.</p><p>Venture through the hand-crafted open world.</p>",
+  developerMatureDisclosure: "Strong violence, gore and strong language.",
+  classifications: [{ authority: "oflc", rating: "R18" }],
+};
+
+test("Dawnwalker surfaces described mechanics alongside mature content findings", () => {
+  const features = chips(dawnwalker);
+  assert.deepEqual(features.map(({ label }) => label), ["Strategic thinking", "Choices and consequences",
+    "Time management", "Narrative-driven gameplay", "Exploration and discovery"]);
+  assert.ok(features.every(({ evidence }) => evidence[0].source === "developer_description"));
+  const stripPositive = ({ categories }) => categories.filter(({ category }) => category !== "positive");
+  const baseline = assess({ ...dawnwalker, shortDescription: null, aboutTheGame: null });
+  const result = assess(dawnwalker);
+  assert.deepEqual(stripPositive(result), stripPositive(baseline));
+  assert.equal(result.overallGuidance, baseline.overallGuidance);
+  assert.equal(result.summary, baseline.summary);
+});
+
+test("Dawnwalker's legacy cached short description is reassessed without the extended field", () => {
+  const legacy = JSON.parse(JSON.stringify({ ...dawnwalker, aboutTheGame: undefined }));
+  const report = assess(legacy);
+  assert.equal(report.rulesVersion, "1.4.0");
+  assert.deepEqual(positiveGameplayFeatures(report.categories).map(({ label }) => label), ["Choices and consequences"]);
+});
+
+test("Disco Elysium and Detroit surface explicit RPG and adventure mechanics", () => {
+  assert.deepEqual(chips({
+    appId: 632470, shortDescription: "Interrogate unforgettable characters, crack murders or take bribes.",
+  }).map(({ label }) => label), ["Problem-solving"]);
+  assert.deepEqual(chips({
+    appId: 1222140,
+    shortDescription: "Every choice you make affects the outcome of the game.",
+    aboutTheGame: "Shape an ambitious branching narrative where your decisions not only determine the characters' fates, but affect the entire city.",
+  }).map(({ label }) => label), ["Choices and consequences", "Narrative-driven gameplay"]);
+});
+
+test("management and detective mechanics rely on actions rather than story setup or genre tags", () => {
+  const metadata = {
+    tags: tags("RPG", "Open World", "Story Rich", "Choices Matter", "Time Management", "Multiple Endings", "Resource Management"),
+    shortDescription: "A hero races against time in a richly detailed open world. You cannot change the ending. Planned update: piece together evidence to solve the murder.",
+  };
+  assert.deepEqual(chips(metadata), []);
+  const features = chips({
+    ...metadata,
+    aboutTheGame: "Prioritise side quests before nightfall. Conserve medicine for harder encounters. Compare witness testimony to identify the suspect.",
+  });
+  assert.deepEqual(features.map(({ label }) => label), ["Problem-solving", "Time management", "Resource management"]);
+  assert.ok(features.every(({ evidence }) => evidence[0].source === "developer_description"));
+});

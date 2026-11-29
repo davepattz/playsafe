@@ -16,18 +16,23 @@ const { assessSteamGame } = await import("../lib/assessmentEngine.ts");
 
 const rating = (authority, value, descriptors = null, generated) => ({ authority, rating: value, descriptors, generated });
 
-test("Steam About This Game reaches the assessment from app details", () => {
+test("all three Steam description fields reach assessment without duplicate evidence", () => {
   const metadata = normalizeSteamMetadata(4078430, {
     4078430: { success: true, data: {
       type: "game",
-      short_description: "Race across the Outer Rim.",
+      short_description: "Solve logic puzzles.",
       about_the_game: "<p>Build a ride that showcases your style and gives you a competitive edge.</p>",
-      detailed_description: "<p>Practice spelling in interactive exercises.</p>",
+      detailed_description: "<p>Practice spelling in interactive exercises.</p><p>Build a ride that showcases your style and gives you a competitive edge.</p>",
     } },
   }, null);
-  const positive = assessSteamGame(metadata, "2026-11-29").categories.find(({ category }) => category === "positive");
-  assert.deepEqual(positive.evidence.map(({ positiveFeature }) => positiveFeature), ["strategy", "customisation"]);
-  assert.match(positive.evidence[0].label, /^Build a ride/);
+  assert.equal(metadata.shortDescription, "Solve logic puzzles.");
+  assert.match(metadata.aboutTheGame, /Build a ride/);
+  assert.match(metadata.detailedDescription, /Practice spelling/);
+  const positive = assessSteamGame(JSON.parse(JSON.stringify(metadata)), "2026-11-29")
+    .categories.find(({ category }) => category === "positive");
+  assert.deepEqual(positive.evidence.map(({ positiveFeature }) => positiveFeature),
+    ["problemSolving", "strategy", "customisation", "education"]);
+  assert.equal(positive.evidence.filter(({ positiveFeature }) => positiveFeature === "strategy").length, 1);
 });
 
 test("mixed Steam ratings are grouped and sorted by region with their source values intact", () => {

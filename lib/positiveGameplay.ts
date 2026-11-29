@@ -3,7 +3,10 @@ import type { SteamGameMetadata } from "./steamMetadata";
 export const POSITIVE_FEATURES = {
   creativity: ["Creativity", "Players can make or design their own creations in the game."],
   problemSolving: ["Problem-solving", "Players can solve puzzles or challenges using clues, logic or experimentation."],
-  strategy: ["Strategic thinking", "Players can plan an approach or make choices that affect how they play."],
+  strategy: ["Strategic thinking", "Players can plan, prepare or adapt their approach to a challenge."],
+  decisions: ["Choices and consequences", "Players can make decisions that change what happens in the game."],
+  time: ["Time management", "Players can decide which activities to prioritise within the game's time limits."],
+  narrative: ["Narrative-driven gameplay", "Players take part in a story through quests, conversations or other in-game actions."],
   customisation: ["Customisation", "Players can change how something in the game looks or works."],
   exploration: ["Exploration and discovery", "Players can explore places or seek out hidden areas and discoveries."],
   cooperation: ["Cooperation and teamwork", "Players can work together in a supported mode or activity."],
@@ -35,6 +38,9 @@ const patterns = {
     /\b(?:puzzles?|riddles?) to solve\b|\b(?:physics|logic|environmental|co-?op) puzzles?\b/i,
     /\b(?:complete|tackle) (?:logic(?:al)?|puzzle) challenges?\b/i,
     /\b(?:use|follow) (?:[\w-]+ ){0,3}clues to (?:solve|deduce|figure out)\b/i,
+    /\b(?:piece together|connect|compare|cross[- ]reference) (?:[\w'-]+ ){0,4}(?:clues|evidence|testimony)\b/i,
+    /\b(?:investigate|reconstruct) (?:[\w'-]+ ){0,4}(?:murders?|crimes?|disappearances?|incidents?)\b[^.!?]{0,90}\b(?:clues|evidence|suspects|witnesses)\b/i,
+    /\b(?:solve|crack) (?:[\w'-]+ ){0,4}(?:murders?|murder investigations?|cases?)\b/i,
   ],
   strategy: [
     /\b(?:make|weigh) (?:[\w-]+ ){0,3}(?:strategic|tactical) (?:decisions|choices)\b/i,
@@ -43,6 +49,25 @@ const patterns = {
     /\b(?:experiment with|test different) (?:[\w-]+ ){0,3}(?:builds|loadouts|equipment configurations)\b/i,
     /\bbuild (?:[\w-]+ ){0,3}(?:ride|vehicle|loadout|craft)\b[^.!?]{0,85}\b(?:competitive edge|performance|handling)\b/i,
     /\b(?:weigh|adapt to) (?:[\w-]+ ){0,3}(?:trade[- ]offs|changing conditions)\b[^.!?]{0,60}\b(?:tactics|strategy|plans?)\b/i,
+    /\b(?:rush|charge) in\b[^.!?]{0,50}\bor\b[^.!?]{0,35}\bprepare\b/i,
+    /\b(?:choose|plan|change) (?:[\w'-]+ ){0,4}(?:approach|route|loadout)\b[^.!?]{0,80}\b(?:depending on|based on|to suit|before each)\b/i,
+  ],
+  decisions: [
+    /\b(?:your|player) (?:choices|decisions|actions)\b[^.!?]{0,55}\b(?:shape|affect|change|influence|determine|alter)\b[^.!?]{0,45}\b(?:story|plot|world|outcomes?|endings?|relationships?|what happens)\b/i,
+    /\b(?:story|plot|world|outcomes?|endings?) (?:is |are )?(?:shaped|changed|determined|influenced) by (?:your|the player's) (?:choices|decisions|actions)\b/i,
+    /\b(?:experiment with|choose between) (?:[\w'-]+ ){0,4}approaches\b[^.!?]{0,65}\b(?:world|characters?) reacts? to (?:your|the player's) (?:actions|choices)\b/i,
+    /\b(?:ending|outcome) (?:changes|depends) (?:based )?on (?:your|the player's) (?:choices|decisions|actions)\b/i,
+    /\b(?:every|each) (?:choice|decision) you make\b[^.!?]{0,55}\b(?:affects?|changes?|shapes?|determines?)\b[^.!?]{0,35}\b(?:outcomes?|endings?|story|plot)\b/i,
+  ],
+  time: [
+    /\b(?:take on|start|complete|undertake) (?:[\w'-]+ ){0,4}(?:quests?|missions?|tasks?)\b[^.!?]{0,60}\b(?:time|the clock) (?:moves? forward|advances?|ticks? down)\b/i,
+    /\b(?:quests?|tasks?|actions?|activities) (?:each )?(?:pass|advance|consume|use up|cost) (?:[\w'-]+ ){0,3}(?:time|hours?|days?)\b/i,
+    /\b(?:plan|prioriti[sz]e|schedule|balance) (?:[\w'-]+ ){0,4}(?:quests?|missions?|activities|tasks?|appointments?)\b[^.!?]{0,70}\b(?:deadline|limited time|before (?:nightfall|dawn|the deadline))\b/i,
+  ],
+  narrative: [
+    /\b(?:shape|steer) (?:[\w'-]+ ){0,4}(?:plot|story|narrative)\b/i,
+    /\b(?:play through|follow|progress through|unfolds through) (?:[\w'-]+ ){0,4}(?:a (?:branching|interactive) story|story quests?|dialogue choices|conversations and quests)\b/i,
+    /\b(?:story|narrative) (?:unfolds|progresses) through (?:[\w'-]+ ){0,4}(?:quests?|dialogue|conversations|interviews)\b/i,
   ],
   customisation: [
     /\b(?:customi[sz](?:e|ing)|personali[sz](?:e|ing)|tun(?:e|ing)|modify|upgrade) (?:[\w'-]+ ){0,4}(?:vehicles?|cars?|craft|rides?|equipment|gear|weapons?|loadouts?|avatars?|characters?|skills|outfits?|appearance|liveries|paintwork|world|engines?)\b/i,
@@ -54,6 +79,8 @@ const patterns = {
     /\b(?:explor(?:e|ing)|discover|delve into) (?:(?!stories\b|story\b|of\b)[\w'-]+[, ]+){0,5}(?:worlds?|environments?|lands?|forests?|cav(?:es|erns)|secrets|locations?|hometown|areas?|islands?|dungeons?|regions?|biomes?|ruins|paths?)\b/i,
     /\b(?:areas?|worlds?|places?|regions?) to explore\b|\bfree[- ]roaming areas\b/i,
     /\bdelve (?:[\w-]+ ){0,2}into (?:[\w-]+ ){0,2}(?:caverns?|cavernous expanses)\b/i,
+    /\b(?:venture|roam|travel|trek) (?:through|across|into) (?:[\w'-]+ ){0,5}(?:open world|forests?|plains|mountains?|settlements?|ruins)\b/i,
+    /\b(?:uncover|seek out|find) (?:[\w'-]+ ){0,4}(?:hidden areas|secret passages|unmarked locations|forgotten ruins)\b/i,
   ],
   cooperation: [
     /\b(?:work(?:ing)?|play(?:ing)?) together (?:to|towards?) (?:[\w-]+ ){0,4}(?:solve|build|complete|achieve|shared|common|win|survive|reach|defeat)\b/i,
@@ -73,6 +100,7 @@ const patterns = {
     /\b(?:manag(?:e|ing)|budget|allocate|ration|balanc(?:e|ing)) (?:[\w'-]+[, ]+){0,6}(?:resources?|inventor(?:y|ies)|budgets?|tax(?:es|ation)|supplies|materials|funds|fuel|finances|stockpiles|water|electricity)\b/i,
     /\b(?:keep|maintain) (?:[\w'-]+ ){0,3}(?:supplies|budget|inventory) (?:balanced|stocked)\b/i,
     /\b(?:decide|choose|plan) (?:how|where|when) to (?:spend|invest|allocate|ration) (?:[\w'-]+ ){0,3}(?:money|funds|resources?|supplies|materials|credits)\b/i,
+    /\b(?:ration|conserve|stretch|restock) (?:[\w'-]+ ){0,4}(?:food|water|medicine|ammunition|supplies|fuel)\b/i,
   ],
   imaginativePlay: [
     /\b(?:make up|create|tell|play out|act out) (?:[\w'-]+ ){0,4}(?:stories|scenes|scenarios)\b/i,
@@ -94,6 +122,7 @@ const corroboratingTags = new Map<string, PositiveFeature>([
   ["Strategy", "strategy"], ["Tactical", "strategy"], ["Character Customization", "customisation"],
   ["Co-op", "cooperation"], ["Online Co-Op", "cooperation"], ["Local Co-Op", "cooperation"],
   ["Rhythm", "rhythm"], ["Resource Management", "resources"], ["Inventory Management", "resources"],
+  ["Choices Matter", "decisions"], ["Multiple Endings", "decisions"], ["Time Management", "time"], ["Story Rich", "narrative"],
 ]);
 
 const listedCoop = new Map([
@@ -111,19 +140,20 @@ function steamDescriptionText(html: string) {
     .replaceAll("’", "'");
 }
 
-const negated = /\b(?:no|not|never(?!-before-seen)|without|cannot|neither|lack(?:s|ing)?|removed|unavailable)\b|\b\w+n't\b/i;
+const negated = /\b(?:no|not(?! only\b)|never(?!-before-seen)|without|cannot|neither|lack(?:s|ing)?|removed|unavailable)\b|\b\w+n't\b/i;
 const nonGameplay = /\b(?:planned|coming soon|future updates?|would (?:like|love) to|will (?:add|include)|used to|imagine if|unlike other games|in (?:the )?(?:demo|sequel|trailer) only|(?:developers?|studio) (?:had to|can|could|wanted to)|(?:trailer|soundtrack) (?:shows?|features?|includes?))\b/i;
 const cosmeticBuild = /\b(?:cosmetic|visual|appearance[- ]only)\b[^.!?]{0,30}\b(?:builds?|loadouts?|configurations?|only)\b|\b(?:builds?|loadouts?|configurations?)\b[^.!?]{0,30}\b(?:purely cosmetic|cosmetic only)\b/i;
 
 export function detectPositiveGameplay(game: SteamGameMetadata): PositiveEvidence[] {
   const evidence: PositiveEvidence[] = [];
-  const descriptions = [game.aboutTheGame, game.shortDescription].filter(Boolean).join("\n");
+  const descriptions = new Set([game.aboutTheGame, game.detailedDescription, game.shortDescription].filter(Boolean));
   // Keep the action and its object within a sentence or store-description block.
-  const clauses = steamDescriptionText(descriptions).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i)
+  const clauses = new Set(steamDescriptionText([...descriptions].join("\n")).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i)
     .map((clause) => clause.replace(/\s+/g, " ").trim())
-    .filter((clause) => clause.length > 0 && clause.length <= 500 && !negated.test(clause) && !nonGameplay.test(clause));
+    .filter((clause) => clause.length > 0 && clause.length <= 500 && !negated.test(clause) && !nonGameplay.test(clause)));
+  const uniqueClauses = [...clauses];
   for (const positiveFeature of Object.keys(patterns) as Array<keyof typeof patterns>) {
-    const label = clauses.find((clause) => (positiveFeature !== "strategy" || !cosmeticBuild.test(clause)) &&
+    const label = uniqueClauses.find((clause) => (positiveFeature !== "strategy" || !cosmeticBuild.test(clause)) &&
       patterns[positiveFeature].some((pattern) => pattern.test(clause)));
     if (label) evidence.push({ positiveFeature, source: "developer_description", label });
   }

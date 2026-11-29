@@ -23,6 +23,7 @@ export type SteamGameMetadata = {
   capsuleImage: string | null;
   shortDescription: string | null;
   aboutTheGame?: string | null;
+  detailedDescription?: string | null;
   tags: Tag[] | null;
   genres: Feature[] | null;
   platforms: string[] | null;
@@ -271,7 +272,8 @@ export function normalizeSteamMetadata(appId: number, detailsRaw: unknown, brows
     headerImage: string(details?.header_image),
     capsuleImage: string(details?.capsule_image),
     shortDescription: string(details?.short_description) ?? string(object(item?.basic_info)?.short_description),
-    aboutTheGame: string(details?.about_the_game) ?? string(details?.detailed_description),
+    aboutTheGame: string(details?.about_the_game),
+    detailedDescription: string(details?.detailed_description),
     tags: entries(item?.tags, (tag) => {
       const id = number(tag.tagid);
       return id === null ? null : { id, name: string(tag.name) ?? names.get(id) ?? null, weight: number(tag.weight) };

@@ -154,7 +154,9 @@ test("reports regenerate from identical cached metadata when rules or overrides 
 test("legacy Steam snapshots are reassessed without a version-driven upstream refresh", async () => {
   const { cache, counts, setClock } = fixtures({
     read: async () => record,
-    load: async () => ({ ...observation, metadata: { ...metadata, aboutTheGame: "Solve logic puzzles." } }),
+    load: async () => ({ ...observation, metadata: {
+      ...metadata, aboutTheGame: "Solve logic puzzles.", detailedDescription: "Practise spelling.",
+    } }),
   });
   const old = await cache(1);
   const reassessed = assessSteamGame(old.snapshot.metadata, old.snapshot.retrieved_at);
@@ -166,6 +168,7 @@ test("legacy Steam snapshots are reassessed without a version-driven upstream re
   setClock(timestamp + 1001);
   const fresh = await cache(1);
   assert.equal(fresh.diagnostics.refresh, "stored");
-  assert.equal(assessSteamGame(fresh.snapshot.metadata, fresh.snapshot.retrieved_at)
-    .categories.find(({ category }) => category === "positive").evidence[0].positiveFeature, "problemSolving");
+  assert.deepEqual(assessSteamGame(fresh.snapshot.metadata, fresh.snapshot.retrieved_at)
+    .categories.find(({ category }) => category === "positive").evidence.map(({ positiveFeature }) => positiveFeature),
+  ["problemSolving", "education"]);
 });

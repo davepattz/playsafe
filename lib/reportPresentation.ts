@@ -54,7 +54,8 @@ export function reportCoverage(game: SteamGameMetadata, sources: AssessmentSourc
     violence: content, graphicViolence: content, strongLanguage: content, sexualContent: content,
     substances: content, horror: content, gambling: content, matureThemes: content,
     onlineInteraction: coverage(advice || features || tags), userContent: coverage(advice || features || tags),
-    purchases: coverage(advice || features), positive: coverage(Boolean(game.shortDescription || game.aboutTheGame) || features || tags),
+    purchases: coverage(advice || features),
+    positive: coverage(Boolean(game.shortDescription || game.aboutTheGame || game.detailedDescription) || features || tags),
   };
 }
 
