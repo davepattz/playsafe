@@ -4,6 +4,7 @@ import Image from "next/image";
 import { steamArtworkUrl } from "@/lib/gameSearch";
 import { track } from "@/lib/analytics";
 import { STEAM_STORE } from "@/lib/steamStore";
+import { formatSteamDescription } from "@/lib/steamDescription";
 import { useEffect, useState } from "react";
 
 import { type FeaturedOption } from "@/components/Featured";
@@ -256,7 +257,7 @@ function CatalogueResults({
                     {game.name}
                   </h3>
                   <p className="font-['Lato'] font-bold text-[16px] text-black/70 line-clamp-2">
-                    {game.shortDescription || "No description available yet."}
+                    {formatSteamDescription(game.shortDescription) || "No description available yet."}
                   </p>
                   <div className="mt-4 md:mt-auto flex gap-4">
                     {game.platforms.map((platform) => (

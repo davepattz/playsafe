@@ -12,6 +12,7 @@ import { retailerSearchLinks } from "@/lib/retailers";
 import ReportActions, { ReportShare } from "./ReportActions";
 import { SITE_URL } from "@/lib/siteUrl";
 import { FEEDBACK_MAILTO } from "@/lib/siteContact";
+import { formatSteamDescription } from "@/lib/steamDescription";
 import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportSection, ReportStatus } from "./ReportSections";
 
 const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
@@ -87,7 +88,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         </div>
         <div className="min-w-0 p-5 sm:p-7 md:order-1 md:pr-0">
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
-          <p className="mt-3 text-base leading-relaxed text-[#514960]">{game.shortDescription ?? "Steam did not provide a short description."}</p>
+          <p className="mt-3 text-base leading-relaxed text-[#514960]">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
           <dl className="mt-4 grid gap-2 text-sm">
             <div><dt className="inline font-bold">Genres </dt><dd className="inline text-[#514960]">{game.genres?.map(({ name }) => name).join(", ") || "Unavailable"}</dd></div>
             <div><dt className="inline font-bold">Platforms </dt><dd className="inline text-[#514960]">{game.platforms?.join(", ") || "Unavailable"}</dd></div>

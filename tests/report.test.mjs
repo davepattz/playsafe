@@ -2,6 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { australianRatingLabel, positiveGameplayFeatures, reportCoverage, reportFinding, reportOverview, reportOverviewStatus, steamGameModes } from "../lib/reportPresentation.ts";
 import { assessSteamGame } from "../lib/assessmentEngine.ts";
+import { formatSteamDescription } from "../lib/steamDescription.ts";
+
+test("cached Steam descriptions render encoded punctuation as text", () => {
+  assert.equal(formatSteamDescription("Paint yourself to blend in! &quot;Meccha Chameleon&quot; rewards &quot;artistic skill&quot;."),
+    'Paint yourself to blend in! "Meccha Chameleon" rewards "artistic skill".');
+  assert.equal(formatSteamDescription("<p>Rock &#x26; roll</p><p>It&#39;s fun.</p>"), "Rock & roll It's fun.");
+  assert.equal(formatSteamDescription("&lt;player&gt; &unknown; &#1114112;"), "<player> &unknown; &#1114112;");
+});
 
 const completeSources = { appdetails: true, getItems: true };
 const cachedGame = {
