@@ -60,7 +60,10 @@ test("mixed Steam ratings are grouped and sorted by region with their source val
   const { reportedClassifications, ...oldMetadata } = metadata;
   const date = "2026-11-27";
   assert.ok(reportedClassifications.length);
-  assert.deepEqual(assessSteamGame(metadata, date), assessSteamGame(oldMetadata, date));
+  const assessment = assessSteamGame(metadata, date);
+  assert.deepEqual(assessment.officialClassifications.map(({ authority }) => authority), ["esrb", "cero", "pegi"]);
+  assert.deepEqual(assessment.steamGeneratedRatings.map(({ authority }) => authority), ["dejus", "steam_germany", "steam_australia"]);
+  assert.ok(assessSteamGame(oldMetadata, date).officialClassifications.some(({ authority }) => authority === "esrb"));
 });
 
 test("official-only legacy reports merge duplicate entries without losing distinct ratings or descriptors", () => {

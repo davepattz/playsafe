@@ -174,3 +174,82 @@ test("explicit DLC is outside the assessment scope", () => {
   assert.match(result.summary, /outside the game assessment scope/);
   assert.equal(category(result, "violence").state, "insufficient_information");
 });
+
+test("Bluey’s official G, E and PEGI 3 ratings rule out a community-only Gore warning", () => {
+  const inputs = {
+    appId: 2078350,
+    classifications: [rating("oflc", "G"), rating("esrb", "E"), rating("pegi", "3"), rating("steam_germany", "12")],
+  };
+  const baseline = assess(inputs);
+  const result = assess({ ...inputs, tags: [tag(4345, 257)] });
+  const gore = category(result, "graphicViolence");
+  assert.equal(gore.state, "insufficient_information");
+  assert.equal(gore.dataCoverage, "no_matching_evidence");
+  assert.equal(gore.evidence[0].weight, 257);
+  assert.match(gore.evidence[0].exclusionReason, /Australian Classification G.*ESRB Everyone.*PEGI 3/);
+  assert.equal(result.summary, baseline.summary);
+  assert.equal(result.overallGuidance, baseline.overallGuidance);
+});
+
+test("specific family-rating limits reconcile mature tags but allow compatible content", () => {
+  const findings = assess({
+    classifications: [rating("pegi", "3")],
+    tags: [tag(12095), tag(40500), tag(1667), tag(16250), tag(4667), tag(3843), tag(1669)],
+  });
+  for (const key of ["sexualContent", "horror", "gambling"]) {
+    const finding = category(findings, key);
+    assert.equal(finding.state, "insufficient_information");
+    assert.ok(finding.evidence.every(({ exclusionReason }) => exclusionReason?.includes("PEGI 3")));
+  }
+  for (const key of ["violence", "onlineInteraction", "userContent"]) {
+    assert.equal(category(findings, key).state, "potential_concern");
+  }
+  const partial = assess({ classifications: [rating("esrb", "M")], tags: [tag(4345)] });
+  assert.equal(category(partial, "graphicViolence").state, "potential_concern");
+});
+
+test("Steam-generated and provenance-unknown ratings cannot exclude community evidence", () => {
+  const esrb = rating("esrb", "E");
+  for (const generated of [true, undefined]) {
+    const result = assess({
+      classifications: [esrb, rating("steam_australia", "G")],
+      reportedClassifications: [{ ...esrb, generated }],
+      tags: [tag(4345, 257)],
+    });
+    assert.equal(category(result, "graphicViolence").state, "potential_concern");
+    assert.equal(result.officialClassifications.length, 0);
+    assert.equal(result.steamGeneratedRatings.some(({ authority }) => authority === "esrb"), generated === true);
+  }
+});
+
+test("official advice, developer disclosures and Steam descriptors still establish direct concerns", () => {
+  const board = assess({ classifications: [rating("esrb", "M", "Blood and gore")], tags: [tag(4345)] });
+  assert.equal(category(board, "graphicViolence").state, "significant_concern");
+  const similarEdition = { classifications: [rating("esrb", "E"), rating("oflc", "G")], tags: [tag(4345)] };
+  const disclosed = category(assess({ ...similarEdition, developerMatureDisclosure: "Contains graphic violence and gore." }), "graphicViolence");
+  assert.equal(disclosed.state, "significant_concern");
+  assert.equal(disclosed.evidence[0].source, "developer_disclosure");
+  assert.ok(disclosed.evidence.at(-1).exclusionReason);
+  const descriptor = category(assess({ ...similarEdition, contentDescriptors: { ids: [2], notes: null } }), "graphicViolence");
+  assert.equal(descriptor.state, "potential_concern");
+  assert.equal(descriptor.evidence[0].source, "steam_descriptor");
+});
+
+test("explicit denials can exclude tags without relying on age limits", () => {
+  const result = assess({
+    developerMatureDisclosure: "This game does not contain gore. No nudity or sexual content. No online interactivity.",
+    classifications: [rating("oflc", "M", "No gambling")],
+    tags: [tag(4345), tag(6650), tag(12095), tag(3843), tag(16250)],
+    categories: [feature(38, "Online Co-op")],
+  });
+  for (const key of ["graphicViolence", "sexualContent", "gambling"]) {
+    assert.equal(category(result, key).state, "insufficient_information");
+    assert.ok(category(result, key).evidence.every(({ exclusionReason }) => exclusionReason));
+  }
+  const online = category(result, "onlineInteraction");
+  assert.equal(online.state, "potential_concern");
+  assert.equal(online.evidence[0].source, "steam_feature");
+  assert.match(online.evidence[1].exclusionReason, /developer/);
+  const qualified = assess({ tags: [tag(4345)], developerMatureDisclosure: "No gore except in the optional mode." });
+  assert.equal(category(qualified, "graphicViolence").state, "potential_concern");
+});

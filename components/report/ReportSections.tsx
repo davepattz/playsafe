@@ -128,6 +128,7 @@ export function ReportEvidence({ evidence, coverage }: { evidence: Category["evi
         <span className="font-bold">{sourceLabels[item.source]}{item.authority && ` (${item.authority.toUpperCase()})`}</span>
         <span> · <strong>{item.label}</strong>{item.weight != null && ` (tag weight ${item.weight})`}</span>
         {item.sourceUrl && <a className="ml-1 font-bold text-[#563569] underline" href={item.sourceUrl}>{item.sourceName}</a>}
+        {item.exclusionReason && <p className="mt-1 text-[#514960]">Excluded from this finding. {item.exclusionReason}</p>}
       </li>)}
     </ul>}
   </details>;

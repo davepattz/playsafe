@@ -60,6 +60,7 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
                   {[sources[item.source], item.authority?.toUpperCase()].filter(Boolean).join(" · ")} · <strong>{item.label}</strong>
                   {item.weight != null && ` (tag weight ${item.weight})`}
                   {item.sourceUrl && <> <a className="underline" href={item.sourceUrl}>{item.sourceName}</a></>}
+                  {item.exclusionReason && <p>Excluded from this finding. {item.exclusionReason}</p>}
                 </li>
               ))}
             </ul>}

@@ -75,7 +75,8 @@ export function reportFinding(finding: CategoryAssessment, coverage: ReportCover
   const evidenceCoverage = {
     direct_evidence: "Direct evidence available",
     community_tags_only: "Community tags only",
-    no_matching_evidence: state === "information_unavailable" ? "Relevant Steam data unavailable"
+    no_matching_evidence: finding.evidence.some(({ exclusionReason }) => exclusionReason) ? "Community tag excluded from the assessment"
+      : state === "information_unavailable" ? "Relevant Steam data unavailable"
       : state === "insufficient_information" ? "Evidence is incomplete or inconclusive" : "Relevant Steam data reviewed",
   }[finding.dataCoverage];
   const unresolved = state === "not_mentioned" || state === "information_unavailable" || state === "insufficient_information";

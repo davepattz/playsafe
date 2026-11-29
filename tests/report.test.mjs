@@ -56,6 +56,20 @@ test("cached Steam data distinguishes unidentified concerns from an empty featur
   assert.equal(overall.label, "No concerns flagged in available data");
 });
 
+test("a contradictory Gore tag is visible in Evidence and absent from the report overview", () => {
+  const game = {
+    ...cachedGame,
+    appId: 2078350,
+    classifications: [{ authority: "oflc", rating: "G", descriptors: null }],
+    tags: [{ id: 4345, name: "Gore", weight: 257 }],
+  };
+  const { categories, overall } = present(game);
+  assert.equal(categories.graphicViolence.label, "Not identified");
+  assert.equal(categories.graphicViolence.evidenceCoverage, "Community tag excluded from the assessment");
+  assert.equal(overall.label, "No concerns flagged in available data");
+  assert.deepEqual(overall.concerns, []);
+});
+
 test("missing relevant fields and failed requests display Information unavailable", () => {
   const missing = present({ appId: 101, appType: "game", title: "Test Game" });
   const failed = present(cachedGame, { appdetails: false, getItems: false });

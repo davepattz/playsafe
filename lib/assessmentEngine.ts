@@ -4,6 +4,7 @@ import type { AssessmentRules, AssessmentState, Category, Finding } from "./asse
 
 import { detectPositiveGameplay } from "./positiveGameplay.ts";
 import type { PositiveFeature } from "./positiveGameplay";
+import { classificationTagLimit, explicitlyDeniesTag } from "./classificationTagLimits.ts";
 
 type Source = "official_classification" | "developer_disclosure" | "steam_descriptor"
   | "steam_generated_rating" | "steam_feature" | "community_tag" | "manual_review" | "developer_description";
@@ -18,6 +19,7 @@ type Evidence = {
   authority?: string;
   sourceName?: string;
   sourceUrl?: string;
+  exclusionReason?: string;
 };
 
 type CategoryAssessment = {
@@ -69,13 +71,14 @@ function matchText(text: string, rules: AssessmentRules, unresolved: Set<Categor
 
 function assessCategory(category: Category, matches: Evidence[]): CategoryAssessment {
   const evidence = matches.sort((left, right) => sourceOrder[left.source] - sourceOrder[right.source]);
+  const supporting = evidence.filter(({ exclusionReason }) => !exclusionReason);
   let leading: Evidence | undefined;
-  for (const item of evidence) {
+  for (const item of supporting) {
     if (!leading || strength[item.state] > strength[leading.state]) leading = item;
   }
   const label = ASSESSMENT_CATEGORIES[category];
-  const dataCoverage = evidence.some(({ source }) => source !== "community_tag")
-    ? "direct_evidence" : evidence.length ? "community_tags_only" : "no_matching_evidence";
+  const dataCoverage = supporting.some(({ source }) => source !== "community_tag")
+    ? "direct_evidence" : supporting.length ? "community_tags_only" : "no_matching_evidence";
   let prefix = "No finding was established for this category.";
   let suffix = "";
   if (leading?.state === "no_concerns_identified") {
@@ -107,16 +110,29 @@ function assessCategory(category: Category, matches: Evidence[]): CategoryAssess
 
 export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: string, rules = ASSESSMENT_RULES) {
   const eligible = metadata.appType === null || metadata.appType === "game";
-  const ratings = [...new Map(
+  const byAuthority = new Map(
     [...(metadata.classifications ?? []), metadata.australianClassification, metadata.steamAustralianRating]
       .flatMap((rating) => rating ? [[rating.authority.toLowerCase(), rating] as const] : []),
-  ).values()].map((rating) =>
+  );
+  for (const rating of metadata.reportedClassifications ?? []) {
+    const authority = rating.authority.toLowerCase();
+    if (!byAuthority.has(authority)) byAuthority.set(authority, rating);
+  }
+  const ratings = [...byAuthority.values()].map((rating) =>
     // Steam sometimes supplies a description of a rating band as the game's advice.
     /^\s*games in this category may\b/i.test(rating.descriptors ?? "")
       ? { ...rating, descriptors: null }
       : rating);
-  const officialClassifications = ratings.filter(({ authority }) => rules.officialAuthorities.includes(authority.toLowerCase()));
-  const steamGeneratedRatings = ratings.filter(({ authority }) => /^steam_/i.test(authority));
+  function reportedRating(rating: (typeof ratings)[number]) {
+    return metadata.reportedClassifications?.findLast(({ authority, rating: value }) =>
+      authority.toLowerCase() === rating.authority.toLowerCase() && ratingCode(value) === ratingCode(rating.rating));
+  }
+  const steamGeneratedRatings = ratings.filter((rating) =>
+    /^steam_/i.test(rating.authority) || reportedRating(rating)?.generated === true);
+  const officialClassifications = ratings.filter((rating) =>
+    rules.officialAuthorities.includes(rating.authority.toLowerCase()) &&
+    (!metadata.reportedClassifications?.length || reportedRating(rating)?.generated === false)
+  );
   const otherRatings = ratings.filter((rating) => !officialClassifications.includes(rating) && !steamGeneratedRatings.includes(rating));
   const evidence = new Map<Category, Evidence[]>();
   const unresolved = new Set<Category>();
@@ -134,7 +150,8 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     for (const item of detectPositiveGameplay(metadata)) add("positive", { ...item, state: "no_concerns_identified" });
     for (const { authority, descriptors } of officialClassifications) addText(descriptors, "official_classification", authority);
     for (const { authority, descriptors } of steamGeneratedRatings) addText(descriptors, "steam_generated_rating", authority);
-    addText(metadata.developerMatureDisclosure ?? metadata.contentDescriptors?.notes ?? null, "developer_disclosure");
+    const disclosure = metadata.developerMatureDisclosure ?? metadata.contentDescriptors?.notes ?? null;
+    addText(disclosure, "developer_disclosure");
     for (const id of new Set(metadata.contentDescriptors?.ids)) {
       const signal = rules.descriptors[id];
       if (signal) add(signal.category, { ...signal, source: "steam_descriptor", id });
@@ -152,12 +169,20 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     for (const { id, weight } of metadata.tags ?? []) {
       const signal = rules.tags[id];
       if (signal) {
+        const limits = [...new Set(officialClassifications.flatMap(({ authority, rating }) =>
+          classificationTagLimit(id, authority, ratingCode(rating)) ?? []))];
+        const denial = officialClassifications.find(({ descriptors }) => explicitlyDeniesTag(id, descriptors));
+        const exclusionReason = denial ? `Official classification advice from ${denial.authority.toUpperCase()} explicitly contradicts this tag.`
+          : explicitlyDeniesTag(id, disclosure) ? "The developer’s content disclosure explicitly contradicts this tag."
+          : limits.length ? `This tag indicates content outside the limits of the recorded ${limits.join(", ")} rating${limits.length > 1 ? "s" : ""}.`
+          : undefined;
         add(signal.category, {
           label: signal.label,
           state: signal.state === "significant_concern" ? "potential_concern" : signal.state,
           source: "community_tag",
           id,
           weight,
+          ...(exclusionReason && { exclusionReason }),
         });
       }
     }
