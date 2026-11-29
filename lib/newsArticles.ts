@@ -1,6 +1,6 @@
 export interface NewsArticle {
   slug: string;
-  disqusIdentifier: string;
+  safetyReportUrl?: string;
   title: string;
   publishedAt: string;
   imageUrl: string;
@@ -18,10 +18,10 @@ export interface NewsArticle {
 export const newsArticles: NewsArticle[] = [
   {
     slug: "is-blueys-happy-snaps-safe-for-kids",
-    disqusIdentifier: "blog-blueys-happy-snaps-parents-guide",
+    safetyReportUrl: "/games/3064040/blueys-happy-snaps",
     title: "Is Bluey's Happy Snaps Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-11-28",
-    imageUrl: "/news/blueys-happy-snaps.jpg",
+    imageUrl: "/blog/blueys-happy-snaps.jpg",
     imageAlt: "Official artwork for Bluey's Happy Snaps",
     openingSentence: "Bluey’s latest video game brings creativity, exploration and family fun to the screen. But is it a good choice for younger children?",
     sections: [
@@ -103,21 +103,15 @@ export const newsArticles: NewsArticle[] = [
         ].join("\n\n")
       },
       {
-        heading: "Check the Full Safety Report",
-        body: [
-          "Want to know more before deciding?",
-          "[View the full Bluey's Happy Snaps safety report on PlaySafe.games](/games/3064040/blueys-happy-snaps) for age classifications, content considerations, gameplay features, online safety and spending information.",
-          "*About this review: This is an evidence-based parental safety review using available game information, official classifications and PlaySafe's assessment. It is not a hands-on gameplay review.*",
-        ].join("\n\n")
+        body: "*About this review: This is an evidence-based parental safety review using available game information, official classifications and PlaySafe's assessment. It is not a hands-on gameplay review.*",
       }
     ]
   },
   {
     slug: "top-10-video-games-for-kids-under-5-on-steam",
-    disqusIdentifier: "news-top-10-games-for-kids-under-5",
     title: "Top 10 Video Games for Kids Under 5 on Steam",
     publishedAt: "2026-05-09",
-    imageUrl: "/news/top-10-video-games-for-kids-under-5-on-steam.jpg",
+    imageUrl: "/blog/top-10-video-games-for-kids-under-5-on-steam.jpg",
     imageAlt: "Top 10 Video Games for Kids Under 5 on Steam",
     openingSentence:
       "A great starter list for younger players, focused on simple controls, friendly themes and easy to pick up and play.",
@@ -224,10 +218,10 @@ export const newsArticles: NewsArticle[] = [
   },
   {
     slug: "is-star-wars-galactic-racer-safe-for-kids",
-    disqusIdentifier: "blog-star-wars-galactic-racer-parents-guide",
+    safetyReportUrl: "/games/4078430/star-wars-galactic-racertm",
     title: "Is STAR WARS: Galactic Racer Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-10-06",
-    imageUrl: "/news/star-wars-galactic-racer.jpg",
+    imageUrl: "/blog/star-wars-galactic-racer.jpg",
     imageAlt: "Thumbnail from the official Star Wars: Galactic Racer launch trailer",
     openingSentence: "High-speed racing, spectacular environments and a galaxy full of competition. But is this Star Wars adventure suitable for younger players?",
     sections: [
@@ -339,12 +333,7 @@ export const newsArticles: NewsArticle[] = [
         ].join("\n\n"),
       },
       {
-        heading: "Check the Full Safety Report",
-        body: [
-          "Want to know more before deciding?",
-          "[View the full STAR WARS: Galactic Racer safety report on PlaySafe.games](/games/4078430/star-wars-galactic-racertm) for age classifications, content considerations, gameplay features, online safety and spending information.",
-          "*About this review: This is an evidence-based parental safety review using available game information, official classification information reported by Steam and PlaySafe's assessment. It is not a hands-on gameplay review. PlaySafe's recommended age is editorial guidance, not an official classification.*",
-        ].join("\n\n"),
+        body: "*About this review: This is an evidence-based parental safety review using available game information, official classification information reported by Steam and PlaySafe's assessment. It is not a hands-on gameplay review. PlaySafe's recommended age is editorial guidance, not an official classification.*",
       },
     ],
   },

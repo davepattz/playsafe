@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import DisqusComments from "@/components/DisqusComments";
-import { isStagingBuild } from "@/lib/staging";
 import SearchSiteLayout from "@/components/SearchSiteLayout";
+import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import {
   formatNewsDate,
   getAllNewsArticles,
@@ -51,7 +50,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps) {
   return {
     title: `${article.title} - PlaySafe.games`,
     description: article.openingSentence,
-    alternates: { canonical: `/news/${article.slug}` },
+    alternates: { canonical: `/blog/${article.slug}` },
   };
 }
 
@@ -66,7 +65,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
   return (
     <SearchSiteLayout>
       <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-8 sm:px-8 sm:py-10">
-        <Link href="/news" className="inline-flex min-h-11 items-center font-bold text-[#563569] underline underline-offset-4">
+        <Link href="/blog" className="inline-flex min-h-11 items-center font-bold text-[#563569] underline underline-offset-4">
           &larr; Back to Blog
         </Link>
 
@@ -117,9 +116,25 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                 </section>
               ))}
             </div>
+            {article.safetyReportUrl && (
+              <>
+                <section aria-labelledby="full-safety-report" className="mt-8 rounded-2xl border border-[#e8ddee] bg-[#fcfaff] p-5 sm:p-6">
+                  <h2 id="full-safety-report" className="text-2xl font-bold tracking-tight">Want to know more?</h2>
+                  <p className="mt-2 leading-relaxed text-[#514960]">
+                    Explore the full PlaySafe safety report, including age classifications, content concerns, online safety and positive gameplay features.
+                  </p>
+                  <Link href={article.safetyReportUrl} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4c2b66] px-4 py-2 font-bold text-white hover:bg-[#3a204e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569] sm:w-auto">
+                    View full safety report <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </section>
+                <p className="mt-4 text-sm text-[#514960]">
+                  Have feedback or spotted something we&apos;ve missed?{" "}
+                  <a href={FEEDBACK_MAILTO} className="font-bold text-[#563569] underline underline-offset-4">Contact us</a>.
+                </p>
+              </>
+            )}
           </div>
         </article>
-        {!isStagingBuild() && <DisqusComments identifier={article.disqusIdentifier} title={article.title} />}
       </main>
     </SearchSiteLayout>
   );

@@ -26,10 +26,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!metadata.title || !isIndexableReport(snapshot, assessSteamGame(metadata, date), now)) return [];
     return [{ url: SITE_URL + gameReportPath(metadata.appId, metadata.title), lastModified: retrieved_at }];
   });
-  const staticRoutes = ["", "/catalogue", "/methodology", "/news", "/faq", "/about", "/privacy", "/terms", "/contact"]
+  const staticRoutes = ["", "/catalogue", "/methodology", "/blog", "/faq", "/about", "/privacy", "/terms", "/contact"]
     .map((path) => ({ url: SITE_URL + path }));
   const articleRoutes = getAllNewsArticles().map((article) => ({
-    url: `${SITE_URL}/news/${article.slug}`, lastModified: article.publishedAt,
+    url: `${SITE_URL}/blog/${article.slug}`, lastModified: article.publishedAt,
   }));
   return [...staticRoutes, ...articleRoutes, ...reportRoutes];
 }

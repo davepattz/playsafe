@@ -40,10 +40,10 @@ The About, FAQ, methodology, Privacy, Terms and Contact pages explain the indepe
 | --- | --- |
 | `/` | Preserve the existing homepage URL with PlaySafe game search and a visible Catalogue link. V1 kept filters in component state, with no checked-in persistent public filter URLs to redirect. |
 | `/catalogue` and `/api/games` | Retain the catalogue and its endpoint. The API is excluded from crawler fetching. Keep existing featured and affiliate content pending a separate catalogue decision. |
-| `/faq`, `/news`, `/news/top-10-video-games-for-kids-under-5-on-steam` | Preserve public URLs, article content and canonicals. There is no checked-in renamed V1 article that needs a redirect. |
+| `/faq`, `/news`, `/news/top-10-video-games-for-kids-under-5-on-steam` | The FAQ keeps its URL. Legacy news pages redirect permanently to the corresponding blog paths. |
 | `/sitemap.xml`, `/favicon.ico` | Preserve existing URLs. The existing favicon is retained and the Apple touch icon is derived from its mark. |
 | Old report slugs | Permanently redirect to the verified title slug using the same Steam App ID. Unmatched paths return 404 with a navigation recovery path. |
-| Legacy Disqus | Keep existing news comments and identifiers in production. Staging suppresses comment embeds and counters. Inventory comment traffic and moderation ownership before deciding whether to retire Disqus. |
+| Article feedback | Game guides link directly to the feedback email below the safety report button. |
 | Background jobs | No Netlify scheduler, Supabase Cron definition or catalogue job is checked in. Legacy sampled expiry cleanup is request-driven and still serves the optional V1 cache. A historical full-metadata crawl or duplicate catalogue importer may be redundant if found. Confirm actual schedules and consumers in the provider dashboards before proposing removal. No jobs were changed. |
 
 Use a Search Console export, access logs and inbound links to identify additional historically indexed URLs before launch. Add permanent redirects only for verified equivalent destinations. Continue to serve the legacy catalogue and preserve the public site's chosen HTTPS origin. [Google canonical migration guidance](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)

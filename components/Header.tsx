@@ -10,7 +10,7 @@ export default function Header() {
         </Link>
         <nav aria-label="Main" className="col-span-3 row-start-2 flex items-center justify-center gap-6 text-sm sm:col-span-1 sm:col-start-1 sm:row-start-1 sm:justify-start">
           <Link href="/about" className="inline-flex min-h-11 items-center hover:underline">About</Link>
-          <Link href="/news" className="inline-flex min-h-11 items-center hover:underline">Blog</Link>
+          <Link href="/blog" className="inline-flex min-h-11 items-center hover:underline">Blog</Link>
           <Link href="/faq" className="inline-flex min-h-11 items-center hover:underline">FAQ</Link>
         </nav>
         <a href="https://buymeacoffee.com/playsafegames" target="_blank" rel="noopener noreferrer"

@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       {isStagingBuild() ? <p>Analytics is disabled on staging.</p> : <AnalyticsSettings />}
     </ReportSection>
     <ReportSection id="third-parties" title="Third-party services and feedback">
-      <p>Steam artwork, embedded YouTube videos and legacy Disqus comments may connect your browser to their providers. Steam, GitHub and other linked services have their own privacy policies. Feedback sent by email may include your email address and the details you choose to provide. Please keep children’s details and other private information out of reports and public issues.</p>
+      <p>Steam artwork and embedded YouTube videos may connect your browser to their providers. Steam, GitHub and other linked services have their own privacy policies. Feedback sent by email may include your email address and the details you choose to provide. Please keep children’s details and other private information out of reports and public issues.</p>
       <p className="mt-3">For privacy questions or requests about information you have shared, see <Link className="underline" href="/contact">Contact and feedback</Link>.</p>
     </ReportSection>
   </InformationPage>;
