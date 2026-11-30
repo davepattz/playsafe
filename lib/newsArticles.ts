@@ -6,11 +6,151 @@ export interface NewsArticle {
   imageUrl: string;
   imageAlt: string;
   openingSentence: string;
+  seoDescription?: string;
   sections: Array<{
     heading?: string;
     body: string;
     youtubeUrl?: string;
-    playStyles?: string[];
+    playStyles?: string[  {
+    slug: "is-hogwarts-legacy-safe-for-kids",
+    safetyReportUrl: "/games/990080/hogwarts-legacy",
+    title: "Is Hogwarts Legacy Safe for Kids? Our Parent's Guide and Review",
+    publishedAt: "2023-02-10",
+    imageUrl: "/blog/hogwarts-legacy.jpg",
+    imageAlt: "Official artwork for Hogwarts Legacy",
+    openingSentence: "For generations of Harry Potter fans, receiving a letter from Hogwarts has been the ultimate childhood fantasy. Hogwarts Legacy brings that dream to life, allowing players to create their own character, attend magic classes and explore the wizarding world. But is this magical adventure suitable for children?",
+    seoDescription: "Is Hogwarts Legacy safe for kids? Discover age ratings, fantasy violence, frightening content, online safety and PlaySafe's recommendation for parents.",
+    sections: [
+      {
+        body: [
+          "Developed by Avalanche Software and published by Warner Bros. Games, Hogwarts Legacy was released on 10 February 2023.",
+          "Unlike previous Harry Potter games, Hogwarts Legacy tells an original story set in the 1800s, long before the events of the familiar books and films.",
+          "While the opportunity to explore Hogwarts is likely to appeal to younger fans, the game features some surprisingly dark themes that parents should be aware of.",
+          "So, what exactly should families know before allowing their children to play?",
+        ].join("\n\n")
+      },
+      {
+        heading: "Watch the Official Trailer",
+        body: "[Watch the Hogwarts Legacy trailer](https://www.youtube.com/watch?v=BtyBjOW8sGY)",
+        youtubeUrl: "https://www.youtube.com/watch?v=BtyBjOW8sGY"
+      },
+      {
+        heading: "Exploring the Wizarding World",
+        body: [
+          "Hogwarts Legacy is an open-world action role-playing game in which players become a student at Hogwarts School of Witchcraft and Wizardry.",
+          "Players can choose their Hogwarts house, attend lessons, learn spells, brew potions and develop their magical abilities.",
+          "Beyond the castle walls, players can explore locations such as Hogsmeade, the Forbidden Forest and the surrounding countryside.",
+          "The game also allows players to fly on broomsticks, discover magical creatures, customise their character and personalise their own space within the Room of Requirement.",
+          "For Harry Potter fans, discovering familiar locations and uncovering the castle's many secrets is likely to be one of the game's biggest attractions.",
+          "However, alongside these more light-hearted activities is a darker story involving dangerous creatures, powerful magic and conflict within the wizarding world.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Is Hogwarts Legacy Safe for Children?",
+        body: [
+          "**Hogwarts Legacy is better suited to teenagers and older players than younger children.**",
+          "Despite its connection to a franchise enjoyed by children around the world, Hogwarts Legacy is not specifically designed for younger audiences.",
+          "Official age classifications include:",
+          "- **Australia:** [M (Mature — recommended for ages 15+)](https://www.classification.gov.au/titles/hogwarts-legacy)\n- **Europe:** [PEGI 12](https://pegi.info/search-pegi?q=hogwarts+legacy)\n- **North America:** [ESRB T (Teen 13+)](https://www.esrb.org/ratings/38951/hogwarts-legacy/)",
+          "These classifications reflect concerns involving fantasy violence, supernatural themes, language and references to alcohol.",
+          "PlaySafe's [Hogwarts Legacy safety assessment](https://playsafe.games/games/990080/hogwarts-legacy) also identifies potentially frightening content that parents may wish to consider.",
+          "While the game is considerably less graphic than many other action role-playing games, its darker moments may still be unsettling for younger or more sensitive children.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Fantasy Violence and Magical Combat",
+        body: [
+          "Combat is an important part of Hogwarts Legacy.",
+          "Players learn a variety of magical spells that can be used against hostile wizards, trolls, giant spiders and other fantasy creatures.",
+          "Battles feature colourful magical effects, explosions and enemies being thrown through the air. Some spells can cause enemies to catch fire or experience pain.",
+          "Players can also choose to learn the Unforgivable Curses, including spells associated with torture, mind control and killing.",
+          "Although much of the combat is stylised rather than realistic, some story sequences involve death, and occasional blood and human remains can be encountered.",
+          "Parents should be aware that Hogwarts Legacy is more than a magical school simulator. Combat is a recurring part of progressing through its story.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Horror and Frightening Content",
+        body: [
+          "Some areas of Hogwarts Legacy feature a noticeably darker atmosphere than the welcoming halls of Hogwarts.",
+          "Players may encounter haunted locations, dark caves, threatening supernatural beings, skeletons and enormous spiders.",
+          "Certain quests involve suspenseful situations and unsettling imagery that may be frightening for younger children.",
+          "The Forbidden Forest, in particular, offers a more intimidating experience than exploring the castle or visiting Hogsmeade.",
+          "Children who are comfortable with the lighter Harry Potter films may still find some of these interactive encounters challenging, especially when they are responsible for navigating the danger themselves.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Language, Alcohol and Mature Themes",
+        body: [
+          "Hogwarts Legacy contains occasional mild coarse language, although frequent strong profanity is not a defining feature of the game.",
+          "Alcohol is also referenced within the wizarding world, including through the consumption of butterbeer, which is described as containing a small amount of alcohol.",
+          "The story explores themes involving loss, prejudice, power, death and the consequences of using dangerous magic.",
+          "These themes may provide opportunities for family discussions about morality and decision-making, but some may be difficult for younger children to fully understand.",
+          "Sexual content and nudity are not highlighted as concerns in the major official classifications reviewed by PlaySafe.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Online Safety and Multiplayer",
+        body: [
+          "One of the reassuring aspects of Hogwarts Legacy for parents is that it is a single-player adventure.",
+          "There is no built-in competitive or cooperative multiplayer mode, meaning players do not need to interact with strangers while exploring Hogwarts.",
+          "This reduces concerns commonly associated with online multiplayer games, such as:",
+          "- Unwanted contact from strangers\n- Inappropriate voice or text conversations\n- Online harassment\n- Competitive social pressure",
+          "Although some official classifications include online interactivity notices, these should not be confused with multiplayer gameplay.",
+          "External platform features, such as Steam chat, remain separate considerations for families.",
+        ].join("\n\n")
+      },
+      {
+        heading: "In-Game Purchases and Spending",
+        body: [
+          "Hogwarts Legacy offers optional downloadable content, including the Dark Arts Pack, which features additional cosmetic items, a mount and a combat arena.",
+          "These extras are not required to complete the main adventure.",
+          "Unlike many multiplayer games, Hogwarts Legacy does not rely on a recurring battle pass or a competitive online economy to drive player progression.",
+          "This makes spending relatively straightforward for parents to manage.",
+          "Families using Steam can also use its parental controls to help manage game access and additional purchase requests.",
+        ].join("\n\n")
+      },
+      {
+        heading: "Are There Positive Gameplay Features?",
+        body: [
+          "Beyond its combat and darker themes, Hogwarts Legacy offers several opportunities for creative thinking, exploration and problem-solving.",
+          "PlaySafe identifies three positive gameplay features:",
+          "**Customisation**",
+          "Players can create their own character, choose clothing and personalise the Room of Requirement. These features encourage creative expression and experimentation.",
+          "**Exploration and discovery**",
+          "The open world rewards curiosity. Players can discover hidden passages, investigate unfamiliar locations, collect magical items and learn more about the wizarding world.",
+          "**Problem-solving**",
+          "Environmental puzzles and magical challenges require players to interpret clues, experiment with spells and determine how different objects interact.",
+          "The game also encourages players to make decisions about developing their character's abilities and approaching different challenges.",
+          "While these features are not evidence of guaranteed educational benefits, they offer opportunities to exercise useful skills through play.",
+        ].join("\n\n")
+      },
+      {
+        heading: "What Should Parents Consider?",
+        body: [
+          "Hogwarts Legacy presents an interesting challenge for families because its familiar setting may make it appear more suitable for younger children than its content suggests.",
+          "A child who enjoys Harry Potter books, LEGO sets or the earlier films may naturally want to experience the wizarding world for themselves.",
+          "However, parents should consider their child's comfort with fantasy combat, frightening creatures and stories involving death and darker supernatural themes.",
+          "Playing alongside a child during the opening stages may help parents understand the game's content, controls and overall atmosphere before making a decision.",
+          "It's also worth remembering that choosing an easier difficulty setting can make combat less challenging, but it does not remove mature story content.",
+          "For younger Harry Potter fans, the LEGO Harry Potter games offer a more light-hearted alternative, with magical exploration, puzzles and familiar characters presented through family-friendly humour.",
+        ].join("\n\n")
+      },
+      {
+        heading: "PlaySafe's Recommendation",
+        body: [
+          "**Parental consideration recommended — Hogwarts Legacy is best suited to teenagers and older players.**",
+          "Hogwarts Legacy offers an imaginative and detailed recreation of the wizarding world, with extensive opportunities for exploration, creativity and problem-solving.",
+          "Its single-player design is a positive feature for families concerned about online interactions, and its optional purchases are less central to the experience than those found in many ongoing multiplayer games.",
+          "However, recurring fantasy violence, frightening creatures, supernatural themes and occasional disturbing story sequences make it less suitable for younger children.",
+          "Parents should consider the official age classification in their region, alongside their child's maturity and sensitivity to frightening content.",
+          "For older Harry Potter fans, Hogwarts Legacy offers an opportunity to experience the wizarding world in a richly detailed and interactive way.",
+          "For younger fans, there are gentler ways to experience the magic of Hogwarts.",
+          "*About this review: This is an evidence-based parental safety review using available game information, official classifications and PlaySafe's assessment. It is not a hands-on gameplay review. PlaySafe's recommendation is editorial guidance, not an official classification.*",
+        ].join("\n\n")
+      }
+    ]
+  },
+];
     storeUrl?: string;
   }>;
 }

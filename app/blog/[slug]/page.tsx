@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps) {
 
   return {
     title: `${article.title} - PlaySafe.games`,
-    description: article.openingSentence,
+    description: article.seoDescription ?? article.openingSentence,
     alternates: { canonical: `/blog/${article.slug}` },
   };
 }
