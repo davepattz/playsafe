@@ -7,7 +7,6 @@ import type { RetailerLink } from "@/lib/retailers";
 import { STEAM_STORE } from "@/lib/steamStore";
 
 const buttonStyle = "min-h-11 rounded-xl border border-[#d8c7e4] px-4 font-bold text-[#563569]";
-const assessmentButtonStyle = "min-h-11 rounded-xl border border-white px-4 font-bold text-white hover:bg-white/15";
 
 function SteamStoreLink({ appId }: { appId: number }) {
   return <a href={`${STEAM_STORE}/app/${appId}/`}
@@ -56,10 +55,10 @@ export function ReportShare({ appId, title, url }: {
 
   return <div className="min-w-0 flex flex-col items-start text-left md:ml-auto md:items-end md:text-right">
     <div className="flex flex-wrap gap-2 md:justify-end">
-      <button type="button" className={assessmentButtonStyle}
+      <button type="button" className="min-h-11 rounded-xl border border-white px-4 font-bold text-white hover:bg-white/15"
         onClick={share}>{copied ? "Copied!" : "Share report"}</button>
       <a href={comparisonPath([appId, null], true)}
-        className={`inline-flex items-center gap-2 ${assessmentButtonStyle}`}>
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white bg-white px-4 font-bold text-[#563569] hover:bg-[#f2e5fa]">
         <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="5" width="7" height="14" rx="1" /><rect x="14" y="5" width="7" height="14" rx="1" />
         </svg>
