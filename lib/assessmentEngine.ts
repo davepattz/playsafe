@@ -145,14 +145,14 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
   function add(category: Category, item: Evidence) {
     const items = evidence.get(category) ?? [];
     if (!items.some(existing => existing.source === item.source && existing.authority === item.authority && existing.rating === item.rating
-      && existing.label.toLowerCase() === item.label.toLowerCase() && existing.sourceUrl === item.sourceUrl && existing.id === item.id)) items.push(item);
+      && existing.label.toLowerCase() === item.label.toLowerCase() && existing.sourceUrl === item.sourceUrl && existing.id === item.id && existing.positiveFeature === item.positiveFeature && existing.state === item.state && existing.exclusionReason === item.exclusionReason)) items.push(item);
     evidence.set(category, items);
   }
   function addText(text: string | null, source: Source, authority?: string) {
     if (!text) return;
     for (const { category, ...match } of matchText(text, rules, unresolved)) add(category, { ...match, source, authority });
   }
-  function addRomance(text: string | null | undefined, source: Source, authority?: string) {
+  function addRomance(text: string | null | undefined, source: Source, authority?: string, provenance: Pick<Evidence, "rating" | "sourceName" | "sourceUrl" | "originalAdvice"> = {}) {
     if (!text) return;
     const clauses = new Set(steamDescriptionText(text).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i)
       .map((clause) => clause.replace(/\s+/g, " ").trim()));
@@ -161,8 +161,8 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
       if (/\b(?:no|not(?! only\b)|without|never|cannot|free of|planned|coming soon|future updates?)\b|\b\w+n't\b/i.test(label)) {
         unresolved.add("romance");
       }
-      else if (!evidence.get("romance")?.some((item) => item.source === source && item.label === label && item.authority === authority)) {
-        add("romance", { source, authority, label, state: "informational" });
+      else {
+        add("romance", { source, authority, label, state: "informational", ...provenance });
       }
     }
   }
@@ -184,7 +184,10 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
           });
         }
         // Unverified origins cannot establish a neutral romance finding.
-        if (source !== "unverified_rating") addRomance(text, source, record.authority);
+        if (source !== "unverified_rating") addRomance(text, source, record.authority, {
+          rating: record.rating, sourceName: record.sourceName, sourceUrl: record.sourceUrl,
+          ...(text === record.translated && text !== record.descriptors && record.descriptors ? { originalAdvice: record.descriptors } : {}),
+        });
       }
     }
     for (const record of officialClassifications) assessRating(record, "official_classification");
