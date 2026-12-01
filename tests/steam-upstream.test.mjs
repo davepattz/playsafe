@@ -15,10 +15,32 @@ const { reportClassifications } = await import("../lib/reportClassifications.ts"
 const { assessSteamGame } = await import("../lib/assessmentEngine.ts");
 const { createMetadataCache } = await import("../lib/metadataCache.ts");
 const { verifiedClassifications } = await import("../lib/verifiedClassifications.ts");
+const { classificationTileStyle } = await import("../lib/classificationTiles.ts");
 
 const rating = (authority, value, descriptors = null, generated) => ({ authority, rating: value, descriptors, generated });
 const palworld = verifiedClassifications[0];
 const confirmed = { ...palworld, applicability: { status: "confirmed", evidenceUrl: "https://example.test/edition" } };
+
+test("classification tiles use authority palettes and keep Steam-generated or ambiguous ratings neutral", () => {
+  const report = reportClassifications({ reportedClassifications: [
+    rating("pegi", "16"), rating("usk", "16"), rating("dejus", "16", null, false),
+    rating("nzoflc", "RP 16"), rating("esrb", "t"), rating("esrb", "e10+"),
+    rating("steam_germany", "12"), rating("dejus", "14", null, true),
+    rating("dejus", "10"), rating("cero", "A"), rating("usk", "99"),
+  ] }, true);
+  const style = (authority, code) => classificationTileStyle(
+    report.official.find(({ authorityId, rating }) => authorityId === authority && rating === code),
+  );
+  assert.match(style("pegi", "16"), /bg-\[#ffb365\]/);
+  assert.match(style("usk", "16"), /bg-\[#175789\]/);
+  assert.match(style("dejus", "16"), /bg-\[#a22736\]/);
+  assert.match(style("nzoflc", "RP 16"), /bg-\[#a22736\]/);
+  assert.match(style("esrb", "t"), /bg-white/);
+  assert.equal(style("esrb", "e10+"), style("esrb", "t"));
+  const neutral = style("cero", "A");
+  assert.equal(style("usk", "99"), neutral);
+  assert.deepEqual([...report.generated, ...report.unverified].map(classificationTileStyle), [neutral, neutral, neutral]);
+});
 
 test("Australian board codes use official tile labels and deduplicate equivalent Steam ratings", () => {
   for (const [code, label] of [["r18", "R 18+"], ["ma15", "MA 15+"]]) {

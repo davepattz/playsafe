@@ -1,21 +1,8 @@
 import type { ClassificationCard } from "@/lib/reportClassifications";
-
-const neutralTile = "bg-[#eeeaf2] text-[#392e44]";
-// Australian Classification's published marking colours, adapted for plain text tiles.
-const australianTiles = new Map([
-  ["G", "bg-[#176340] text-white"],
-  ["PG", "bg-[#ffe16a] text-[#29230e]"],
-  ["M", "bg-[#175789] text-white"],
-  ["MA15+", "bg-[#a22736] text-white"],
-  ["R18+", "bg-[#242128] text-white"],
-  ["X18+", "bg-[#242128] text-white"],
-]);
+import { classificationTileStyle } from "@/lib/classificationTiles";
 
 export function RatingTile({ card }: { card: ClassificationCard }) {
-  const australian = card.region === "Australia" && card.authorityId === "acb"
-    && (card.group === "official" || card.group === "related");
-  const colour = australian ? australianTiles.get(card.rating.toUpperCase().replace(/\s/g, "")) : undefined;
-  return <p className={`mt-1 inline-flex min-w-10 justify-center rounded-md px-2.5 py-0.5 text-2xl font-bold ${colour ?? neutralTile}`}>
+  return <p className={`mt-1 inline-flex min-w-10 justify-center rounded-md px-2.5 py-0.5 text-2xl font-bold ${classificationTileStyle(card)}`}>
     {card.rating}
   </p>;
 }
