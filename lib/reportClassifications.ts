@@ -1,4 +1,6 @@
 import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
+import { appliesToSteam, verifiedClassifications } from "./verifiedClassifications";
+import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
 const authorities = new Map<string, readonly [string, string]>([
   ["acb", ["Australia", "Australian Classification Board"]],
@@ -39,20 +41,55 @@ const translations = new Map<string, ReadonlyMap<string, string>>([
   ["cero", new Map([["暴力", "Violence"]])],
 ]);
 
-type Card = {
+type Group = "official" | "generated" | "unverified" | "related";
+type ExternalEvidence = { record: VerifiedClassification; applies: boolean };
+type SteamEvidence = { entry: SteamClassification; group: Exclude<Group, "related"> };
+export type ClassificationCard = {
   key: string;
+  system: string;
   region: string;
   authority: string | null;
+  authorityId: string;
   sourceIdentifier: string | null;
   rating: string;
   descriptors: string | null;
   englishDescriptors: string | null;
+  group: Group;
+  steam: SteamEvidence[];
+  external: ExternalEvidence[];
+  preferred: boolean;
 };
 
-export function reportClassifications(game: SteamGameMetadata, sourcesAvailable: boolean) {
+const unspecifiedRegion = "Country or region unspecified";
+const ratingKey = (rating: string) => rating.toLowerCase().replace(/\s/g, "");
+const priority: Record<Group, number> = { official: 1, generated: 2, unverified: 3, related: 4 };
+
+export function reportClassifications(
+  game: SteamGameMetadata,
+  sourcesAvailable: boolean,
+  records: readonly VerifiedClassification[] = verifiedClassifications,
+  edition: SteamEdition = {},
+) {
   const entries: (SteamClassification | null)[] = game.reportedClassifications ??
     [...(game.classifications ?? []), game.australianClassification, game.steamAustralianRating];
-  const groups = { official: new Map<string, Card>(), generated: new Map<string, Card>(), unverified: new Map<string, Card>() };
+  const cards = new Map<string, ClassificationCard>();
+  function add(card: ClassificationCard) {
+    const key = JSON.stringify([card.region === unspecifiedRegion ? card.system : card.region, ratingKey(card.rating)]);
+    const previous = cards.get(key);
+    if (!previous) {
+      cards.set(key, { ...card, key });
+      return;
+    }
+    const first = (card.preferred ? 0 : priority[card.group]) < (previous.preferred ? 0 : priority[previous.group])
+      ? card : previous;
+    const steam = [...previous.steam, ...card.steam];
+    // Merge display advice within the same Steam source type. Keep all evidence separately.
+    const descriptors = mergeAdvice(previous.group === card.group && !first.external.length
+      ? [previous.descriptors, card.descriptors] : [first.descriptors]);
+    const englishDescriptors = mergeAdvice(previous.group === card.group && !first.external.length
+      ? [previous.englishDescriptors, card.englishDescriptors] : [first.englishDescriptors]);
+    cards.set(key, { ...first, key, descriptors, englishDescriptors, steam, external: [...previous.external, ...card.external] });
+  }
   const explicitOrigins = new Map<string, boolean>();
   for (const entry of entries) {
     if (entry && entry.generated !== undefined) {
@@ -66,30 +103,57 @@ export function reportClassifications(game: SteamGameMetadata, sourcesAvailable:
     const known = authorities.get(id);
     const generated = id.startsWith("steam_") || origin === true;
     // Older snapshots discarded the flag. Steam uses DEJUS for both types of rating.
-    const group = generated ? groups.generated : known && (id !== "dejus" || origin === false) ? groups.official : groups.unverified;
-    const region = generatedRegions.get(id) ?? known?.[0] ?? "Country or region unspecified";
+    const group = generated ? "generated" : known && (id !== "dejus" || origin === false) ? "official" : "unverified";
+    const region = generatedRegions.get(id) ?? known?.[0] ?? unspecifiedRegion;
     const authority = generated ? null : known?.[1] ?? "Unverified authority";
-    const boardKey = known && !generated ? known[1] : id;
-    const key = JSON.stringify([boardKey, entry.rating.trim().toLowerCase()]);
-    const previous = group.get(key);
-    const descriptors = [...new Set(
-      [previous?.descriptors, entry.descriptors].flatMap((text) => text?.split(/\r?\n/).filter((line) => line.trim()) ?? []),
-    )].join("\n") || null;
+    const authorityId = id === "oflc" ? "acb" : id;
+    const system = generated ? id : authorityId;
+    const descriptors = entry.descriptors;
     const dictionary = translations.get(id);
     const translated = descriptors?.split("\n").flatMap((line) => dictionary?.get(line.trim().toLowerCase()) ?? []) ?? [];
-    group.set(key, {
-      key, region, authority, rating: entry.rating, descriptors, englishDescriptors: translated.join("\n") || null,
+    add({
+      key: "", system, region, authority, authorityId, group, rating: entry.rating, descriptors,
+      englishDescriptors: translated.join("\n") || null, steam: [{ entry, group }], external: [], preferred: false,
       sourceIdentifier: !known && !generatedRegions.has(id) ? entry.authority : null,
     });
   }
+  for (const record of records) {
+    if (record.appId !== game.appId) continue;
+    const applies = appliesToSteam(record, edition);
+    add({
+      key: "", system: record.authorityId, region: record.region, authority: record.authority,
+      authorityId: record.authorityId, sourceIdentifier: null, rating: record.rating,
+      descriptors: record.consumerAdvice ?? null, englishDescriptors: null,
+      group: applies ? "official" : "related", steam: [], external: [{ record, applies }], preferred: applies,
+    });
+  }
 
-  const sort = (cards: Map<string, Card>) => [...cards.values()].sort((a, b) =>
-    a.region.localeCompare(b.region, "en") || a.key.localeCompare(b.key, "en"));
+  const sorted = [...cards.values()].sort((a, b) =>
+    a.region.localeCompare(b.region, "en") || Number(b.preferred) - Number(a.preferred) || a.key.localeCompare(b.key, "en"));
+  const conflicts = [...new Set(sorted.map(({ region }) => region))].flatMap((region) => {
+    if (region === unspecifiedRegion) return [];
+    const regional = sorted.filter((card) => card.region === region);
+    if (regional.length < 2) return [];
+    const applicable = regional.filter((card) => card.group !== "related");
+    const preferred = applicable.filter((card) => card.preferred);
+    const explanation = applicable.length < 2
+      ? "Sources show differing ratings. Applicability of the related records to this Steam edition is unconfirmed."
+      : preferred.length === 1
+        ? "PlaySafe gives priority to the verified classification for this Steam edition and shows the differing ratings for reference."
+        : "Sources report differing ratings. Check the source and edition before relying on a rating.";
+    return [{ region, explanation }];
+  });
   return {
-    official: sort(groups.official),
-    generated: sort(groups.generated),
-    unverified: sort(groups.unverified),
-    state: groups.official.size || groups.generated.size || groups.unverified.size
+    official: sorted.filter(({ group }) => group === "official"),
+    generated: sorted.filter(({ group }) => group === "generated"),
+    unverified: sorted.filter(({ group }) => group === "unverified"),
+    related: sorted.filter(({ group }) => group === "related"),
+    conflicts,
+    state: sorted.length
       ? "available" : sourcesAvailable ? "missing" : "temporarily_unavailable",
   } as const;
+}
+
+function mergeAdvice(values: (string | null)[]) {
+  return [...new Set(values.flatMap((text) => text?.split(/\r?\n/).filter((line) => line.trim()) ?? []))].join("\n") || null;
 }

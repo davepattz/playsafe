@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import InformationPage from "@/components/InformationPage";
 import { REPORT_STATUS_GUIDE } from "@/lib/reportPresentation";
 
@@ -11,7 +11,7 @@ export const metadata = {
 const faqs = [
   ["What does PlaySafe do?", "PlaySafe helps parents and carers worldwide look up Steam games. Its reports show available age classifications, content concerns, online features, spending considerations and positive gameplay features."],
   ["Is a report an official classification?", "PlaySafe is an independent service. Its reports do not provide official classifications, comprehensive content reviews or guarantees of suitability. Where available, a board rating is attributed to the relevant authority."],
-  ["Which age classifications does PlaySafe show?", "Reports show the ratings Steam returns for any country or region. Official classifications and Steam-generated ratings appear separately, in alphabetical order by country or region within each group. Ratings whose origin is unclear are labelled as unverified."],
+  ["Which age classifications does PlaySafe show?", "Reports show regional ratings from Steam and original records that PlaySafe verifies manually. Source labels distinguish official authority decisions, official IARC classifications and Steam-generated ratings. Verified records take priority where they apply to the Steam edition. Reports explain differing ratings and flag records whose applicability is unconfirmed."],
   ["Why might a game have no age classifications listed?", "Steam coverage can vary by game, edition and region. A missing rating says nothing about suitability. If Steam cannot supply the data at the time of retrieval, the report shows a temporary availability message."],
   ["What do the assessment statuses mean?", REPORT_STATUS_GUIDE.map(({ label, description }) => `${label}. ${description}`).join(" ")],
   ["How can I find out what a gameplay feature or online concern means?", "Select a feature chip, such as Sandbox or Split Screen, to open a short explanation. The Potential concern chips in Online safety also open explanations. Open Evidence to see the sources behind the assessment."],

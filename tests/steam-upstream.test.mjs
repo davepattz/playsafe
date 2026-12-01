@@ -13,8 +13,109 @@ registerHooks({
 const { inspectSteamGame, normalizeSteamMetadata, searchSteamGames, steamSearchErrorResponse } = await import("../lib/steamMetadata.ts");
 const { reportClassifications } = await import("../lib/reportClassifications.ts");
 const { assessSteamGame } = await import("../lib/assessmentEngine.ts");
+const { createMetadataCache } = await import("../lib/metadataCache.ts");
+const { verifiedClassifications } = await import("../lib/verifiedClassifications.ts");
 
 const rating = (authority, value, descriptors = null, generated) => ({ authority, rating: value, descriptors, generated });
+const palworld = verifiedClassifications[0];
+const confirmed = { ...palworld, applicability: { status: "confirmed", evidenceUrl: "https://example.test/edition" } };
+
+test("applicable verified IARC evidence takes priority and retains duplicate Steam provenance on one card", () => {
+  const steam = [rating("steam_australia", "pg", "Steam advice", true), rating("oflc", "PG", "Board advice", false)];
+  const metadata = { appId: palworld.appId, reportedClassifications: steam };
+  const report = reportClassifications(metadata, true, [confirmed]);
+  assert.deepEqual(report.generated, []);
+  assert.deepEqual(report.conflicts, []);
+  assert.equal(report.official.length, 1);
+  const [card] = report.official;
+  assert.equal(card.preferred, true);
+  assert.equal(card.descriptors, "Mild Violence");
+  assert.equal(card.external[0].record.kind, "iarc");
+  assert.deepEqual(card.steam.map(({ entry, group }) => [entry, group]), [[steam[0], "generated"], [steam[1], "official"]]);
+  assert.deepEqual(metadata.reportedClassifications, steam);
+});
+
+test("conflicting regional ratings remain attributable and the verified source takes priority", () => {
+  const authorityDecision = { ...confirmed, kind: "authority", method: "Board decision" };
+  const game = { appId: palworld.appId, reportedClassifications: [rating("steam_australia", "M"), rating("steam_germany", "12")] };
+  const report = reportClassifications(game, true, [authorityDecision]);
+  assert.equal(report.official[0].external[0].record.kind, "authority");
+  assert.deepEqual(report.generated.map(({ region, rating }) => [region, rating]), [["Australia", "M"], ["Germany", "12"]]);
+  assert.equal(report.conflicts.length, 1);
+  assert.match(report.conflicts[0].explanation, /gives priority/);
+
+  const twoDecisions = reportClassifications(game, true, [authorityDecision, { ...confirmed, rating: "G" }]);
+  assert.equal(twoDecisions.official.length, 2);
+  assert.match(twoDecisions.conflicts[0].explanation, /Check the source and edition/);
+});
+
+test("Palworld's register entry is related evidence and never wins based on the title or matching rating", () => {
+  const steam = rating("steam_australia", "PG", "Steam advice", true);
+  const game = { appId: palworld.appId, title: "Palworld", reportedClassifications: [steam] };
+  const report = reportClassifications(game, true);
+  assert.deepEqual(report.official, []);
+  assert.equal(report.generated[0].external[0].applies, false);
+  assert.equal(report.generated[0].external[0].record.reference, "CLAS-377190");
+  assert.deepEqual(report.related, []);
+  assert.deepEqual(report.conflicts, []);
+  const different = reportClassifications({ ...game, reportedClassifications: [rating("steam_australia", "M")] }, true);
+  assert.equal(different.generated[0].rating, "M");
+  assert.equal(different.related[0].rating, "PG");
+  assert.match(different.conflicts[0].explanation, /unconfirmed/);
+  const otherApp = reportClassifications({ ...game, appId: 42 }, true);
+  assert.deepEqual(otherApp.generated[0].external, []);
+  assert.deepEqual(otherApp.generated[0].steam[0].entry, steam);
+});
+
+test("a scoped decision needs every platform and version constraint to be confirmed", () => {
+  const edition = { platform: "Windows", version: "1.0" };
+  const scoped = { ...confirmed, applicability: { ...confirmed.applicability, edition } };
+  const game = { appId: scoped.appId, reportedClassifications: [rating("steam_australia", "PG")] };
+  for (const context of [{}, { platform: "Windows" }, { platform: "macOS", version: "1.0" }, { platform: "Windows", version: "2.0" }]) {
+    const report = reportClassifications(game, true, [scoped], context);
+    assert.equal(report.official.length, 0);
+    assert.equal(report.generated[0].external[0].applies, false);
+  }
+  assert.equal(reportClassifications(game, true, [scoped], edition).official[0].preferred, true);
+});
+
+test("the verified register survives persistence, Steam refresh and assessment regeneration", async () => {
+  const id = palworld.appId;
+  let now = Date.parse("2026-12-01T00:00:00Z");
+  let stored;
+  let steamRating = "PG";
+  const sources = { appdetails: true, getItems: true, getTagList: true };
+  const makeCache = () => createMetadataCache({
+    ttlSeconds: 60, now: () => now,
+    read: async () => stored,
+    save: async (_id, snapshot) => { stored = JSON.parse(JSON.stringify(snapshot)); return true; },
+    load: async () => ({
+      sources, failed: false,
+      metadata: normalizeSteamMetadata(id, { [id]: { success: true, data: {
+        type: "game", name: "Palworld", ratings: { steam_australia: { rating: steamRating, rating_generated: "1" } },
+      } } }, null),
+    }),
+  });
+  const check = (result, expectedRating) => {
+    const { metadata } = result.snapshot;
+    const assessment = assessSteamGame(metadata, new Date(now).toISOString());
+    assert.equal(assessment.steamGeneratedRatings[0].rating, expectedRating);
+    const report = reportClassifications(metadata, true);
+    assert.equal(report.generated[0].rating, expectedRating);
+    const [evidence] = [...report.generated, ...report.related].flatMap(({ external }) => external);
+    assert.equal(evidence.record.sourceUrl, palworld.sourceUrl);
+    assert.doesNotMatch(JSON.stringify(stored.metadata), /CLAS-377190|classification\.gov\.au/);
+  };
+  check(await makeCache()(id), "PG");
+  const regenerated = await makeCache()(id);
+  assert.equal(regenerated.diagnostics.cache, "hit");
+  check(regenerated, "PG");
+  now += 61_000;
+  steamRating = "M";
+  const refreshed = await makeCache()(id);
+  assert.equal(refreshed.diagnostics.refresh, "stored");
+  check(refreshed, "M");
+});
 
 test("all three Steam description fields reach assessment without duplicate evidence", () => {
   const metadata = normalizeSteamMetadata(4078430, {

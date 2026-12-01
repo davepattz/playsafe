@@ -5,6 +5,7 @@ import {
 import { comparisonFindingValue, comparisonValuesDiffer } from "@/lib/comparison";
 import type { loadReport } from "@/lib/loadReport";
 import { reportClassifications } from "@/lib/reportClassifications";
+import { ClassificationDetails, RatingTile } from "@/components/report/ClassificationDetails";
 import {
   ONLINE_INTERACTION_EXPLANATION, positiveGameplayFeatures, reportCoverage, reportFinding, reportOverviewStatus, steamGameModes,
 } from "@/lib/reportPresentation";
@@ -30,16 +31,13 @@ function prepare({ game, assessment, sources, classificationSourcesAvailable }: 
   };
 }
 
-function classificationSystem(card: Classification) {
-  return JSON.parse(card.key)[0] as string;
-}
-
-function classificationCell(cards: Classification[], available: boolean) {
+function classificationCell(cards: Classification[], item: ReturnType<typeof prepare>) {
   return cards.length ? cards.map((card) => <div key={card.key}>
-    <p className="text-lg font-bold text-[#4c2b66]">{card.rating}</p>
-    {card.englishDescriptors && <p className="whitespace-pre-line text-sm">{card.englishDescriptors}</p>}
-    {card.descriptors && <p className="whitespace-pre-line text-sm">{card.descriptors}</p>}
-  </div>) : missing(available ? "No classification available" : "Classification data temporarily unavailable");
+    <RatingTile card={card} />
+    <ClassificationDetails card={card} storeUrl={item.game.storeUrl} />
+    {item.classifications.conflicts.filter(({ region }) => region === card.region).map(({ region, explanation }) =>
+      <p key={region} className="mt-2 text-sm text-[#514960]">{explanation}</p>)}
+  </div>) : missing(item.classificationSourcesAvailable ? "No classification available" : "Classification data temporarily unavailable");
 }
 
 export default function ComparisonResults({ first, second }: { first: Report; second: Report }) {
@@ -47,29 +45,34 @@ export default function ComparisonResults({ first, second }: { first: Report; se
   const classificationRows: Row[] = [];
   for (const [group, title] of [
     ["official", "Official classifications"], ["generated", "Steam-generated ratings"], ["unverified", "Ratings with unverified sources"],
+    ["related", "Related official records"],
   ] as const) {
     const cards = [...a.classifications[group], ...b.classifications[group]].sort((left, right) =>
       left.region.localeCompare(right.region, "en") || left.key.localeCompare(right.key, "en"));
-    for (const system of new Set(cards.map(classificationSystem))) {
-      const card = cards.find((entry) => classificationSystem(entry) === system)!;
-      const groups = pair(a, b, (item) => item.classifications[group].filter((entry) => classificationSystem(entry) === system));
-      const values = pair(a, b, (item) => [
+    const bySystem = (card: Classification) => JSON.stringify([card.region, card.system]);
+    for (const system of new Set(cards.map(bySystem))) {
+      const card = cards.find((entry) => bySystem(entry) === system)!;
+      const groups = pair(a, b, (item) => item.classifications[group].filter((entry) => bySystem(entry) === system));
+      const value = (item: typeof a, entries: Classification[]) => [
         item.classificationSourcesAvailable,
-        item.classifications[group].filter((entry) => classificationSystem(entry) === system).map(({ key, descriptors }) => [
+        entries.map(({ key, descriptors, external, steam }) => [
           key, descriptors?.toLowerCase().split("\n").map((descriptor) => descriptor.trim()).sort(),
+          external.map(({ record, applies }) => [record.kind, record.reference ?? record.sourceUrl, applies]),
+          [...new Set(steam.map(({ group }) => group))].sort(),
         ]),
-      ]);
+        item.classifications.conflicts.find(({ region }) => region === card.region)?.explanation,
+      ];
       classificationRows.push({
         label: [card.region, card.authority ?? card.sourceIdentifier, title].filter(Boolean).join(" · "),
-        different: comparisonValuesDiffer(...values),
-        cells: [classificationCell(groups[0], a.classificationSourcesAvailable), classificationCell(groups[1], b.classificationSourcesAvailable)],
+        different: comparisonValuesDiffer(value(a, groups[0]), value(b, groups[1])),
+        cells: [classificationCell(groups[0], a), classificationCell(groups[1], b)],
       });
     }
   }
   if (!classificationRows.length) classificationRows.push({
-    label: "Steam age classification data",
+    label: "Age classification data",
     different: a.classificationSourcesAvailable !== b.classificationSourcesAvailable,
-    cells: pair(a, b, (item) => classificationCell([], item.classificationSourcesAvailable)),
+    cells: pair(a, b, (item) => classificationCell([], item)),
   });
 
   const guidance: Row = {
