@@ -1,9 +1,17 @@
+import type { StaticImageData } from "next/image";
+import blueysHappySnaps from "@/public/blog/blueys-happy-snaps.jpg";
+import grandTheftAuto from "@/public/blog/grand-theft-auto-v-enhanced.jpg";
+import hogwartsLegacy from "@/public/blog/hogwarts-legacy.jpg";
+import palworld from "@/public/blog/palworld.jpg";
+import galacticRacer from "@/public/blog/star-wars-galactic-racer.jpg";
+import gamesForKidsUnderFive from "@/public/blog/top-10-video-games-for-kids-under-5-on-steam.jpg";
+
 export interface NewsArticle {
   slug: string;
   safetyReportUrl?: string;
   title: string;
   publishedAt: string;
-  imageUrl: string;
+  image: StaticImageData;
   imageAlt: string;
   openingSentence: string;
   seoDescription?: string;
@@ -22,7 +30,7 @@ export const newsArticles: NewsArticle[] = [
     safetyReportUrl: "/games/1623730/palworld",
     title: "Is Palworld Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-07-09",
-    imageUrl: "/blog/palworld.jpg",
+    image: palworld,
     imageAlt: "Official Palworld artwork",
     openingSentence: "With its colourful creatures, expansive open world and opportunities to build, farm and explore, Palworld might initially look like a family-friendly adventure. However, beneath its charming appearance lies a survival game featuring firearms, combat and some surprisingly dark themes. So, is Palworld suitable for children?",
     seoDescription: "Is Palworld safe for kids? Explore age ratings, violence, creature welfare, online multiplayer and PlaySafe's recommendation for parents.",
@@ -173,7 +181,7 @@ export const newsArticles: NewsArticle[] = [
     safetyReportUrl: "/games/3064040/blueys-happy-snaps",
     title: "Is Bluey's Happy Snaps Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-11-28",
-    imageUrl: "/blog/blueys-happy-snaps.jpg",
+    image: blueysHappySnaps,
     imageAlt: "Official artwork for Bluey's Happy Snaps",
     openingSentence: "Bluey’s latest video game brings creativity, exploration and family fun to the screen. But is it a good choice for younger children?",
     sections: [
@@ -263,7 +271,7 @@ export const newsArticles: NewsArticle[] = [
     slug: "top-10-video-games-for-kids-under-5-on-steam",
     title: "Top 10 Video Games for Kids Under 5 on Steam",
     publishedAt: "2026-05-09",
-    imageUrl: "/blog/top-10-video-games-for-kids-under-5-on-steam.jpg",
+    image: gamesForKidsUnderFive,
     imageAlt: "Top 10 Video Games for Kids Under 5 on Steam",
     openingSentence:
       "A great starter list for younger players, focused on simple controls, friendly themes and easy to pick up and play.",
@@ -373,7 +381,7 @@ export const newsArticles: NewsArticle[] = [
     safetyReportUrl: "/games/4078430/star-wars-galactic-racertm",
     title: "Is STAR WARS: Galactic Racer Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-10-06",
-    imageUrl: "/blog/star-wars-galactic-racer.jpg",
+    image: galacticRacer,
     imageAlt: "Thumbnail from the official Star Wars: Galactic Racer launch trailer",
     openingSentence: "High-speed racing, spectacular environments and a galaxy full of competition. But is this Star Wars adventure suitable for younger players?",
     sections: [
@@ -494,7 +502,7 @@ export const newsArticles: NewsArticle[] = [
     safetyReportUrl: "/games/3240220/grand-theft-auto-v-enhanced",
     title: "Is Grand Theft Auto V Enhanced Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-11-29",
-    imageUrl: "/blog/grand-theft-auto-v-enhanced.jpg",
+    image: grandTheftAuto,
     imageAlt: "Rockstar?s official Grand Theft Auto V trailer thumbnail",
     openingSentence: "Grand Theft Auto V is one of the most recognisable video games in the world, offering a huge open world filled with driving, action and adventure. But behind its popularity lies an experience designed for mature audiences. So, is GTA V suitable for children?",
     sections: [
@@ -624,7 +632,7 @@ export const newsArticles: NewsArticle[] = [
     safetyReportUrl: "/games/990080/hogwarts-legacy",
     title: "Is Hogwarts Legacy Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2023-02-10",
-    imageUrl: "/blog/hogwarts-legacy.jpg",
+    image: hogwartsLegacy,
     imageAlt: "Official artwork for Hogwarts Legacy",
     openingSentence: "For generations of Harry Potter fans, receiving a letter from Hogwarts has been the ultimate childhood fantasy. Hogwarts Legacy brings that dream to life, allowing players to create their own character, attend magic classes and explore the wizarding world. But is this magical adventure suitable for children?",
     seoDescription: "Is Hogwarts Legacy safe for kids? Discover age ratings, fantasy violence, frightening content, online safety and PlaySafe's recommendation for parents.",
