@@ -27,7 +27,7 @@ export default function NewsPage() {
             const articlePath = `/blog/${article.slug}`;
             return <article key={article.slug} className="overflow-hidden rounded-3xl border border-[#e8ddee] bg-white">
               <Link href={articlePath} className="group grid md:grid-cols-[1fr_1.15fr]">
-                <div className="relative aspect-video w-full overflow-hidden bg-[#eee4f4] md:aspect-auto md:min-h-56">
+                <div className="relative aspect-[1232/706] w-full self-center overflow-hidden bg-[#eee4f4]">
                   <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} fill sizes="(min-width: 1024px) 446px, (min-width: 768px) 46vw, 100vw" />
                 </div>
                 <div className="min-w-0 p-5 sm:p-7">
