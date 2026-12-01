@@ -10,6 +10,7 @@ const sources: Record<SteamAssessment["categories"][number]["evidence"][number][
   manual_review: "Documented game-specific review",
   steam_descriptor: "Steam content descriptor",
   steam_generated_rating: "Steam-generated rating",
+  unverified_rating: "Steam rating · origin unverified",
   steam_feature: "Steam feature",
   developer_description: "Steam developer description",
   community_tag: "Community tag",
@@ -28,17 +29,17 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <section className="rounded border bg-ps-panel p-3">
-          <h4 className="font-semibold">Official classifications reported by Steam</h4>
+          <h4 className="font-semibold">Official classifications</h4>
           {assessment.officialClassifications.length
-            ? <ul>{assessment.officialClassifications.map(({ authority, rating }) =>
-              <li key={authority}>{authority.toUpperCase()} · {rating.toUpperCase()}</li>)}</ul>
+            ? <ul>{assessment.officialClassifications.map(({ authority, rating }, index) =>
+              <li key={`${authority}-${rating}-${index}`}>{authority.toUpperCase()} · {rating.toUpperCase()}</li>)}</ul>
             : <p>Unavailable</p>}
         </section>
         <section className="rounded border bg-ps-panel p-3">
           <h4 className="font-semibold">Steam-generated ratings</h4>
           {assessment.steamGeneratedRatings.length
-            ? <ul>{assessment.steamGeneratedRatings.map(({ authority, rating }) =>
-              <li key={authority}>{authority.replaceAll("_", " ")} · {rating.toUpperCase()}</li>)}</ul>
+            ? <ul>{assessment.steamGeneratedRatings.map(({ authority, rating }, index) =>
+              <li key={`${authority}-${rating}-${index}`}>{authority.replaceAll("_", " ")} · {rating.toUpperCase()}</li>)}</ul>
             : <p>Unavailable</p>}
         </section>
       </div>
@@ -57,8 +58,9 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
             {category.evidence.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
               {category.evidence.map((item, index) => (
                 <li key={index}>
-                  {[sources[item.source], item.authority?.toUpperCase()].filter(Boolean).join(" · ")} · <strong>{item.label}</strong>
+                  {[sources[item.source], item.authority?.toUpperCase(), item.rating].filter(Boolean).join(" · ")} · <strong>{item.label}</strong>
                   {item.weight != null && ` (tag weight ${item.weight})`}
+                  {item.originalAdvice && <p className="whitespace-pre-line">Original rating advice: {item.originalAdvice}</p>}
                   {item.sourceUrl && <> <a className="underline" href={item.sourceUrl}>{item.sourceName}</a></>}
                   {item.exclusionReason && <p>Excluded from this finding. {item.exclusionReason}</p>}
                 </li>
