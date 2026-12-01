@@ -2,7 +2,7 @@ import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
 import { appliesToSteam, verifiedClassifications } from "./verifiedClassifications.ts";
 import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
-export const authorities = new Map<string, readonly [string, string]>([
+const authorities = new Map<string, readonly [string, string]>([
   ["acb", ["Australia", "Australian Classification Board"]],
   ["oflc", ["Australia", "Australian Classification Board"]],
   ["dejus", ["Brazil", "DEJUS"]],
@@ -22,7 +22,7 @@ export const authorities = new Map<string, readonly [string, string]>([
   ["csrr", ["Taiwan", "Computer Software Rating Regulation"]],
 ]);
 
-export const generatedRegions = new Map([
+const generatedRegions = new Map([
   ["steam_australia", "Australia"],
   ["steam_germany", "Germany"],
   ["steam_indonesia", "Indonesia"],
@@ -65,13 +65,13 @@ export function classificationEvidence(
   edition: SteamEdition = {},
 ) {
   const legacy = !(game.reportedClassifications?.length);
-  const entries = legacy
+  const entries: (SteamClassification | null)[] = legacy
     ? [...(game.classifications ?? []), game.australianClassification, game.steamAustralianRating]
     : game.reportedClassifications!;
   const origins = new Map<string, Set<boolean>>();
   const identity = (entry: SteamClassification) => JSON.stringify([entry.authority.trim().toLowerCase(), entry.rating.trim().toLowerCase()]);
   for (const entry of entries) {
-    if (!entry || !("generated" in entry) || entry.generated === undefined) continue;
+    if (!entry || entry.generated === undefined) continue;
     const key = identity(entry);
     const set = origins.get(key) ?? new Set<boolean>();
     set.add(entry.generated);
