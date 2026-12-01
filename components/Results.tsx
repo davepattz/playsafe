@@ -214,22 +214,22 @@ function CatalogueResults({
   };
 
   return (
-    <section className="border-2 border-black rounded-[22px] overflow-hidden">
-      <div className="flex flex-col bg-white">
+    <section className="border-2 border-ps-legacy-border rounded-[22px] overflow-hidden">
+      <div className="flex flex-col bg-ps-panel">
         {isLoading && (
-          <div className="p-6 font-['Lato'] text-[18px] font-bold text-black">
+          <div className="p-6 font-['Lato'] text-[18px] font-bold text-ps-legacy-ink">
             Loading Steam results...
           </div>
         )}
 
         {!isLoading && error && (
-          <div className="p-6 font-['Lato'] text-[18px] font-bold text-black">
+          <div className="p-6 font-['Lato'] text-[18px] font-bold text-ps-legacy-ink">
             {error}
           </div>
         )}
 
         {!isLoading && !error && games.length === 0 && (
-          <div className="p-6 font-['Lato'] text-[18px] font-bold text-black">
+          <div className="p-6 font-['Lato'] text-[18px] font-bold text-ps-legacy-ink">
             No games matched those filters yet.
           </div>
         )}
@@ -245,18 +245,18 @@ function CatalogueResults({
                 onClick={() => track("steam_store_click", { steam_app_id: game.id })}
                 target="_blank"
                 rel="noreferrer"
-                className="flex flex-col md:flex-row border-b-2 border-black last:border-b-0 bg-white hover:bg-[#f8f8f8]"
+                className="flex flex-col md:flex-row border-b-2 border-ps-legacy-border last:border-b-0 bg-ps-panel hover:bg-ps-legacy-hover"
               >
-                <div className="w-full md:w-[320px] md:flex-shrink-0 bg-gray-200 overflow-hidden aspect-[460/215]">
+                <div className="w-full md:w-[320px] md:flex-shrink-0 bg-ps-placeholder-art overflow-hidden aspect-[460/215]">
                   {artwork && <Image src={artwork} alt="" width={460} height={215}
                     className="w-full h-full object-cover" />}
                 </div>
 
                 <div className="flex-grow p-5 flex flex-col justify-start gap-2">
-                  <h3 className="font-['Lato'] font-bold text-[20px] text-black leading-tight">
+                  <h3 className="font-['Lato'] font-bold text-[20px] text-ps-legacy-ink leading-tight">
                     {game.name}
                   </h3>
-                  <p className="font-['Lato'] font-bold text-[16px] text-black/70 line-clamp-2">
+                  <p className="font-['Lato'] font-bold text-[16px] text-ps-legacy-muted line-clamp-2">
                     {formatSteamDescription(game.shortDescription) || "No description available yet."}
                   </p>
                   <div className="mt-4 md:mt-auto flex gap-4">
@@ -268,19 +268,19 @@ function CatalogueResults({
 
                 <div className="p-5 pt-0 md:pt-5 flex flex-col justify-between items-end md:min-w-[180px]">
                   <div className="text-right">
-                    <div className="font-['Lato'] font-bold text-[30px] text-black leading-none">
+                    <div className="font-['Lato'] font-bold text-[30px] text-ps-legacy-ink leading-none">
                       {game.price}
                     </div>
                     {game.originalPrice && game.discountPercent ? (
                       <div className="mt-2 flex items-center justify-end gap-2 font-['Lato'] text-[14px] font-bold leading-none">
-                        <span className="text-black/70 line-through">{game.originalPrice}</span>
+                        <span className="text-ps-legacy-muted line-through">{game.originalPrice}</span>
                         <span className="rounded-full border border-black bg-[#d7f379] px-3 py-[5px] text-black">
                           -{game.discountPercent}%
                         </span>
                       </div>
                     ) : null}
                   </div>
-                  <div className="font-['Lato'] font-bold text-[14px] text-black uppercase mt-2 md:mt-0 text-right">
+                  <div className="font-['Lato'] font-bold text-[14px] text-ps-legacy-ink uppercase mt-2 md:mt-0 text-right">
                     {game.releaseDate}
                   </div>
                 </div>
@@ -289,7 +289,7 @@ function CatalogueResults({
           })}
 
         {isLoadingMore && (
-          <div className="p-6 font-['Lato'] text-[18px] font-bold text-black">
+          <div className="p-6 font-['Lato'] text-[18px] font-bold text-ps-legacy-ink">
             Loading more games...
           </div>
         )}
@@ -303,7 +303,7 @@ function CatalogueResults({
                 setPage((currentPage) => currentPage + 1);
               }}
               disabled={isLoadingMore}
-              className="font-['Lato'] text-[18px] font-bold text-black hover:opacity-70 disabled:opacity-50"
+              className="font-['Lato'] text-[18px] font-bold text-ps-legacy-ink hover:opacity-70 disabled:opacity-50"
             >
               Load more
             </button>

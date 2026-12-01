@@ -18,7 +18,7 @@ export default function Title() {
         />
       </a>
 
-      <h1 className="text-[32px] font-bold font-['Lato'] text-black text-center">
+      <h1 className="text-[32px] font-bold font-['Lato'] text-ps-legacy-ink text-center">
         Search for safe, child friendly video games on Steam.
       </h1>
     </div>

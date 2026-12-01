@@ -33,7 +33,7 @@ export default function Featured({
     <div className="mt-1 w-full pb-2">
       <div className="max-w-[1222px] mx-auto px-0">
         <div className="flex flex-wrap items-center justify-center gap-4 sm:justify-start">
-          <span className="font-['Lato'] text-[18px] font-normal text-black">
+          <span className="font-['Lato'] text-[18px] font-normal text-ps-legacy-ink">
             Featured:
           </span>
 
@@ -49,8 +49,8 @@ export default function Featured({
                   onClick={() => setSelectedFeatured(option.value)}
                   className={`text-center font-['Lato'] text-[18px] font-bold underline-offset-4 ${
                     isSelected
-                      ? "text-black underline decoration-2"
-                      : "text-black/60 hover:text-black"
+                      ? "text-ps-legacy-ink underline decoration-2"
+                      : "text-ps-legacy-muted hover:text-ps-legacy-ink"
                   }`}
                 >
                   {option.label}
