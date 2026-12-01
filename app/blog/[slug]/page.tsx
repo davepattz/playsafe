@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import BlogArticleImage from "@/components/BlogArticleImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import SearchSiteLayout from "@/components/SearchSiteLayout";
 import { FEEDBACK_MAILTO } from "@/lib/siteContact";
+import { SITE_URL } from "@/lib/siteUrl";
 import {
   formatNewsDate,
   getAllNewsArticles,
@@ -37,7 +39,7 @@ export function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: NewsArticlePageProps) {
+export async function generateMetadata({ params }: NewsArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
   const article = getNewsArticle(slug);
 
@@ -47,10 +49,35 @@ export async function generateMetadata({ params }: NewsArticlePageProps) {
     };
   }
 
+  const title = article.title;
+  const description = article.seoDescription ?? article.openingSentence;
+  const canonical = `/blog/${article.slug}`;
+  const image = {
+    url: new URL(article.capsule?.src ?? article.image.src, SITE_URL).href,
+    width: article.capsule ? 1232 : article.image.width,
+    height: article.capsule ? 706 : article.image.height,
+    alt: article.capsule?.alt ?? article.imageAlt,
+  };
+
   return {
-    title: `${article.title} - PlaySafe.games`,
-    description: article.seoDescription ?? article.openingSentence,
-    alternates: { canonical: `/blog/${article.slug}` },
+    title: `${title} - PlaySafe.games`,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "article",
+      url: new URL(canonical, SITE_URL).href,
+      siteName: "PlaySafe.games",
+      title,
+      description,
+      publishedTime: new Date(article.publishedAt).toISOString(),
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: image.url, alt: image.alt }],
+    },
   };
 }
 
