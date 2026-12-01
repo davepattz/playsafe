@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BlogArticleImage from "@/components/BlogArticleImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -70,7 +70,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
         </Link>
 
         <article className="overflow-hidden rounded-3xl border border-[#e8ddee] bg-white">
-          <Image src={article.image} alt={article.imageAlt} preload sizes="(min-width: 896px) 832px, 100vw" className="block h-auto w-full" />
+          <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} sizes="(min-width: 896px) 832px, 100vw" />
           <div className="p-5 sm:p-8">
             <time dateTime={article.publishedAt} className="text-sm font-bold text-[#514960]">{formatNewsDate(article.publishedAt)}</time>
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{article.title}</h1>
