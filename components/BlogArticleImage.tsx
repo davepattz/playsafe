@@ -8,6 +8,7 @@ interface BlogArticleImageProps {
   fallbackAlt: string;
   capsule?: { src: string; alt: string };
   fill?: boolean;
+  preload?: boolean;
   sizes: string;
 }
 
@@ -16,6 +17,7 @@ export default function BlogArticleImage({
   fallbackAlt,
   capsule,
   fill = false,
+  preload = !fill,
   sizes,
 }: BlogArticleImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export default function BlogArticleImage({
       src={image}
       alt={fill ? "" : activeCapsule?.alt ?? fallbackAlt}
       fill={fill}
-      preload={!fill}
+      preload={preload}
       sizes={sizes}
       className={fill ? "object-cover" : "block h-auto w-full"}
       unoptimized
