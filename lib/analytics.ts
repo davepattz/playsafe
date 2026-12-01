@@ -1,4 +1,5 @@
 const preferenceKey = "playsafe-analytics";
+let sessionOptOut = false;
 export const analyticsPreferenceEvent = "playsafe-analytics-preference";
 export const analyticsReadyEvent = "playsafe-analytics-ready";
 export const analyticsId = "G-QXFD5D8991";
@@ -10,17 +11,33 @@ declare global {
   }
 }
 
+export type AnalyticsPreference = "accepted" | "declined" | "unselected" | "unavailable";
+
+export function analyticsPreference(): AnalyticsPreference {
+  if (sessionOptOut) return "declined";
+  try {
+    const value = window.localStorage.getItem(preferenceKey);
+    return value === "yes" ? "accepted" : value === "no" ? "declined" : "unselected";
+  } catch {
+    return "unavailable";
+  }
+}
+
 export function analyticsAllowed() {
-  try { return window.localStorage.getItem(preferenceKey) === "yes"; }
-  catch { return false; }
+  return analyticsPreference() === "accepted";
 }
 
 export function setAnalyticsAllowed(value: boolean) {
   try {
     window.localStorage.setItem(preferenceKey, value ? "yes" : "no");
+    sessionOptOut = false;
     window.dispatchEvent(new Event(analyticsPreferenceEvent));
+    return true;
   } catch {
-    // Analytics remains disabled when durable preference storage is unavailable.
+    // Fail closed for this page session if the preference cannot be saved.
+    sessionOptOut = true;
+    window.dispatchEvent(new Event(analyticsPreferenceEvent));
+    return false;
   }
 }
 

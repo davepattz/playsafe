@@ -43,6 +43,14 @@ Rules 1.6.0 exclude a community tag from findings when an official rating limits
 
 Known board authorities and Steam-generated identifiers (`steam_*`) are reported separately. Unrecognized identifiers remain in `otherRatings` and do not trigger findings. The Australian board fields `oflc` and `acb` are separate from `steam_australia`. Restricted Australian board values change the guidance template and are reproduced from Steam with a prompt to verify the edition. Rating codes alone do not imply specific content. There is no score or inferred age. [Australian Classification consumer advice and impact levels](https://www.classification.gov.au/classification-ratings/how-rating-decided)
 
+## Verified classification records
+
+[verifiedClassifications.ts](../lib/verifiedClassifications.ts) is a manually maintained registry keyed by Steam App ID. Each record identifies the region, authority, rating, source URL, verification date, decision type (authority or IARC), method and applicability. Where available, include consumer advice, classification date, reference, platform and version. Confirmed applicability requires evidence and may be limited to a specific edition; otherwise retain the record as unconfirmed with a reason.
+
+[reportClassifications.ts](../lib/reportClassifications.ts) combines the registry with normalized Steam classification data at report rendering. It distinguishes official decisions, Steam-generated ratings, unverified origins and related official records. Applicable verified decisions take priority over Steam-generated ratings for the same region. Matching regional ratings share a card with the original evidence retained; different ratings remain visible with an explanation. Unconfirmed related records do not establish the rating of the Steam edition. Regional colours are used where rating-system markings are verified.
+
+The registry is selective, lives outside cached Steam snapshots and requires no database migration or extra runtime source request. Updating a registry entry is a code change. The classification presentation does not itself change assessment findings or override the rules engine; sourced category overrides are a separate mechanism described below. Do not infer Steam edition applicability solely from a game title or use related records to clear concerns.
+
 ## Coverage and limitations
 
 Safety rules process Steam's mature-content notes and rating advice with bounded phrase matches and skip clauses with clear negation. Their evidence comes from the safety sources listed above.

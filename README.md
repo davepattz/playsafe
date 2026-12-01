@@ -1,10 +1,12 @@
 ﻿# PlaySafe.games
 
-[PlaySafe.games](https://playsafe.games/) helps parents and carers worldwide check what is known about a Steam game before deciding whether it suits their child. PlaySafe is independent of Valve and Steam.
+[PlaySafe.games](https://playsafe.games/) helps parents and caregivers worldwide check what is known about a Steam game before deciding whether it suits their child. PlaySafe is independent of Valve and Steam.
 
-PlaySafe V2 applies versioned rules to available Steam data to highlight content concerns, online interaction, purchases and gameplay features. Reports display the age ratings Steam returns for countries and regions around the world, with official classifications and Steam-generated ratings shown separately. PlaySafe reports do not provide official classifications, comprehensive content reviews or guarantees of suitability.
+PlaySafe V2 applies versioned rules to available Steam data to highlight content concerns, online interaction, purchases and gameplay features. Reports combine Steam-supplied international age ratings with selected official records checked manually against their original sources. Official authority and IARC decisions, Steam-generated ratings, ratings of uncertain origin and related records with unconfirmed edition applicability are distinguished. Verified decisions take priority in their region where they apply to the Steam edition; matching ratings share a card and conflicting ratings remain visible. PlaySafe reports do not provide official classifications, comprehensive content reviews or guarantees of suitability.
 
-PlaySafe requests Steam data in English using the Australian storefront context. Steam’s data can vary by game, edition and storefront.
+PlaySafe serves families internationally and requests English-language Steam data using the Australian storefront as its retrieval context. Regional ratings are displayed where available; the storefront context does not restrict the intended audience to Australia. Steam’s data can vary by game, edition and storefront. Manual verification is selective, not universal. The [verified classification registry](lib/verifiedClassifications.ts) is keyed by Steam App ID with edition scope and source evidence, and is maintained independently of the Steam cache. See the [assessment engine documentation](docs/ASSESSMENT-ENGINE.md#verified-classification-records).
+
+The [blog](https://playsafe.games/blog) offers editorial guides and colour-coded recommendations distinct from automated assessments and official classifications. Game guides use Steam main capsule artwork with local display fallbacks; article-specific Open Graph and large Twitter cards use the primary artwork and SEO description. General guides retain their custom artwork.
 
 ## Local development
 
@@ -23,6 +25,8 @@ npm run lint
 npx tsc --noEmit
 npm run build
 ```
+
+Optional Google Analytics is disabled until visitors opt in using the site consent banner or Privacy Policy. Preferences are browser-local and reversible; staging does not load analytics.
 
 ## Database and hosting
 
