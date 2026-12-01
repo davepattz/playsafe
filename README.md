@@ -26,6 +26,8 @@ npx tsc --noEmit
 npm run build
 ```
 
+Optional Google Analytics is disabled until visitors opt in using the site consent banner or Privacy Policy. Preferences are browser-local and reversible; staging does not load analytics.
+
 ## Database and hosting
 
 Production runs on Netlify and uses the existing PlaySafe Supabase project. V2 stores game evidence, catalogue titles, report view counts and rate-limit counters in dedicated tables. The shared-production connection uses a restricted database role with no access to the V1 cache. A separate Supabase project can optionally provide persistence for local development. Keep privileged credentials in server-side environment settings and out of Git.
