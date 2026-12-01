@@ -1,48 +1,10 @@
 import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
 import { australianRatingLabel } from "./reportPresentation";
-import { appliesToSteam, verifiedClassifications } from "./verifiedClassifications";
+import { verifiedClassifications } from "./verifiedClassifications";
+import { classificationEvidence, type ClassificationGroup } from "./classificationEvidence.ts";
 import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
-const authorities = new Map<string, readonly [string, string]>([
-  ["acb", ["Australia", "Australian Classification Board"]],
-  ["oflc", ["Australia", "Australian Classification Board"]],
-  ["dejus", ["Brazil", "DEJUS"]],
-  ["cadpa", ["China", "CADPA"]],
-  ["pegi", ["Europe", "PEGI"]],
-  ["usk", ["Germany", "USK"]],
-  ["igrs", ["Indonesia", "IGRS"]],
-  ["agcom", ["Italy", "AGCOM"]],
-  ["cero", ["Japan", "CERO"]],
-  ["nzoflc", ["New Zealand", "Classification Office"]],
-  ["esrb", ["North America", "ESRB"]],
-  ["crl", ["Russia", "Content Rating Law"]],
-  ["gmedia", ["Saudi Arabia", "General Authority of Media Regulation"]],
-  ["mda", ["Singapore", "IMDA"]],
-  ["fpb", ["South Africa", "Film and Publication Board"]],
-  ["kgrb", ["South Korea", "GRAC"]],
-  ["csrr", ["Taiwan", "Computer Software Rating Regulation"]],
-]);
-
-const generatedRegions = new Map([
-  ["steam_australia", "Australia"],
-  ["steam_germany", "Germany"],
-  ["steam_indonesia", "Indonesia"],
-]);
-
-// ClassInd's Portuguese and English practical guides and CERO's bilingual ethics rules.
-const translations = new Map<string, ReadonlyMap<string, string>>([
-  ["dejus", new Map([
-    ["violência", "Violence"],
-    ["violência extrema", "Extreme violence"],
-    ["linguagem imprópria", "Inappropriate language"],
-    ["conteúdo sexual", "Sexual content"],
-    ["drogas", "Drugs"],
-    ["drogas ilícitas", "Illegal drugs"],
-  ])],
-  ["cero", new Map([["暴力", "Violence"]])],
-]);
-
-type Group = "official" | "generated" | "unverified" | "related";
+type Group = ClassificationGroup;
 type ExternalEvidence = { record: VerifiedClassification; applies: boolean };
 type SteamEvidence = { entry: SteamClassification; group: Exclude<Group, "related"> };
 export type ClassificationCard = {
@@ -71,8 +33,7 @@ export function reportClassifications(
   records: readonly VerifiedClassification[] = verifiedClassifications,
   edition: SteamEdition = {},
 ) {
-  const entries: (SteamClassification | null)[] = game.reportedClassifications ??
-    [...(game.classifications ?? []), game.australianClassification, game.steamAustralianRating];
+  const { steam, external } = classificationEvidence(game, records, edition);
   const cards = new Map<string, ClassificationCard>();
   function add(card: ClassificationCard) {
     const australian = card.region === "Australia" && ["acb", "steam_australia"].includes(card.authorityId);
@@ -96,36 +57,14 @@ export function reportClassifications(
       ? [previous.englishDescriptors, card.englishDescriptors] : [first.englishDescriptors]);
     cards.set(key, { ...first, key, descriptors, englishDescriptors, steam, external: [...previous.external, ...card.external] });
   }
-  const explicitOrigins = new Map<string, boolean>();
-  for (const entry of entries) {
-    if (entry && entry.generated !== undefined) {
-      explicitOrigins.set(JSON.stringify([entry.authority.trim().toLowerCase(), entry.rating.trim().toLowerCase()]), entry.generated);
-    }
-  }
-  for (const entry of entries) {
-    if (!entry?.authority.trim() || !entry.rating.trim()) continue;
-    const id = entry.authority.trim().toLowerCase();
-    const origin = entry.generated ?? explicitOrigins.get(JSON.stringify([id, entry.rating.trim().toLowerCase()]));
-    const known = authorities.get(id);
-    const generated = id.startsWith("steam_") || origin === true;
-    // Older snapshots discarded the flag. Steam uses DEJUS for both types of rating.
-    const group = generated ? "generated" : known && (id !== "dejus" || origin === false) ? "official" : "unverified";
-    const region = generatedRegions.get(id) ?? known?.[0] ?? unspecifiedRegion;
-    const authority = generated ? null : known?.[1] ?? "Unverified authority";
-    const authorityId = id === "oflc" ? "acb" : id;
-    const system = generated ? id : authorityId;
-    const descriptors = entry.descriptors;
-    const dictionary = translations.get(id);
-    const translated = descriptors?.split("\n").flatMap((line) => dictionary?.get(line.trim().toLowerCase()) ?? []) ?? [];
+  for (const { entry, group, authorityId, region, authority, sourceIdentifier, englishDescriptors } of steam) {
     add({
-      key: "", system, region, authority, authorityId, group, rating: entry.rating, descriptors,
-      englishDescriptors: translated.join("\n") || null, steam: [{ entry, group }], external: [], preferred: false,
-      sourceIdentifier: !known && !generatedRegions.has(id) ? entry.authority : null,
+      key: "", system: group === "generated" ? entry.authority.trim().toLowerCase() : authorityId,
+      region, authority, authorityId, group, rating: entry.rating, descriptors: entry.descriptors,
+      englishDescriptors, steam: [{ entry, group }], external: [], preferred: false, sourceIdentifier,
     });
   }
-  for (const record of records) {
-    if (record.appId !== game.appId) continue;
-    const applies = appliesToSteam(record, edition);
+  for (const { record, applies } of external) {
     add({
       key: "", system: record.authorityId, region: record.region, authority: record.authority,
       authorityId: record.authorityId, sourceIdentifier: null, rating: record.rating,
