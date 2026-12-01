@@ -20,9 +20,10 @@ export function isIndexableReport(snapshot: MetadataSnapshot, assessment: SteamA
   if (metadata.appType !== "game" || !metadata.title?.trim() || metadata.comingSoon ||
       !sources.appdetails || !sources.getItems || !sources.getTagList ||
       !(Date.parse(expires_at) > now)) return false;
-  const direct = assessment.categories.filter(({ category, state, dataCoverage }) =>
+  const direct = assessment.categories.filter(({ category, state, dataCoverage, evidence }) =>
     isSafetyCategory(category) && dataCoverage === "direct_evidence" &&
-    (state === "significant_concern" || state === "potential_concern"));
+    (state === "significant_concern" || state === "potential_concern") &&
+    evidence.some(item => !item.exclusionReason && item.source !== "unverified_rating" && item.source !== "community_tag" && (item.state === "significant_concern" || item.state === "potential_concern")));
   return direct.length >= 2 || (direct.length === 1 && assessment.officialClassifications.length > 0);
 }
 
