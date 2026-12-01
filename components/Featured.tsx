@@ -50,7 +50,7 @@ export default function Featured({
                   className={`text-center font-['Lato'] text-[18px] font-bold underline-offset-4 ${
                     isSelected
                       ? "text-ps-legacy-ink underline decoration-2"
-                      : "text-ps-legacy-muted hover:text-ps-legacy-ink"
+                      : "text-ps-legacy-muted-soft hover:text-ps-legacy-ink"
                   }`}
                 >
                   {option.label}

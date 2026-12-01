@@ -97,7 +97,7 @@ export default function SteamInspector() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl space-y-6 bg-ps-panel px-6 py-10 text-black">
+    <main className="mx-auto min-h-screen max-w-4xl space-y-6 bg-ps-panel px-6 py-10 text-foreground">
       <h1 className="text-3xl font-bold">Steam metadata inspector</h1>
       <div>
         <label className="block font-semibold" htmlFor="steam-query">Search Steam (Australia, English)</label>
@@ -108,7 +108,7 @@ export default function SteamInspector() {
           <ul aria-label="Steam suggestions" className="mt-2 divide-y rounded border">
             {suggestions.map((game) => <li key={game.appId}>
               <button className="w-full px-3 py-2 text-left hover:bg-ps-canvas focus-visible:bg-ps-canvas"
-                onClick={() => select(game)}>{game.title} <span className="text-sm text-gray-600">({game.appId})</span></button>
+                onClick={() => select(game)}>{game.title} <span className="text-sm text-ps-muted">({game.appId})</span></button>
             </li>)}
           </ul>
         )}

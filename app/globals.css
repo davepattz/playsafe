@@ -40,6 +40,7 @@
   --ps-positive-text: #285740;
   --ps-legacy-ink: #000000;
   --ps-legacy-muted: #4d4d4d;
+  --ps-legacy-muted-soft: #666666;
   --ps-legacy-border: #000000;
   --ps-legacy-hover: #f8f8f8;
 }
@@ -84,6 +85,7 @@
   --ps-positive-text: #a7efc4;
   --ps-legacy-ink: #f5eefb;
   --ps-legacy-muted: #c8bdd3;
+  --ps-legacy-muted-soft: #c8bdd3;
   --ps-legacy-border: #655071;
   --ps-legacy-hover: #30243d;
 }
@@ -129,6 +131,7 @@
   --color-ps-positive-text: var(--ps-positive-text);
   --color-ps-legacy-ink: var(--ps-legacy-ink);
   --color-ps-legacy-muted: var(--ps-legacy-muted);
+  --color-ps-legacy-muted-soft: var(--ps-legacy-muted-soft);
   --color-ps-legacy-border: var(--ps-legacy-border);
   --color-ps-legacy-hover: var(--ps-legacy-hover);
 }

@@ -28,6 +28,10 @@ npm run build
 
 Optional Google Analytics is disabled until visitors opt in using the site consent banner or Privacy Policy. Preferences are browser-local and reversible; staging does not load analytics.
 
+## Appearance
+
+PlaySafe supports Light, Dark and System appearance preferences in the shared header. System follows the device preference by default; explicit selections are saved in local browser storage independently of analytics consent. `lib/theme.ts` provides the pre-paint theme bootstrap and resolution logic. `app/globals.css` defines the shared Tailwind theme tokens; retain fixed official classification colours and artwork when styling new components.
+
 ## Database and hosting
 
 Production runs on Netlify and uses the existing PlaySafe Supabase project. V2 stores game evidence, catalogue titles, report view counts and rate-limit counters in dedicated tables. The shared-production connection uses a restricted database role with no access to the V1 cache. A separate Supabase project can optionally provide persistence for local development. Keep privileged credentials in server-side environment settings and out of Git.
