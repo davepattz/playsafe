@@ -1,8 +1,93 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
-  --foreground: #000000;
+  --foreground: #241631;
+  --ps-canvas: #fcfaff;
+  --ps-panel: #ffffff;
+  --ps-muted: #514960;
+  --ps-placeholder: #6a5e75;
+  --ps-accent: #563569;
+  --ps-heading: #4c2b66;
+  --ps-accent-soft: #644281;
+  --ps-accent-strong: #352145;
+  --ps-focus: #755093;
+  --ps-border: #e8ddee;
+  --ps-divider: #eee7f2;
+  --ps-chrome-border: #eae1f0;
+  --ps-input-border: #cdb9e0;
+  --ps-outline-border: #d8c7e4;
+  --ps-soft-border: #e0d3e9;
+  --ps-subtle-border: #f0e9f4;
+  --ps-chip-border: #e1d3eb;
+  --ps-hover: #f7effc;
+  --ps-hover-soft: #f3eaf9;
+  --ps-chip: #f2e9f8;
+  --ps-chip-hover: #f2e5fa;
+  --ps-chip-active: #eee0f7;
+  --ps-chip-soft: #efe4f6;
+  --ps-tint: #f3eaf8;
+  --ps-placeholder-art: #eee4f4;
+  --ps-hover-strong: #e8d7f3;
+  --ps-neutral-bg: #eeeaf2;
+  --ps-danger-bg: #fae7eb;
+  --ps-danger-text: #822a44;
+  --ps-warning-bg: #fff0d8;
+  --ps-warning-text: #694304;
+  --ps-warning-border: #ead5ae;
+  --ps-positive-bg: #e7f3eb;
+  --ps-positive-text: #285740;
+  --ps-legacy-ink: #000000;
+  --ps-legacy-muted: #4d4d4d;
+  --ps-legacy-muted-soft: #666666;
+  --ps-legacy-border: #000000;
+  --ps-legacy-hover: #f8f8f8;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #17121f;
+  --foreground: #f5eefb;
+  --ps-canvas: #17121f;
+  --ps-panel: #241c30;
+  --ps-muted: #c8bdd3;
+  --ps-placeholder: #b7a9c6;
+  --ps-accent: #d9b8f5;
+  --ps-heading: #d9b8f5;
+  --ps-accent-soft: #d9b8f5;
+  --ps-accent-strong: #f0dfff;
+  --ps-focus: #d9b8f5;
+  --ps-border: #463653;
+  --ps-divider: #392c46;
+  --ps-chrome-border: #392c46;
+  --ps-input-border: #766088;
+  --ps-outline-border: #655071;
+  --ps-soft-border: #51405e;
+  --ps-subtle-border: #392c46;
+  --ps-chip-border: #655071;
+  --ps-hover: #30243d;
+  --ps-hover-soft: #30243d;
+  --ps-chip: #392b48;
+  --ps-chip-hover: #49345c;
+  --ps-chip-active: #49345c;
+  --ps-chip-soft: #392b48;
+  --ps-tint: #30243d;
+  --ps-placeholder-art: #30243d;
+  --ps-hover-strong: #59416e;
+  --ps-neutral-bg: #392f44;
+  --ps-danger-bg: #4b2635;
+  --ps-danger-text: #f6b6c8;
+  --ps-warning-bg: #48331c;
+  --ps-warning-text: #ffdc9e;
+  --ps-warning-border: #79552c;
+  --ps-positive-bg: #203a2d;
+  --ps-positive-text: #a7efc4;
+  --ps-legacy-ink: #f5eefb;
+  --ps-legacy-muted: #c8bdd3;
+  --ps-legacy-muted-soft: #c8bdd3;
+  --ps-legacy-border: #655071;
+  --ps-legacy-hover: #30243d;
 }
 
 @theme inline {
@@ -10,13 +95,45 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #000000;
-  }
+  --color-ps-canvas: var(--ps-canvas);
+  --color-ps-panel: var(--ps-panel);
+  --color-ps-muted: var(--ps-muted);
+  --color-ps-placeholder: var(--ps-placeholder);
+  --color-ps-accent: var(--ps-accent);
+  --color-ps-heading: var(--ps-heading);
+  --color-ps-accent-soft: var(--ps-accent-soft);
+  --color-ps-accent-strong: var(--ps-accent-strong);
+  --color-ps-focus: var(--ps-focus);
+  --color-ps-border: var(--ps-border);
+  --color-ps-divider: var(--ps-divider);
+  --color-ps-chrome-border: var(--ps-chrome-border);
+  --color-ps-input-border: var(--ps-input-border);
+  --color-ps-outline-border: var(--ps-outline-border);
+  --color-ps-soft-border: var(--ps-soft-border);
+  --color-ps-subtle-border: var(--ps-subtle-border);
+  --color-ps-chip-border: var(--ps-chip-border);
+  --color-ps-hover: var(--ps-hover);
+  --color-ps-hover-soft: var(--ps-hover-soft);
+  --color-ps-chip: var(--ps-chip);
+  --color-ps-chip-hover: var(--ps-chip-hover);
+  --color-ps-chip-active: var(--ps-chip-active);
+  --color-ps-chip-soft: var(--ps-chip-soft);
+  --color-ps-tint: var(--ps-tint);
+  --color-ps-placeholder-art: var(--ps-placeholder-art);
+  --color-ps-hover-strong: var(--ps-hover-strong);
+  --color-ps-neutral-bg: var(--ps-neutral-bg);
+  --color-ps-danger-bg: var(--ps-danger-bg);
+  --color-ps-danger-text: var(--ps-danger-text);
+  --color-ps-warning-bg: var(--ps-warning-bg);
+  --color-ps-warning-text: var(--ps-warning-text);
+  --color-ps-warning-border: var(--ps-warning-border);
+  --color-ps-positive-bg: var(--ps-positive-bg);
+  --color-ps-positive-text: var(--ps-positive-text);
+  --color-ps-legacy-ink: var(--ps-legacy-ink);
+  --color-ps-legacy-muted: var(--ps-legacy-muted);
+  --color-ps-legacy-muted-soft: var(--ps-legacy-muted-soft);
+  --color-ps-legacy-border: var(--ps-legacy-border);
+  --color-ps-legacy-hover: var(--ps-legacy-hover);
 }
 
 body {
@@ -29,7 +146,11 @@ html {
   font-family: 'Lato', sans-serif;
 }
 
-footer,
-footer * {
-  color: #ffffff;
+.theme-logo-dark { display: none; }
+:root[data-theme="dark"] .theme-logo-light { display: none; }
+:root[data-theme="dark"] .theme-logo-dark { display: block; }
+
+/* Only monochrome legacy platform icons change; never filter game art. */
+:root[data-theme="dark"] img:is([src="/win_logo.svg"], [src="/apple_logo.svg"], [src="/steam_logo.svg"], [src="/linux_logo.svg"]) {
+  filter: invert(1);
 }

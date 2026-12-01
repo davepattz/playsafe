@@ -29,7 +29,7 @@ export default function Home() {
           <h1 className="text-[clamp(2.5rem,7vw,4.75rem)] font-bold leading-[1.05] tracking-[-0.055em]">
             Play safe on Steam<span className="text-[#d7f379]">.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-[#514960] sm:text-xl">
+          <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ps-muted sm:text-xl">
             {description}
           </p>
         </div>

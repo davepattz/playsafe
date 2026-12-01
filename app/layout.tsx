@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Lato } from "next/font/google";
 import Analytics from "@/components/Analytics";
 import { isStagingBuild } from "@/lib/staging";
 import { SITE_URL } from "@/lib/siteUrl";
+import { themeBootstrap } from "@/lib/theme";
 import "./globals.css";
 
 const lato = Lato({
@@ -33,9 +34,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head>
       <body
-        className={`${lato.variable} ${geistSans.variable} ${geistMono.variable} antialiased bg-white min-h-screen`}
+        className={`${lato.variable} ${geistSans.variable} ${geistMono.variable} antialiased bg-background min-h-screen`}
       >
         {!isStagingBuild() && process.env.NODE_ENV === "production" && <Analytics />}
         {children}

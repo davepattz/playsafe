@@ -41,7 +41,7 @@ export default async function ComparePage({ searchParams }: Props) {
   return <SearchSiteLayout>
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-3 pb-14 pt-6 sm:px-8 sm:pt-10">
       <h1 className="text-4xl font-bold tracking-tight">Compare games</h1>
-      <p className="text-[#514960]">Compare safety concerns, age classifications and positive gameplay features side by side.</p>
+      <p className="text-ps-muted">Compare safety concerns, age classifications and positive gameplay features side by side.</p>
       <ComparisonControls selection={selection} cards={cards} fromReport={query.from === "report"}>
         {first?.status === "ready" && second?.status === "ready" && <ComparisonResults first={first} second={second} />}
       </ComparisonControls>

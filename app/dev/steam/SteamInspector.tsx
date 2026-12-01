@@ -97,7 +97,7 @@ export default function SteamInspector() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-4xl space-y-6 bg-white px-6 py-10 text-black">
+    <main className="mx-auto min-h-screen max-w-4xl space-y-6 bg-ps-panel px-6 py-10 text-foreground">
       <h1 className="text-3xl font-bold">Steam metadata inspector</h1>
       <div>
         <label className="block font-semibold" htmlFor="steam-query">Search Steam (Australia, English)</label>
@@ -107,22 +107,22 @@ export default function SteamInspector() {
         {suggestions.length > 0 && (
           <ul aria-label="Steam suggestions" className="mt-2 divide-y rounded border">
             {suggestions.map((game) => <li key={game.appId}>
-              <button className="w-full px-3 py-2 text-left hover:bg-violet-50 focus-visible:bg-violet-50"
-                onClick={() => select(game)}>{game.title} <span className="text-sm text-gray-600">({game.appId})</span></button>
+              <button className="w-full px-3 py-2 text-left hover:bg-ps-canvas focus-visible:bg-ps-canvas"
+                onClick={() => select(game)}>{game.title} <span className="text-sm text-ps-muted">({game.appId})</span></button>
             </li>)}
           </ul>
         )}
       </div>
       <div className="flex flex-wrap gap-2" aria-label="Sample games">
-        {examples.map((game) => <button key={game.appId} className="rounded border px-3 py-1 hover:bg-violet-50"
+        {examples.map((game) => <button key={game.appId} className="rounded border px-3 py-1 hover:bg-ps-canvas"
           onClick={() => select(game)}>{game.title}</button>)}
       </div>
       {selected && <section className="space-y-3">
         <h2 className="text-xl font-bold">{selected.title} ({selected.appId})</h2>
-        <button className="rounded border px-3 py-2 hover:bg-violet-50" type="button" onClick={() => inspectCache(selected)}>
+        <button className="rounded border px-3 py-2 hover:bg-ps-canvas" type="button" onClick={() => inspectCache(selected)}>
           Check metadata cache
         </button>
-        {cacheDiagnostic?.appId === selected.appId && <pre className="overflow-auto rounded bg-gray-100 p-4 text-sm" aria-live="polite">
+        {cacheDiagnostic?.appId === selected.appId && <pre className="overflow-auto rounded bg-ps-tint p-4 text-sm" aria-live="polite">
           {cacheDiagnostic.detail}
         </pre>}
         <p role="status">{detailStatus}</p>
@@ -131,12 +131,12 @@ export default function SteamInspector() {
             sources={{ appdetails: inspection.sources.appdetails?.available === true, getItems: inspection.sources.getItems?.available === true }} showJson />
           <details className="rounded border p-3">
             <summary className="cursor-pointer">Normalized Steam metadata</summary>
-            <pre className="mt-2 max-h-96 overflow-auto bg-gray-100 p-3 text-sm">{JSON.stringify(inspection.metadata, null, 2)}</pre>
+            <pre className="mt-2 max-h-96 overflow-auto bg-ps-tint p-3 text-sm">{JSON.stringify(inspection.metadata, null, 2)}</pre>
           </details>
           {Object.entries(inspection.sources).map(([name, source]) => <details key={name} className="rounded border p-3">
             <summary className="cursor-pointer">{name} raw JSON · {source.available ? "available" : "unavailable"}
               {source.elapsedMs !== undefined && ` · ${source.elapsedMs} ms${source.cached ? " (cached response)" : ""}`}</summary>
-            <pre className="mt-2 max-h-96 overflow-auto bg-gray-100 p-3 text-sm">{JSON.stringify(source.data ?? { error: source.error }, null, 2)}</pre>
+            <pre className="mt-2 max-h-96 overflow-auto bg-ps-tint p-3 text-sm">{JSON.stringify(source.data ?? { error: source.error }, null, 2)}</pre>
           </details>)}
         </>}
       </section>}

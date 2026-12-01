@@ -55,7 +55,7 @@ export default function Search({
               placeholder="Search games..."
               value={draftSearchQuery}
               onChange={(e) => setDraftSearchQuery(e.target.value)}
-              className="w-full h-full bg-white border-2 border-black rounded-full px-4 pr-12 outline-none placeholder-black"
+              className="w-full h-full bg-ps-panel border-2 border-ps-legacy-border rounded-full px-4 pr-12 outline-none placeholder-ps-legacy-ink"
               style={{ fontFamily: 'Lato, Arial, sans-serif', fontSize: 19, fontWeight: 400 }}
             />
             <button

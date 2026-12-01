@@ -39,7 +39,7 @@ export default function Catalogue() {
   };
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-ps-panel">
       <Header />
 
       <section className="max-w-[1222px] mx-auto px-0">

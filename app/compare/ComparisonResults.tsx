@@ -16,7 +16,7 @@ type Classification = ReturnType<typeof reportClassifications>["official"][numbe
 type Row = { label: string; different: boolean; cells: [ReactNode, ReactNode] };
 
 const hideMatching = "group-data-[differences=true]:hidden";
-const missing = (text: string) => <p className="text-sm text-[#514960]">{text}</p>;
+const missing = (text: string) => <p className="text-sm text-ps-muted">{text}</p>;
 const union = <T,>(first: T[], second: T[]) => [...new Set([...first, ...second])];
 const pair = <T, U>(first: T, second: T, map: (item: T) => U): [U, U] => [map(first), map(second)];
 
@@ -36,7 +36,7 @@ function classificationCell(cards: Classification[], item: ReturnType<typeof pre
     <RatingTile card={card} />
     <ClassificationDetails card={card} storeUrl={item.game.storeUrl} />
     {item.classifications.conflicts.filter(({ region }) => region === card.region).map(({ region, explanation }) =>
-      <p key={region} className="mt-2 text-sm text-[#514960]">{explanation}</p>)}
+      <p key={region} className="mt-2 text-sm text-ps-muted">{explanation}</p>)}
   </div>) : missing(item.classificationSourcesAvailable ? "No classification available" : "Classification data temporarily unavailable");
 }
 
@@ -82,7 +82,7 @@ export default function ComparisonResults({ first, second }: { first: Report; se
     cells: pair(a, b, ({ assessment, overview }) => <>
       <ReportStatus state={overview.status} label={overview.label} />
       <p className="mt-2 text-sm font-bold">{assessment.overallGuidance}</p>
-      <p className="mt-2 text-sm text-[#514960]">{assessment.summary}</p>
+      <p className="mt-2 text-sm text-ps-muted">{assessment.summary}</p>
       {overview.concerns.length > 0 && <ul className="mt-2 space-y-1" aria-label="Key concerns">
         {overview.concerns.map(({ category, state, label }) => <li key={category}><ReportStatus state={state} label={label} /></li>)}
       </ul>}
@@ -95,7 +95,7 @@ export default function ComparisonResults({ first, second }: { first: Report; se
     const presentations = [reportFinding(left, a.coverage), reportFinding(right, b.coverage)] as const;
     const render = (finding: Finding, presentation: typeof presentations[number]) => <>
       <ReportStatus {...presentation} />
-      <p className="mt-2 text-sm text-[#514960]"><ReportExplanation {...presentation} /></p>
+      <p className="mt-2 text-sm text-ps-muted"><ReportExplanation {...presentation} /></p>
       <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} />
     </>;
     return [{
@@ -159,22 +159,22 @@ export default function ComparisonResults({ first, second }: { first: Report; se
     { title: "Platforms", rows: [platforms] },
   ];
   return <div className="space-y-4">
-    <div className="sticky top-0 z-[5] grid grid-cols-2 gap-2 rounded-xl border border-[#e8ddee] bg-[#f3eaf8] p-2 text-sm font-bold sm:gap-4 sm:px-4">
+    <div className="sticky top-0 z-[5] grid grid-cols-2 gap-2 rounded-xl border border-ps-border bg-ps-tint p-2 text-sm font-bold sm:gap-4 sm:px-4">
       {[first, second].map(({ game }, index) => <a key={game.appId} href={`#compare-slot-${index}`}
         title={game.title} className="min-w-0 truncate hover:underline">{game.title}</a>)}
     </div>
     {sections.map(({ title, rows }) => <section key={title} aria-label={title}
-      className={`space-y-3 rounded-2xl border border-[#e8ddee] bg-white p-2 sm:p-4 ${rows.some(({ different }) => different) ? "" : hideMatching}`}>
+      className={`space-y-3 rounded-2xl border border-ps-border bg-ps-panel p-2 sm:p-4 ${rows.some(({ different }) => different) ? "" : hideMatching}`}>
       <h2 className="text-xl font-bold">{title}</h2>
       {rows.map(({ label, cells, different }) => <div key={label} className={different ? "" : hideMatching}>
-        <h3 className="mb-1 text-sm font-bold text-[#563569]">{label}</h3>
+        <h3 className="mb-1 text-sm font-bold text-ps-accent">{label}</h3>
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
           {cells.map((cell, index) => <div key={index} role="group" aria-label={index === 0 ? first.game.title : second.game.title}
-            className="min-w-0 rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-2 [overflow-wrap:anywhere] sm:p-3">{cell}</div>)}
+            className="min-w-0 rounded-xl border border-ps-border bg-ps-canvas p-2 [overflow-wrap:anywhere] sm:p-3">{cell}</div>)}
         </div>
       </div>)}
     </section>)}
     {!sections.some(({ rows }) => rows.some(({ different }) => different)) &&
-      <p className="hidden rounded-xl border border-[#e8ddee] p-4 group-data-[differences=true]:block" role="status">No differences to show in the available assessment data.</p>}
+      <p className="hidden rounded-xl border border-ps-border p-4 group-data-[differences=true]:block" role="status">No differences to show in the available assessment data.</p>}
   </div>;
 }

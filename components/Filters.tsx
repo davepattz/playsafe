@@ -44,16 +44,16 @@ export default function Filters({
   return (
     <div className="mt-8 w-full pb-6"> {/* Bottom spacing below border */}
 
-      <div className="max-w-[1222px] mx-auto border-b-2 border-black pb-8">
+      <div className="max-w-[1222px] mx-auto border-b-2 border-ps-legacy-border pb-8">
         <div className="flex flex-col md:flex-row px-4">
         
         {/* Filters */}
         <div className="w-full md:w-1/3 flex flex-col items-center py-6">
           <div className="relative flex justify-center items-center gap-2 cursor-pointer">
-            <span className="text-black text-[30px] font-bold font-['Lato'] leading-none">
+            <span className="text-ps-legacy-ink text-[30px] font-bold font-['Lato'] leading-none">
               Hide
             </span>
-            <span className="text-black text-[12px] leading-none">▼</span>
+            <span className="text-ps-legacy-ink text-[12px] leading-none">▼</span>
             <select
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               onChange={(e) => handleSelect(e, selectedFilters, setSelectedFilters)}
@@ -86,7 +86,7 @@ export default function Filters({
                 <button
                   type="button"
                   onClick={() => setSelectedFilters([])}
-                  className="mt-4 text-black text-[14px] font-bold font-['Lato'] hover:opacity-70"
+                  className="mt-4 text-ps-legacy-ink text-[14px] font-bold font-['Lato'] hover:opacity-70"
                 >
                   Clear
                 </button>
@@ -98,10 +98,10 @@ export default function Filters({
         {/* Game type */}
         <div className="w-full md:w-1/3 flex flex-col items-center py-6">
           <div className="relative flex justify-center items-center gap-2 cursor-pointer">
-            <span className="text-black text-[30px] font-bold font-['Lato'] leading-none">
+            <span className="text-ps-legacy-ink text-[30px] font-bold font-['Lato'] leading-none">
               Game type
             </span>
-            <span className="text-black text-[12px] leading-none">▼</span>
+            <span className="text-ps-legacy-ink text-[12px] leading-none">▼</span>
             <select
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               onChange={(e) => handleSelect(e, selectedGameTypes, setSelectedGameTypes)}
@@ -134,7 +134,7 @@ export default function Filters({
                 <button
                   type="button"
                   onClick={() => setSelectedGameTypes([])}
-                  className="mt-4 text-black text-[14px] font-bold font-['Lato'] hover:opacity-70"
+                  className="mt-4 text-ps-legacy-ink text-[14px] font-bold font-['Lato'] hover:opacity-70"
                 >
                   Clear
                 </button>
@@ -146,10 +146,10 @@ export default function Filters({
         {/* Play Style */}
         <div className="w-full md:w-1/3 flex flex-col items-center py-6">
           <div className="relative flex justify-center items-center gap-2 cursor-pointer">
-            <span className="text-black text-[30px] font-bold font-['Lato'] leading-none">
+            <span className="text-ps-legacy-ink text-[30px] font-bold font-['Lato'] leading-none">
               Play Style
             </span>
-            <span className="text-black text-[12px] leading-none">▼</span>
+            <span className="text-ps-legacy-ink text-[12px] leading-none">▼</span>
             <select
               className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
               onChange={(e) => handleSelect(e, selectedPlayStyles, setSelectedPlayStyles)}
@@ -184,7 +184,7 @@ export default function Filters({
                 <button
                   type="button"
                   onClick={() => setSelectedPlayStyles([])}
-                  className="mt-4 text-black text-[14px] font-bold font-['Lato'] hover:opacity-70"
+                  className="mt-4 text-ps-legacy-ink text-[14px] font-bold font-['Lato'] hover:opacity-70"
                 >
                   Clear
                 </button>
@@ -204,7 +204,7 @@ export default function Filters({
                 setSelectedGameTypes([]);
                 setSelectedPlayStyles([]);
               }}
-              className="text-black text-[14px] font-bold font-['Lato'] hover:opacity-70"
+              className="text-ps-legacy-ink text-[14px] font-bold font-['Lato'] hover:opacity-70"
             >
               Clear All
             </button>
@@ -216,7 +216,7 @@ export default function Filters({
             aria-expanded={areFilterDetailsVisible}
             aria-label={areFilterDetailsVisible ? "Hide filters" : "Show filters"}
             onClick={() => setAreFilterDetailsVisible((isVisible) => !isVisible)}
-            className={`font-['Lato'] text-[34px] font-bold leading-none text-black hover:opacity-70 ${
+            className={`font-['Lato'] text-[34px] font-bold leading-none text-ps-legacy-ink hover:opacity-70 ${
               areFilterDetailsVisible ? "" : "rotate-180"
             }`}
           >

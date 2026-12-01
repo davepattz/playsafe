@@ -19,7 +19,7 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
 }) {
   const coverage = reportCoverage(game, availability);
   return (
-    <section aria-label="Suitability assessment" className="space-y-4 rounded border bg-violet-50 p-4">
+    <section aria-label="Suitability assessment" className="space-y-4 rounded border bg-ps-canvas p-4">
       <h3 className="text-xl font-bold">Suitability assessment</h3>
       <p>{assessment.summary}</p>
       <p>{assessment.overallGuidance}</p>
@@ -27,14 +27,14 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
         Rules {assessment.rulesVersion} · <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time>
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <section className="rounded border bg-white p-3">
+        <section className="rounded border bg-ps-panel p-3">
           <h4 className="font-semibold">Official classifications reported by Steam</h4>
           {assessment.officialClassifications.length
             ? <ul>{assessment.officialClassifications.map(({ authority, rating }) =>
               <li key={authority}>{authority.toUpperCase()} · {rating.toUpperCase()}</li>)}</ul>
             : <p>Unavailable</p>}
         </section>
-        <section className="rounded border bg-white p-3">
+        <section className="rounded border bg-ps-panel p-3">
           <h4 className="font-semibold">Steam-generated ratings</h4>
           {assessment.steamGeneratedRatings.length
             ? <ul>{assessment.steamGeneratedRatings.map(({ authority, rating }) =>
@@ -42,7 +42,7 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
             : <p>Unavailable</p>}
         </section>
       </div>
-      <div className="divide-y rounded border bg-white">
+      <div className="divide-y rounded border bg-ps-panel">
         {assessment.categories.map((category) => {
           const presentation = reportFinding(category, coverage);
           return <div key={category.category} className="p-3">
@@ -53,7 +53,7 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
             <summary className="cursor-pointer">
               Evidence
             </summary>
-            <p className="mt-1 text-sm text-gray-700">{presentation.evidenceCoverage}</p>
+            <p className="mt-1 text-sm text-ps-muted">{presentation.evidenceCoverage}</p>
             {category.evidence.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
               {category.evidence.map((item, index) => (
                 <li key={index}>
@@ -68,9 +68,9 @@ export default function AssessmentPanel({ assessment, game, sources: availabilit
           </div>;
         })}
       </div>
-      {showJson && <details className="rounded border bg-white p-3">
+      {showJson && <details className="rounded border bg-ps-panel p-3">
         <summary className="cursor-pointer">Assessment JSON and data coverage</summary>
-        <pre className="mt-2 max-h-96 overflow-auto bg-gray-100 p-3 text-sm">{JSON.stringify(assessment, null, 2)}</pre>
+        <pre className="mt-2 max-h-96 overflow-auto bg-ps-tint p-3 text-sm">{JSON.stringify(assessment, null, 2)}</pre>
       </details>}
     </section>
   );

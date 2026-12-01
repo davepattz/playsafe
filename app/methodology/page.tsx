@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 export default function Methodology() {
   return <SearchSiteLayout>
     <main id="main-content" className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-10 sm:px-8">
-      <Link href="/" className="font-bold text-[#563569] underline">Back to game search</Link>
+      <Link href="/" className="font-bold text-ps-accent underline">Back to game search</Link>
       <h1 className="text-4xl font-bold tracking-tight">Assessment methodology</h1>
-      <p className="leading-relaxed text-[#514960]">PlaySafe is an independent, automated, rule-based assessment service. Valve operates Steam. PlaySafe helps families worldwide interpret available Steam data before deciding what is right for their child.</p>
+      <p className="leading-relaxed text-ps-muted">PlaySafe is an independent, automated, rule-based assessment service. Valve operates Steam. PlaySafe helps families worldwide interpret available Steam data before deciding what is right for their child.</p>
       <ReportSection id="sources" title="What we use">
         <p className="leading-relaxed">Reports use English-language data requested from Steam’s Australian storefront, including classifications, developer disclosures, listed features, content descriptors and community tags. This is the data retrieval context, not a restriction on the audience or the rating regions displayed. Store availability and content information can differ between regions.</p>
         <p className="mt-3 leading-relaxed">The age classifications section combines Steam’s regional rating data with selected original records PlaySafe verifies manually. Manual verification is selective; it is not performed for every game. Official decisions can come from a regional classification authority or from the International Age Rating Coalition (IARC) through an approved questionnaire. Steam also generates its own ratings and sometimes supplies ratings whose origin is unclear.</p>
@@ -28,7 +28,7 @@ export default function Methodology() {
         <p className="mt-3 leading-relaxed">Romance and relationships uses Steam descriptions, content advice and community tags to identify dating, courtship, marriage and other romantic relationships. General friendship and social play are outside this category. Romance is informational and does not affect overall guidance. Sexual content and mature themes are assessed using their own evidence. Dating Sim and Romance tags apply only to the romance finding.</p>
       </ReportSection>
       <ReportSection id="editorial" title="Editorial game guides">
-        <p className="leading-relaxed">PlaySafe’s <Link href="/blog" className="font-bold text-[#563569] underline underline-offset-4">blog</Link> contains editorial recommendations based on available information and sources. These recommendations are distinct from the automated report findings and official age classifications. They are not a substitute for checking the applicable classification and considering the individual child.</p>
+        <p className="leading-relaxed">PlaySafe’s <Link href="/blog" className="font-bold text-ps-accent underline underline-offset-4">blog</Link> contains editorial recommendations based on available information and sources. These recommendations are distinct from the automated report findings and official age classifications. They are not a substitute for checking the applicable classification and considering the individual child.</p>
       </ReportSection>
       <ReportSection id="limits" title="What the report can tell you">
         <dl className="space-y-2 leading-relaxed">

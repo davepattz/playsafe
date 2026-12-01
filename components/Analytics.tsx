@@ -23,19 +23,19 @@ function AnalyticsConsentBanner() {
   const preference = useSyncExternalStore(subscribeAnalytics, analyticsPreference, () => "unavailable" as const);
   if (preference !== "unselected") return null;
 
-  const buttonClass = "min-h-11 flex-1 rounded-xl border border-[#4c2b66] bg-white px-4 py-2 text-sm font-bold text-[#4c2b66] transition-colors hover:bg-[#f2e9f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569] sm:flex-none";
+  const buttonClass = "min-h-11 flex-1 rounded-xl border border-ps-heading bg-ps-panel px-4 py-2 text-sm font-bold text-ps-heading transition-colors hover:bg-ps-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent sm:flex-none";
 
   return (
     <aside
       aria-labelledby="analytics-consent-title"
-      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-4xl rounded-2xl border border-[#e8ddee] bg-white p-4 text-[#241631] shadow-lg [font-family:var(--font-lato),sans-serif] sm:inset-x-6 sm:p-5"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-4xl rounded-2xl border border-ps-border bg-ps-panel p-4 text-foreground shadow-lg [font-family:var(--font-lato),sans-serif] sm:inset-x-6 sm:p-5"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 id="analytics-consent-title" className="text-lg font-bold text-[#4c2b66]">Help improve PlaySafe</h2>
-          <p className="mt-1 text-sm leading-relaxed text-[#514960]">
+          <h2 id="analytics-consent-title" className="text-lg font-bold text-ps-heading">Help improve PlaySafe</h2>
+          <p className="mt-1 text-sm leading-relaxed text-ps-muted">
             We use optional Google Analytics to understand how PlaySafe is used and improve the site. You can continue without analytics and change your choice at any time in our{" "}
-            <Link href="/privacy#analytics" className="font-bold text-[#563569] underline underline-offset-2">privacy policy</Link>.
+            <Link href="/privacy#analytics" className="font-bold text-ps-accent underline underline-offset-2">privacy policy</Link>.
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:shrink-0">
