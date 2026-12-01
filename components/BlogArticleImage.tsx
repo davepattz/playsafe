@@ -23,27 +23,17 @@ export default function BlogArticleImage({
   const image = activeCapsule
     ? { src: activeCapsule.src, width: 1232, height: 706 }
     : fallback;
-  const background = activeCapsule?.src ?? fallback.blurDataURL;
 
   return (
-    <>
-      {fill && background && (
-        <div
-          aria-hidden="true"
-          className="absolute -inset-8 bg-cover bg-center blur-2xl"
-          style={{ backgroundImage: `url("${background}")` }}
-        />
-      )}
-      <Image
-        src={image}
-        alt={fill ? "" : activeCapsule?.alt ?? fallbackAlt}
-        fill={fill}
-        preload={!fill}
-        sizes={sizes}
-        className={fill ? "object-contain" : "block h-auto w-full"}
-        unoptimized
-        onError={activeCapsule ? () => setFailedSrc(activeCapsule.src) : undefined}
-      />
-    </>
+    <Image
+      src={image}
+      alt={fill ? "" : activeCapsule?.alt ?? fallbackAlt}
+      fill={fill}
+      preload={!fill}
+      sizes={sizes}
+      className={fill ? "object-cover" : "block h-auto w-full"}
+      unoptimized
+      onError={activeCapsule ? () => setFailedSrc(activeCapsule.src) : undefined}
+    />
   );
 }
