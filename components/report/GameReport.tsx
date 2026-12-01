@@ -121,7 +121,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           {overview.concerns.length > 0 && <div className="min-w-0">
             <h3 className="mb-2 text-sm font-bold">Key concerns</h3>
             <ul className="flex flex-wrap gap-2">{overview.concerns.map((item) =>
-              <li key={item.category}><a href={`#finding-${item.category}`} className="inline-flex min-h-11 items-center underline decoration-white/60 underline-offset-4">
+              <li key={item.category}><a href={`#finding-${item.category}`} className="inline-flex min-h-11 items-center underline decoration-white/60 underline-offset-4 [[data-theme=dark]_&]:no-underline">
                 <ReportStatus state={item.state} label={item.label} />
               </a></li>)}</ul>
           </div>}
