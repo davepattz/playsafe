@@ -21,7 +21,7 @@ Phase 7B keeps the PlaySafe name, logo, palette, fonts and existing published pa
 
 ## Analytics and personal information
 
-**Production status (1 December 2026):** The site owner confirms Google Analytics is running in production. The GA4 stream remains configured in the code; live collection and dashboard settings have not been independently audited in this documentation update. The browser loads the tag only after opt-in from **Privacy policy** on a production-mode, non-staging build. This choice is browser-local and reversible. Automatic page view in the code is disabled, as are Google signals and ad personalization signals. The application supplies the following explicit events.
+**Production status (1 December 2026):** The site owner confirms Google Analytics is running in production. The GA4 stream remains configured in the code; live collection and dashboard settings have not been independently audited in this documentation update. The browser loads the tag only after opt-in from the analytics consent banner or **Privacy policy** on a production-mode, non-staging build. The banner appears for visitors who have not made a stored choice, provides equally prominent Accept analytics and Decline buttons, links to the privacy settings, and respects existing choices. Preferences are stored locally in the browser and can be changed at any time. If preference storage is unavailable, analytics fails closed. Automatic page view in the code is disabled, as are Google signals and ad personalization signals. The application supplies the following explicit events.
 
 | Event | When it fires | Event data |
 | --- | --- | --- |
@@ -74,4 +74,4 @@ A separate staging-mode production build returned disallow-all robots, an empty 
 - [ ] After a later approved deployment, smoke-test home/search, report canonicals, legacy catalogue/news, robots, sitemap and public links. Monitor 404, 429 and 5xx rates, upstream timeout and stale rates, report/API latency and analytics events. Agree on thresholds before launch.
 - [ ] If launch thresholds fail, restore the prior application deploy and matching environment configuration. Keep V1 settings/jobs and V2 data intact. Any approved database action follows the separate [migration and rollback runbook](HOSTED-INFRASTRUCTURE.md#production-migration-and-rollback-runbook-for-a-later-approved-release).
 
-No production deployment, migrations, job changes or branch merges were performed during the original Phase 7B audit. This December documentation update does not change analytics configuration or consent behaviour.
+No production deployment, migrations, job changes or branch merges were performed during the original Phase 7B audit. The December update adds a first-visit consent banner without changing the measurement ID, opt-in requirement, event payloads or staging restrictions.
