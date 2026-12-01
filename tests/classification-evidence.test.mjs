@@ -21,7 +21,7 @@ test("Teardown-style multilingual classification fixture uses shared evidence, w
     rating("esrb", "T", "Fantasy Violence, Drug Reference, Mild Language", false),
   ] };
   const result = assess(game);
-  assert.equal(result.rulesVersion, "1.8.0");
+  assert.equal(result.rulesVersion, ASSESSMENT_RULES.version);
   const cards = reportClassifications(game, true, []);
   assert.equal(cards.official.length, 3);
   assert.equal(cards.official.find(card => card.authorityId === "dejus").englishDescriptors, "Violence");
@@ -88,4 +88,34 @@ test("generic rating-band prose, age codes and negated descriptors do not create
   for (const key of ["violence", "graphicViolence", "strongLanguage"]) {
     assert.equal(category(result, key).state, "insufficient_information");
   }
+});
+
+test("Teardown screenshot descriptors establish cautious violence and mature-theme findings", () => {
+  const game = { ...base, reportedClassifications: [
+    rating("steam_germany", "12", "Gewalt", true),
+    rating("dejus", "10", "Atos criminosos", undefined),
+  ] };
+  const cards = reportClassifications(game, true, []);
+  assert.equal(cards.generated[0].englishDescriptors, "Violence");
+  assert.equal(cards.unverified[0].englishDescriptors, "Criminal acts");
+  const result = assess(game);
+  const violence = category(result, "violence");
+  assert.equal(violence.state, "potential_concern");
+  assert.equal(violence.evidence[0].source, "steam_generated_rating");
+  assert.equal(violence.evidence[0].originalAdvice, "Gewalt");
+  const themes = category(result, "matureThemes");
+  assert.equal(themes.state, "potential_concern");
+  assert.equal(themes.evidence[0].source, "unverified_rating");
+  assert.equal(themes.evidence[0].originalAdvice, "Atos criminosos");
+  for (const key of ["graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling"]) {
+    assert.equal(category(result, key).state, "insufficient_information", key);
+  }
+  assert.equal(category(assess({ reportedClassifications: [
+    rating("steam_germany", "12", "Keine Gewalt", true),
+    rating("dejus", "10", "Sem atos criminosos", undefined),
+  ] }), "violence").state, "insufficient_information");
+  assert.equal(category(assess({ reportedClassifications: [
+    rating("dejus", "10", "No criminal acts", undefined),
+  ] }), "matureThemes").state, "insufficient_information");
+  assert.equal(category(assess({ developerMatureDisclosure: "Criminal acts" }), "matureThemes").state, "insufficient_information");
 });
