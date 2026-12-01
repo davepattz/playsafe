@@ -30,7 +30,7 @@ function articleText(text: string) {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("*") && part.endsWith("*")) return <em key={index}>{part.slice(1, -1)}</em>;
     const link = /^\[([^\]]+)\]\(((?:https:\/\/|\/(?!\/))[^)]+)\)$/.exec(part);
-    return link ? <a key={index} href={link[2]} className="font-bold text-[#563569] underline underline-offset-4">{link[1]}</a> : part;
+    return link ? <a key={index} href={link[2]} className="font-bold text-ps-accent underline underline-offset-4">{link[1]}</a> : part;
   });
 }
 
@@ -132,31 +132,31 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
   return (
     <SearchSiteLayout>
       <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 space-y-5 px-4 py-8 sm:px-8 sm:py-10">
-        <Link href="/blog" className="inline-flex min-h-11 items-center font-bold text-[#563569] underline underline-offset-4">
+        <Link href="/blog" className="inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4">
           &larr; Back to Blog
         </Link>
 
-        <article className="overflow-hidden rounded-3xl border border-[#e8ddee] bg-white">
+        <article className="overflow-hidden rounded-3xl border border-ps-border bg-ps-panel">
           <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} sizes="(min-width: 896px) 832px, 100vw" />
           <div className="p-5 sm:p-8">
-            <time dateTime={article.publishedAt} className="text-sm font-bold text-[#514960]">{formatNewsDate(article.publishedAt)}</time>
+            <time dateTime={article.publishedAt} className="text-sm font-bold text-ps-muted">{formatNewsDate(article.publishedAt)}</time>
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{article.title}</h1>
-            <p className="mt-4 text-lg leading-relaxed text-[#514960]">{article.openingSentence}</p>
+            <p className="mt-4 text-lg leading-relaxed text-ps-muted">{article.openingSentence}</p>
 
             <div className="mt-7 space-y-7">
               {article.sections.map((section) => (
-                <section key={`${article.slug}-${section.heading ?? section.body.slice(0, 24)}`} className="border-t border-[#eee7f2] pt-6">
+                <section key={`${article.slug}-${section.heading ?? section.body.slice(0, 24)}`} className="border-t border-ps-divider pt-6">
                   {section.heading && <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{section.heading}</h2>}
                   {section.recommendation && <RecommendationCallout recommendation={section.recommendation} />}
                   {section.youtubeUrl && section.heading && (
-                    <div className="mb-4 overflow-hidden rounded-xl border border-[#e8ddee] bg-black">
+                    <div className="mb-4 overflow-hidden rounded-xl border border-ps-border bg-black">
                       <iframe src={getYouTubeEmbedUrl(section.youtubeUrl)} title={`${section.heading} video`}
                         loading="lazy" className="aspect-video w-full"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowFullScreen />
                     </div>
                   )}
-                  {section.body && <div className="space-y-3 leading-relaxed text-[#514960] sm:text-lg">
+                  {section.body && <div className="space-y-3 leading-relaxed text-ps-muted sm:text-lg">
                     {section.body.split("\n\n").map((block, index) => block.startsWith("- ")
                       ? <ul key={index} className="list-disc space-y-1 pl-6">
                         {block.split("\n").map((item) => <li key={item}>{articleText(item.slice(2))}</li>)}
@@ -167,7 +167,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                     <div className="mt-4">
                       <h3 className="text-sm font-bold">Play styles</h3>
                       <ul className="mt-2 flex flex-wrap gap-2">
-                        {section.playStyles.map((playStyle) => <li key={playStyle} className="rounded-full bg-[#f2e9f8] px-3 py-1 text-sm font-bold text-[#563569]">
+                        {section.playStyles.map((playStyle) => <li key={playStyle} className="rounded-full bg-ps-chip px-3 py-1 text-sm font-bold text-ps-accent">
                           {playStyle}
                         </li>)}
                       </ul>
@@ -184,25 +184,25 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
             </div>
             {article.safetyReportUrl && (
               <>
-                <section aria-labelledby="full-safety-report" className="mt-8 rounded-2xl border border-[#e8ddee] bg-[#fcfaff] p-5 sm:p-6">
+                <section aria-labelledby="full-safety-report" className="mt-8 rounded-2xl border border-ps-border bg-ps-canvas p-5 sm:p-6">
                   <h2 id="full-safety-report" className="text-2xl font-bold tracking-tight">Want to know more?</h2>
-                  <p className="mt-2 leading-relaxed text-[#514960]">
+                  <p className="mt-2 leading-relaxed text-ps-muted">
                     Explore the full PlaySafe safety report, including age classifications, content concerns, online safety and positive gameplay features.
                   </p>
-                  <Link href={article.safetyReportUrl} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4c2b66] px-4 py-2 font-bold text-white hover:bg-[#3a204e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569] sm:w-auto">
+                  <Link href={article.safetyReportUrl} className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#4c2b66] px-4 py-2 font-bold text-white hover:bg-[#3a204e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent sm:w-auto">
                     View full safety report <span aria-hidden="true">&rarr;</span>
                   </Link>
                 </section>
-                <p className="mt-4 text-sm text-[#514960]">
+                <p className="mt-4 text-sm text-ps-muted">
                   Have feedback or spotted something we&apos;ve missed?{" "}
-                  <a href={FEEDBACK_MAILTO} className="font-bold text-[#563569] underline underline-offset-4">Contact us</a>.
+                  <a href={FEEDBACK_MAILTO} className="font-bold text-ps-accent underline underline-offset-4">Contact us</a>.
                 </p>
               </>
             )}
           </div>
         </article>
         <div className="flex justify-end">
-          <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e8ddee] bg-white px-4 text-sm font-bold text-[#563569] hover:bg-[#f2e9f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569]">
+          <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ps-border bg-ps-panel px-4 text-sm font-bold text-ps-accent hover:bg-ps-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent">
             <span aria-hidden="true">↑</span>
             Back to top
           </a>

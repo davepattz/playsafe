@@ -27,7 +27,7 @@ const faqs = [
 
 export default function FAQPage() {
   return <InformationPage title="Frequently asked questions">
-    {faqs.map(([question, answer]) => <details key={question} className="rounded-2xl border border-[#e8ddee] bg-white px-5 py-3">
+    {faqs.map(([question, answer]) => <details key={question} className="rounded-2xl border border-ps-border bg-ps-panel px-5 py-3">
       <summary className="min-h-11 cursor-pointer py-2 font-bold">{question}</summary>
       <p className="pb-2">{answer}</p>
     </details>)}
