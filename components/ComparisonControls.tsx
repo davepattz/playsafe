@@ -10,7 +10,7 @@ import GameSearch from "./GameSearch";
 
 type Card = { status: "ready"; id: number; title: string; artwork?: string; year?: string; href: string; incomplete: boolean; stale?: string }
   | { status: "busy" | "unavailable" | "error" } | null;
-const action = "inline-flex min-h-11 items-center font-bold text-[#563569] underline underline-offset-4";
+const action = "inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4";
 
 export default function ComparisonControls({ selection, cards, fromReport, children }: {
   selection: ComparisonSelection; cards: Card[]; fromReport: boolean; children: ReactNode;
@@ -82,20 +82,20 @@ export default function ComparisonControls({ selection, cards, fromReport, child
         const id = selection[slot];
         const changing = editing?.[0] === slot && editing[1] === id;
         return <section key={slot} aria-labelledby={`compare-slot-${slot}`}
-          className="min-w-0 space-y-2 rounded-2xl border border-[#e8ddee] bg-white p-2 sm:p-4">
+          className="min-w-0 space-y-2 rounded-2xl border border-ps-border bg-ps-panel p-2 sm:p-4">
           <h2 id={`compare-slot-${slot}`} className="text-sm font-bold">Game {slot + 1}</h2>
           {card?.status === "ready" && <>
             {card.artwork && <Image src={card.artwork} alt="" width={460} height={215} unoptimized
               referrerPolicy="no-referrer" className="aspect-[460/215] w-full rounded-lg object-cover" />}
             <p className="break-words text-lg font-bold">{card.title}</p>
-            <p className="text-sm text-[#514960]">{card.year ?? "Release year unavailable"}</p>
-            {card.stale && <p className="text-sm text-[#694304]">Outdated Steam information</p>}
-            {card.incomplete && <p className="text-sm text-[#514960]">Some Steam sources did not return data.</p>}
+            <p className="text-sm text-ps-muted">{card.year ?? "Release year unavailable"}</p>
+            {card.stale && <p className="text-sm text-ps-warning-text">Outdated Steam information</p>}
+            {card.incomplete && <p className="text-sm text-ps-muted">Some Steam sources did not return data.</p>}
             <a href={card.href} className={action}
               onClick={() => track("compare_report_clicked", { steam_app_id: card.id })}>View full report</a>
           </>}
           {card && card.status !== "ready" && <>
-            <p className="text-sm text-[#694304]">{card.status === "busy" ? "Too many report requests. Try again in a moment." : "This game report could not be loaded."}</p>
+            <p className="text-sm text-ps-warning-text">{card.status === "busy" ? "Too many report requests. Try again in a moment." : "This game report could not be loaded."}</p>
             <button type="button" disabled={pending} className={action}
               onClick={() => { setPending(true); window.location.reload(); }}>Try again</button>
           </>}
@@ -113,8 +113,8 @@ export default function ComparisonControls({ selection, cards, fromReport, child
         </section>;
       })}
     </div>
-    {pending && <p role="status" className="text-sm text-[#514960]">Loading comparison…</p>}
-    {!pair && <p className="text-sm text-[#514960]">{first || second ? "Select a second game to start comparing." : "Select two Steam games to start comparing."}</p>}
+    {pending && <p role="status" className="text-sm text-ps-muted">Loading comparison…</p>}
+    {!pair && <p className="text-sm text-ps-muted">{first || second ? "Select a second game to start comparing." : "Select two Steam games to start comparing."}</p>}
     {pair && <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
       <button type="button" disabled={pending} className={action} onClick={() => navigate([pair.game2, pair.game1])}>Swap games</button>
       <button type="button" disabled={pending} className={action} onClick={share}>Copy comparison link</button>
@@ -124,7 +124,7 @@ export default function ComparisonControls({ selection, cards, fromReport, child
       </label>
       <p className="basis-full" role="status">{shareStatus}</p>
       {manualLink && <input aria-label="Comparison address" readOnly value={manualLink} onFocus={(event) => event.target.select()}
-        className="w-full max-w-md rounded border bg-white p-2" />}
+        className="w-full max-w-md rounded border bg-ps-panel p-2" />}
     </div>}
     {children}
   </div>;

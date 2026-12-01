@@ -31,37 +31,37 @@ function Classifications({ game, sourcesAvailable }: { game: SteamGameMetadata; 
     { title: "Related official records", description: "PlaySafe verified the source record. Applicability to the Steam edition is unconfirmed.", cards: related },
   ];
   return <ReportSection id="classifications" title="Age classifications">
-    <p className="text-sm text-[#514960]">Age classifications vary by country, region and edition.</p>
-    <details className="mt-2 text-sm text-[#514960]">
+    <p className="text-sm text-ps-muted">Age classifications vary by country, region and edition.</p>
+    <details className="mt-2 text-sm text-ps-muted">
       <summary className="w-fit cursor-pointer rounded-md font-semibold focus-visible:outline-2 focus-visible:outline-offset-2">
         <span className="inline-flex items-center gap-1"><ReportInfoIcon /> How to read these ratings</span>
       </summary>
       <p className="mt-2">A classification can come from a regional authority, an approved IARC questionnaire or Steam’s own rating process. PlaySafe gives verified classifications priority for the editions they cover and keeps other source evidence visible. Tile colours follow regional markings where verified. Read the rating and consumer advice for each region.</p>
     </details>
-    {conflicts.length > 0 && <ul className="mt-3 space-y-1 rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-3 text-sm text-[#514960]">
+    {conflicts.length > 0 && <ul className="mt-3 space-y-1 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted">
       {conflicts.map(({ region, explanation }) => <li key={region}><strong>{region}.</strong> {explanation}</li>)}
     </ul>}
     {groups.filter(({ cards }) => cards.length > 0).map(({ title, description, cards }) =>
       <div key={title} className="mt-5">
         <h3 className="font-bold">{title}</h3>
-        <p className="mb-3 mt-1 text-sm text-[#514960]">{description}</p>
+        <p className="mb-3 mt-1 text-sm text-ps-muted">{description}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((card) =>
-            <article key={card.key} className="min-w-0 break-words rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-4">
+            <article key={card.key} className="min-w-0 break-words rounded-xl border border-ps-border bg-ps-canvas p-4">
               <h4 className="font-bold">{card.region}</h4>
-              {card.authority && <p className="text-sm text-[#514960]">{card.authority}</p>}
+              {card.authority && <p className="text-sm text-ps-muted">{card.authority}</p>}
               <RatingTile card={card} />
               <ClassificationDetails card={card} storeUrl={game.storeUrl} />
             </article>)}
         </div>
       </div>)}
-    {state !== "available" && <div className="mt-4 rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-4">
+    {state !== "available" && <div className="mt-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
       {state === "missing" ? <>
         <h3 className="font-bold">No age classifications available</h3>
-        <p className="mt-1 text-sm text-[#514960]">{"We couldn't find an age classification for this game in the Steam data currently available. This doesn't mean the game is suitable for all ages. Review the content suitability findings below to help decide whether it's appropriate for your child."}</p>
+        <p className="mt-1 text-sm text-ps-muted">{"We couldn't find an age classification for this game in the Steam data currently available. This doesn't mean the game is suitable for all ages. Review the content suitability findings below to help decide whether it's appropriate for your child."}</p>
       </> : <>
         <h3 className="font-bold">Age classification data temporarily unavailable</h3>
-        <p className="mt-1 text-sm text-[#514960]">We could not confirm the current age classifications from Steam. Check the Steam listing or try again later.</p>
+        <p className="mt-1 text-sm text-ps-muted">We could not confirm the current age classifications from Steam. Check the Steam listing or try again later.</p>
       </>}
     </div>}
   </ReportSection>;
@@ -85,29 +85,29 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 pb-14 pt-6 sm:space-y-6 sm:px-8 sm:pt-10">
-      <Link href="/" className="inline-flex min-h-11 items-center font-bold text-[#563569] underline underline-offset-4">← Search for another game</Link>
-      <header className="grid overflow-hidden rounded-3xl border border-[#e8ddee] bg-white md:grid-cols-[1fr_0.85fr] md:items-start">
-        <div className="bg-[#eee4f4] md:order-2 md:m-5 md:overflow-hidden md:rounded-2xl">
+      <Link href="/" className="inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4">← Search for another game</Link>
+      <header className="grid overflow-hidden rounded-3xl border border-ps-border bg-ps-panel md:grid-cols-[1fr_0.85fr] md:items-start">
+        <div className="bg-ps-placeholder-art md:order-2 md:m-5 md:overflow-hidden md:rounded-2xl">
           {headerImage ? <Image src={headerImage} alt="" width={460} height={215} unoptimized preload
             referrerPolicy="no-referrer" className="aspect-[460/215] h-auto w-full object-cover" />
-            : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-[#514960]">Steam header image unavailable</div>}
+            : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
         </div>
         <div className="min-w-0 p-5 sm:p-7 md:order-1 md:pr-0">
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
-          <p className="mt-3 text-base leading-relaxed text-[#514960]">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
+          <p className="mt-3 text-base leading-relaxed text-ps-muted">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
           <dl className="mt-4 grid gap-2 text-sm">
-            <div><dt className="inline font-bold">Genres </dt><dd className="inline text-[#514960]">{game.genres?.map(({ name }) => name).join(", ") || "Unavailable"}</dd></div>
-            <div><dt className="inline font-bold">Platforms </dt><dd className="inline text-[#514960]">{game.platforms?.join(", ") || "Unavailable"}</dd></div>
-            <div><dt className="inline font-bold">Release </dt><dd className="inline text-[#514960]">{game.releaseDate ?? (game.comingSoon ? "Coming soon" : "Date unavailable")}</dd></div>
+            <div><dt className="inline font-bold">Genres </dt><dd className="inline text-ps-muted">{game.genres?.map(({ name }) => name).join(", ") || "Unavailable"}</dd></div>
+            <div><dt className="inline font-bold">Platforms </dt><dd className="inline text-ps-muted">{game.platforms?.join(", ") || "Unavailable"}</dd></div>
+            <div><dt className="inline font-bold">Release </dt><dd className="inline text-ps-muted">{game.releaseDate ?? (game.comingSoon ? "Coming soon" : "Date unavailable")}</dd></div>
           </dl>
         </div>
       </header>
-      {staleRetrievedAt && <p role="status" className="rounded-xl border border-[#ead5ae] bg-[#fff0d8] px-4 py-3 text-sm text-[#694304]">
+      {staleRetrievedAt && <p role="status" className="rounded-xl border border-ps-warning-border bg-ps-warning-bg px-4 py-3 text-sm text-ps-warning-text">
         <strong>Outdated Steam information.</strong> The last usable data was retrieved on{" "}
         <time dateTime={staleRetrievedAt}>{new Intl.DateTimeFormat("en-AU", { dateStyle: "long", timeZone: "Australia/Brisbane" }).format(new Date(staleRetrievedAt))}</time>.
         Check Steam and the official classification for current information.
       </p>}
-      {incomplete && <p role="status" className="rounded-xl border border-[#e0d3e9] bg-[#f3eaf8] px-4 py-3 text-sm">
+      {incomplete && <p role="status" className="rounded-xl border border-ps-soft-border bg-ps-tint px-4 py-3 text-sm">
         Some Steam sources did not return data. The report uses the evidence available, and missing information remains unknown.
       </p>}
       <section aria-labelledby="overall-heading" className="rounded-3xl bg-[#352145] p-5 text-white sm:p-7">
@@ -130,26 +130,26 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         </div>
       </section>
       <ReportActions key={game.appId} appId={game.appId} retailers={retailerSearchLinks(game)} />
-      <nav aria-label="In this report" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-[#563569]">
+      <nav aria-label="In this report" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-ps-accent">
         {sections.map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{title}</a>)}
       </nav>
       <Classifications game={game} sourcesAvailable={classificationSourcesAvailable} />
       <ReportSection id="game-modes" title="Game modes">
         {modes.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {modes.map(({ id, label, description, onlineConcern }) => <li key={id} className="flex items-start gap-3 rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-3">
+          {modes.map(({ id, label, description, onlineConcern }) => <li key={id} className="flex items-start gap-3 rounded-xl border border-ps-border bg-ps-canvas p-3">
             <GameModeIcon mode={id} />
             <div>
               <h3 className="text-sm font-bold">{label}</h3>
               {onlineConcern && <div className="mt-1">
                 <ReportStatus state="potential_concern" tooltip={ONLINE_INTERACTION_EXPLANATION} />
               </div>}
-              <p className="mt-1 text-sm text-[#514960]">{description}</p>
+              <p className="mt-1 text-sm text-ps-muted">{description}</p>
             </div>
           </li>)}
-        </ul> : <p className="text-sm text-[#514960]">No game modes are listed in the available Steam data.</p>}
+        </ul> : <p className="text-sm text-ps-muted">No game modes are listed in the available Steam data.</p>}
       </ReportSection>
       <ReportSection id="positive" title="Positive gameplay features">
-        <p className="mb-4 text-sm text-[#514960]">Select a feature for a brief explanation.</p>
+        <p className="mb-4 text-sm text-ps-muted">Select a feature for a brief explanation.</p>
         <PositiveFeatureChips features={features} />
         {!!positiveFinding?.evidence.length && <ReportEvidence evidence={positiveFinding.evidence}
           coverage={reportFinding(positiveFinding, coverage).evidenceCoverage} />}
@@ -157,32 +157,32 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <ReportSection id="content" title="Content suitability">{findings(content)}</ReportSection>
       <ReportSection id="online" title="Online safety">
         <h3 className="font-bold">Multiplayer features listed by Steam</h3>
-        <p className="mb-3 mt-1 text-sm text-[#514960]">{multiplayer.length ? multiplayer.map((name, index) =>
+        <p className="mb-3 mt-1 text-sm text-ps-muted">{multiplayer.length ? multiplayer.map((name, index) =>
           <span key={name}>{index > 0 && " · "}<strong>{name}</strong></span>)
           : "Multiplayer features are unknown in the available data."}</p>
-        <p className="mb-4 text-sm text-[#514960]">{game.workshop
+        <p className="mb-4 text-sm text-ps-muted">{game.workshop
           ? <><strong>Steam Workshop</strong> is listed. Community content and modifications can differ from the base game.</>
           : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
         {findings(["onlineInteraction", "userContent"])}
       </ReportSection>
       <ReportSection id="spending" title="Spending considerations">
-        <p className="mb-4 text-sm text-[#514960]">{game.downloadableContent
+        <p className="mb-4 text-sm text-ps-muted">{game.downloadableContent
           ? "Steam lists downloadable add-ons. This report does not establish whether they are free, paid, or included in a particular edition."
           : "Additional paid content is unknown in the available data."}</p>
         {findings(["purchases"])}
       </ReportSection>
       <ReportSection id="transparency" title="How this report works">
-        <p className="mb-2 text-sm text-[#514960]">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
-        <p className="mb-2 text-sm text-[#514960]">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
-        <p className="mb-3 text-sm text-[#514960]">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
-        <Link href="/methodology" className="font-bold text-[#563569] underline underline-offset-4">Read the assessment methodology</Link>
+        <p className="mb-2 text-sm text-ps-muted">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
+        <p className="mb-2 text-sm text-ps-muted">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
+        <p className="mb-3 text-sm text-ps-muted">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
+        <Link href="/methodology" className="font-bold text-ps-accent underline underline-offset-4">Read the assessment methodology</Link>
       </ReportSection>
-      <p className="px-1 text-sm text-[#514960]">
+      <p className="px-1 text-sm text-ps-muted">
         Have feedback or spotted something we&apos;ve missed?{" "}
-        <a href={FEEDBACK_MAILTO} className="font-bold text-[#563569] underline underline-offset-4">Contact us</a>.
+        <a href={FEEDBACK_MAILTO} className="font-bold text-ps-accent underline underline-offset-4">Contact us</a>.
       </p>
       <div className="flex justify-end">
-        <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e8ddee] bg-white px-4 text-sm font-bold text-[#563569] hover:bg-[#f2e9f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569]">
+        <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-ps-border bg-ps-panel px-4 text-sm font-bold text-ps-accent hover:bg-ps-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent">
           <span aria-hidden="true">↑</span>
           Back to top
         </a>

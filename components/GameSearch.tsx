@@ -136,36 +136,36 @@ export default function GameSearch({ popularSearches = [], onSelect, excludedApp
           submitSearch();
         }}>
         <label htmlFor={id} className="sr-only">{label}</label>
-        <div className={`flex min-h-16 items-center rounded-2xl border border-[#cdb9e0] bg-white text-[#644281] shadow-[0_8px_30px_#39224912] focus-within:ring-2 focus-within:ring-[#755093] sm:gap-4 sm:px-5 ${onSelect ? "gap-1 px-2" : "gap-3 px-4"}`}>
+        <div className={`flex min-h-16 items-center rounded-2xl border border-ps-input-border bg-ps-panel text-ps-accent-soft shadow-[0_8px_30px_#39224912] focus-within:ring-2 focus-within:ring-ps-focus sm:gap-4 sm:px-5 ${onSelect ? "gap-1 px-2" : "gap-3 px-4"}`}>
           {onSelect ? <span className="hidden sm:block"><SearchIcon /></span> : <SearchIcon />}
           <input ref={input} id={id} role="combobox" aria-autocomplete="list" aria-expanded={popup}
             aria-controls={popup ? listbox : undefined}
             aria-activedescendant={popup && active >= 0 ? `${listbox}-${active}` : undefined}
             autoComplete="off" enterKeyHint="search" maxLength={GAME_SEARCH_MAX_LENGTH} placeholder={onSelect ? "Search Steam" : label}
-            className={`min-w-0 flex-1 py-4 text-[#241631] outline-none placeholder:text-[#6a5e75] sm:text-xl ${onSelect ? "text-sm" : "text-lg"}`}
+            className={`min-w-0 flex-1 py-4 text-foreground outline-none placeholder:text-ps-placeholder sm:text-xl ${onSelect ? "text-sm" : "text-lg"}`}
             value={search.value} onFocus={() => setOpen(true)} onChange={(event) => change(event.target.value)}
             onKeyDown={handleKey} />
           {search.value && <button type="button" aria-label="Clear search"
-            className="grid size-11 shrink-0 place-items-center rounded-lg text-xl hover:bg-[#f3eaf9]"
+            className="grid size-11 shrink-0 place-items-center rounded-lg text-xl hover:bg-ps-hover-soft"
             onClick={() => { change(""); input.current?.focus(); }}>×</button>}
         </div>
         <p role="status" className="sr-only">{status}</p>
         {popup && (
-          <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-[45vh] overflow-y-auto rounded-2xl border border-[#e0d3e9] bg-white shadow-[0_12px_32px_#39224922]">
+          <div className="absolute inset-x-0 top-full z-10 mt-2 max-h-[45vh] overflow-y-auto rounded-2xl border border-ps-soft-border bg-ps-panel shadow-[0_12px_32px_#39224922]">
             <ul id={listbox} role="listbox" aria-label="Steam games" aria-busy={!current}>
               {suggestions.map((game, index) => (
-                <li key={game.appId} role="none" className="border-b border-[#f0e9f4] last:border-0">
+                <li key={game.appId} role="none" className="border-b border-ps-subtle-border last:border-0">
                   <button type="button" role="option" tabIndex={-1} id={`${listbox}-${index}`}
                     aria-selected={active === index} onMouseDown={(event) => event.preventDefault()}
                     onClick={() => choose(game)}
-                    className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left hover:bg-[#f7effc] aria-selected:bg-[#eee0f7] sm:px-4">
+                    className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left hover:bg-ps-hover aria-selected:bg-ps-chip-active sm:px-4">
                     {game.capsuleImage
                       ? <Image src={game.capsuleImage} alt="" width={116} height={44} unoptimized
-                        referrerPolicy="no-referrer" className={`aspect-[116/44] shrink-0 rounded bg-[#efe4f6] object-cover sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />
-                      : <span aria-hidden="true" className={`aspect-[116/44] shrink-0 rounded bg-[#efe4f6] sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />}
+                        referrerPolicy="no-referrer" className={`aspect-[116/44] shrink-0 rounded bg-ps-chip-soft object-cover sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />
+                      : <span aria-hidden="true" className={`aspect-[116/44] shrink-0 rounded bg-ps-chip-soft sm:w-28 ${onSelect ? "w-8" : "w-20"}`} />}
                     <span className="min-w-0 [overflow-wrap:anywhere]">
                       <span className="block font-bold leading-tight">{game.title}</span>
-                      <span className="mt-1 block text-xs text-[#514960]">
+                      <span className="mt-1 block text-xs text-ps-muted">
                         {[game.releaseYear, ...(game.platforms ?? [])].filter(Boolean).join(" · ") || "Steam"}
                       </span>
                     </span>
@@ -173,7 +173,7 @@ export default function GameSearch({ popularSearches = [], onSelect, excludedApp
                 </li>
               ))}
             </ul>
-            {!suggestions.length && <div className="px-4 py-4 text-sm text-[#514960]">
+            {!suggestions.length && <div className="px-4 py-4 text-sm text-ps-muted">
               <p aria-hidden="true">{status}</p>
               {current?.error && <button type="button" className="mt-2 min-h-11 font-bold underline"
                 onClick={() => { change(search.value); input.current?.focus(); }}>Try again</button>}
@@ -181,15 +181,15 @@ export default function GameSearch({ popularSearches = [], onSelect, excludedApp
           </div>
         )}
       </form>
-      {reportPending && <p role="status" className="mt-3 rounded-xl border border-[#e0d3e9] bg-white px-4 py-3 text-sm font-bold text-[#563569]">
+      {reportPending && <p role="status" className="mt-3 rounded-xl border border-ps-soft-border bg-ps-panel px-4 py-3 text-sm font-bold text-ps-accent">
         Loading game report…
       </p>}
       {popularSearches.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-center text-sm">
-          <p className="basis-full font-bold text-[#514960] sm:mx-1 sm:basis-auto">Popular searches</p>
+          <p className="basis-full font-bold text-ps-muted sm:mx-1 sm:basis-auto">Popular searches</p>
           {popularSearches.map((title) => (
             <button key={title} type="button" onClick={() => { change(title); input.current?.focus(); }}
-              className="min-h-11 rounded-full border border-[#e1d3eb] bg-white px-3 font-bold text-[#563569] hover:bg-[#f2e5fa]">
+              className="min-h-11 rounded-full border border-ps-chip-border bg-ps-panel px-3 font-bold text-ps-accent hover:bg-ps-chip-hover">
               {title}
             </button>
           ))}

@@ -6,7 +6,7 @@ import { comparisonPath } from "@/lib/comparison";
 import type { RetailerLink } from "@/lib/retailers";
 import { STEAM_STORE } from "@/lib/steamStore";
 
-const buttonStyle = "min-h-11 rounded-xl border border-[#d8c7e4] px-4 font-bold text-[#563569]";
+const buttonStyle = "min-h-11 rounded-xl border border-ps-outline-border px-4 font-bold text-ps-accent";
 
 function SteamStoreLink({ appId }: { appId: number }) {
   return <a href={`${STEAM_STORE}/app/${appId}/`}
@@ -58,7 +58,7 @@ export function ReportShare({ appId, title, url }: {
       <button type="button" className="min-h-11 rounded-xl border border-white px-4 font-bold text-white hover:bg-white/15"
         onClick={share}>{copied ? "Copied!" : "Share report"}</button>
       <a href={comparisonPath([appId, null], true)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white bg-white px-4 font-bold text-[#563569] hover:bg-[#f2e5fa]">
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white bg-ps-panel px-4 font-bold text-ps-accent hover:bg-ps-chip-hover">
         <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="5" width="7" height="14" rx="1" /><rect x="14" y="5" width="7" height="14" rx="1" />
         </svg>
@@ -67,7 +67,7 @@ export function ReportShare({ appId, title, url }: {
     </div>
     <p role="status" className={status && !copied ? "mt-2 text-sm text-[#f1e6f6]" : "sr-only"}>{status}</p>
     {manualLink && <input aria-label="Report address" readOnly value={manualLink} onFocus={(event) => event.target.select()}
-      className="mt-2 w-full max-w-md rounded border bg-white p-2 text-sm text-[#352145]" />}
+      className="mt-2 w-full max-w-md rounded border bg-ps-panel p-2 text-sm text-ps-accent-strong" />}
   </div>;
 }
 
@@ -90,7 +90,7 @@ export default function ReportActions({ appId, retailers }: { appId: number; ret
       <div className="flex flex-wrap items-start justify-start gap-2">
         <SteamStoreLink appId={appId} />
         {retailers.length > 0 && <button type="button" aria-expanded={retailersOpen} aria-controls={panelId}
-          className={`inline-flex items-center gap-2 bg-[#f2e5fa] hover:bg-[#e8d7f3] ${buttonStyle}`}
+          className={`inline-flex items-center gap-2 bg-ps-chip-hover hover:bg-ps-hover-strong ${buttonStyle}`}
           onClick={() => {
             if (!retailersOpen) track("where_to_buy_opened", { steam_app_id: appId });
             setRetailersOpen(!retailersOpen);
@@ -103,13 +103,13 @@ export default function ReportActions({ appId, retailers }: { appId: number; ret
         </button>}
       </div>
       {retailers.length > 0 && <div id={panelId} hidden={!retailersOpen}
-        className="mt-3 max-w-xl rounded-xl border border-[#e8ddee] bg-[#fcfaff] p-4 text-sm text-[#514960]">
+        className="mt-3 max-w-xl rounded-xl border border-ps-border bg-ps-canvas p-4 text-sm text-ps-muted">
         <p>Check prices and availability at authorised game retailers.</p>
         <ul className="my-2">
           {retailers.map(({ name, href, linkType, affiliate }) => <li key={name}>
             <a href={href} target="_blank" rel="noopener noreferrer"
               onClick={() => track("retailer_link_clicked", { steam_app_id: appId, retailer_name: name, link_type: linkType, affiliate })}
-              className="inline-flex min-h-11 items-center gap-2 font-bold text-[#563569] underline underline-offset-4">
+              className="inline-flex min-h-11 items-center gap-2 font-bold text-ps-accent underline underline-offset-4">
               Search on {name}
               <svg aria-hidden="true" className="size-4 shrink-0" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

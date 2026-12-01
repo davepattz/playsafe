@@ -4,15 +4,15 @@ import type { ReportState, positiveGameplayFeatures, reportFinding } from "@/lib
 import type { SteamAssessment } from "@/lib/assessmentEngine";
 
 type Category = SteamAssessment["categories"][number];
-const neutral = "bg-[#eeeaf2] text-[#514960]";
+const neutral = "bg-ps-neutral-bg text-ps-muted";
 const styles: Record<ReportState, string> = {
-  significant_concern: "bg-[#fae7eb] text-[#822a44]",
-  potential_concern: "bg-[#fff0d8] text-[#694304]",
+  significant_concern: "bg-ps-danger-bg text-ps-danger-text",
+  potential_concern: "bg-ps-warning-bg text-ps-warning-text",
   insufficient_information: neutral,
   not_mentioned: neutral,
   information_unavailable: neutral,
   informational: neutral,
-  no_concerns_identified: "bg-[#e7f3eb] text-[#285740]",
+  no_concerns_identified: "bg-ps-positive-bg text-ps-positive-text",
 };
 const informationIcon = "M12 11v5m0-8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z";
 export function ReportInfoIcon() {
@@ -37,7 +37,7 @@ export function GameModeIcon({ mode }: { mode: string }) {
     : mode.endsWith("pvp") ? gameModeIcons.competition
     : mode.startsWith("online") || mode === "mmo" || mode === "massivelymultiplayer" ? gameModeIcons.online
     : gameModeIcons.group;
-  return <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#f2e9f8] text-[#563569]">
+  return <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-ps-chip text-ps-accent">
     <StatusIcon path={path} />
   </span>;
 }
@@ -76,7 +76,7 @@ export function ReportStatus({ state, label = REPORT_STATE_LABELS[state], toolti
     {label}
   </span>;
   return tooltip ? <details>
-    <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569]">
+    <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent">
       {badge}<span className="sr-only">. Show status explanation</span>
     </summary>
     <p className={`mt-1 rounded-lg px-3 py-2 text-sm ${styles[state]}`}>{tooltip}</p>
@@ -84,7 +84,7 @@ export function ReportStatus({ state, label = REPORT_STATE_LABELS[state], toolti
 }
 
 export function ReportSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-6 rounded-2xl border border-[#e8ddee] bg-white p-4 sm:p-6">
+  return <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-6 rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-6">
     <h2 id={`${id}-heading`} className="mb-4 text-2xl font-bold tracking-tight">{title}</h2>
     {children}
   </section>;
@@ -95,12 +95,12 @@ export function PositiveFeatureChips({ features }: { features: ReturnType<typeof
   return <ul aria-label="Gameplay feature explanations" className="flex flex-wrap items-start gap-2">
     {(empty ? [NONE_IDENTIFIED] : features).map(({ label, description }) => <li key={label} className="max-w-full">
       <details>
-        <summary className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569] ${empty ? neutral : styles.no_concerns_identified}`}>
+        <summary className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent ${empty ? neutral : styles.no_concerns_identified}`}>
           <StatusIcon path={empty ? informationIcon : icons.no_concerns_identified} />
           {label}
           <span className="sr-only">. Show feature explanation</span>
         </summary>
-        <p className="mt-1 max-w-72 rounded-lg border border-[#e8ddee] bg-[#fcfaff] px-3 py-2 text-sm text-[#514960]">{description}</p>
+        <p className="mt-1 max-w-72 rounded-lg border border-ps-border bg-ps-canvas px-3 py-2 text-sm text-ps-muted">{description}</p>
       </details>
     </li>)}
   </ul>;
@@ -113,24 +113,24 @@ export function ReportExplanation({ explanation, explanationEvidence }: ReturnTy
 }
 
 export function ReportFinding({ finding, presentation }: { finding: Category; presentation: ReturnType<typeof reportFinding> }) {
-  return <article id={`finding-${finding.category}`} className="min-w-0 scroll-mt-6 rounded-xl border border-[#e8ddee] px-3 py-4 sm:px-4">
+  return <article id={`finding-${finding.category}`} className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
     <h3 className="mb-2 text-lg font-bold leading-tight">{finding.label}</h3>
     <ReportStatus state={presentation.state} label={presentation.label} tooltip={presentation.tooltip} />
-    <p className="mt-2 text-sm leading-relaxed text-[#514960]"><ReportExplanation {...presentation} /></p>
+    <p className="mt-2 text-sm leading-relaxed text-ps-muted"><ReportExplanation {...presentation} /></p>
     <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} />
   </article>;
 }
 
 export function ReportEvidence({ evidence, coverage }: { evidence: Category["evidence"]; coverage: string }) {
-  return <details className="mt-2 border-t border-[#eee7f2] pt-1 text-sm">
-    <summary className="min-h-11 cursor-pointer py-3 font-bold text-[#563569]">Evidence</summary>
-    <p className="mb-2 text-[#514960]">{coverage}</p>
+  return <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
+    <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
+    <p className="mb-2 text-ps-muted">{coverage}</p>
     {evidence.length > 0 && <ul className="list-disc space-y-2 pl-5">
       {evidence.map((item, index) => <li key={index} className="break-words">
         <span className="font-bold">{sourceLabels[item.source]}{item.authority && ` (${item.authority.toUpperCase()})`}</span>
         <span> · <strong>{item.label}</strong>{item.weight != null && ` (tag weight ${item.weight})`}</span>
-        {item.sourceUrl && <a className="ml-1 font-bold text-[#563569] underline" href={item.sourceUrl}>{item.sourceName}</a>}
-        {item.exclusionReason && <p className="mt-1 text-[#514960]">Excluded from this finding. {item.exclusionReason}</p>}
+        {item.sourceUrl && <a className="ml-1 font-bold text-ps-accent underline" href={item.sourceUrl}>{item.sourceName}</a>}
+        {item.exclusionReason && <p className="mt-1 text-ps-muted">Excluded from this finding. {item.exclusionReason}</p>}
       </li>)}
     </ul>}
   </details>;

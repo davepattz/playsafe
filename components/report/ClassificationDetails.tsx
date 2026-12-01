@@ -22,7 +22,7 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
   const additionalSteam = card.steam.filter(({ group }) => group !== steamPrimary);
   const additionalSources = new Map(additionalSteam.map(({ entry, group }) =>
     [JSON.stringify([group, entry.authority, entry.descriptors]), { entry, group }]));
-  return <div className="space-y-2 text-sm text-[#514960]">
+  return <div className="space-y-2 text-sm text-ps-muted">
     {steamPrimary && <>
       <p className="mt-2"><a className="underline underline-offset-2" href={storeUrl}>{steamLabels[steamPrimary]}</a></p>
       {card.sourceIdentifier && <p>Steam identifier {card.sourceIdentifier}</p>}
