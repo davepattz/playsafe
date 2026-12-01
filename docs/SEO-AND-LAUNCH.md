@@ -2,7 +2,7 @@
 
 **26 November 2026 · Phase 7B · v2-development**
 
-Phase 7B keeps the PlaySafe name, logo, palette, fonts and existing published paths. It builds on the [Phase 6 audit](PRE-LAUNCH-AUDIT.md), [Phase 7A staging controls](HOSTED-INFRASTRUCTURE.md) and [V1 archive](V1-ARCHIVE.md). Hosted infrastructure, production analytics configuration and launch approval remain pending.
+Phase 7B keeps the PlaySafe name, logo, palette, fonts and existing published paths. It builds on the [Phase 6 audit](PRE-LAUNCH-AUDIT.md), [Phase 7A staging controls](HOSTED-INFRASTRUCTURE.md) and [V1 archive](V1-ARCHIVE.md). At the time of the Phase 7B audit, hosted infrastructure, production analytics configuration and launch approval remained pending. PlaySafe V2 subsequently launched; see the December update below.
 
 ## Reports and discovery
 
@@ -21,7 +21,7 @@ Phase 7B keeps the PlaySafe name, logo, palette, fonts and existing published pa
 
 ## Analytics and personal information
 
-The existing GA4 stream remains configured in the code. The browser loads the tag only after opt-in from **Privacy policy** on a production-mode, non-staging build. This choice is browser-local and reversible. Automatic page view in the code is disabled, as are Google signals and ad personalization signals. The application supplies five explicit events.
+**Production status (1 December 2026):** The site owner confirms Google Analytics is running in production. The GA4 stream remains configured in the code; live collection and dashboard settings have not been independently audited in this documentation update. The browser loads the tag only after opt-in from **Privacy policy** on a production-mode, non-staging build. This choice is browser-local and reversible. Automatic page view in the code is disabled, as are Google signals and ad personalization signals. The application supplies the following explicit events.
 
 | Event | When it fires | Event data |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ The existing GA4 stream remains configured in the code. The browser loads the ta
 
 Search requests still use the term for matching, including forwarding it to Steam as needed. The analytics payload omits search text, referrer and URL query strings, and it uses a stripped page URL. The app does not send names, contact details, account identifiers or raw IPs in event parameters. Google Analytics and hosting providers have their own request handling and data retention. Legacy video and comment embeds have separate provider policies.
 
-Before enabling the production rollout, the GA owner should confirm Enhanced Measurement is disabled for the stream, including history page views, site search and outbound clicks, and check DebugView for exactly one event per interaction and no search terms. Retention, stream settings and controller/contact details should be reviewed against the privacy notice. Staging does not load the production tag, so use a local blocked transport or a separate approved test stream. [GA4 page views and Enhanced Measurement](https://developers.google.com/analytics/devguides/collection/ga4/views) · [Google tag privacy settings](https://developers.google.com/tag-platform/security/guides/privacy)
+As part of ongoing production verification, the GA owner should confirm Enhanced Measurement is disabled for the stream, including history page views, site search and outbound clicks, and check DebugView for exactly one event per interaction and no search terms. Retention, stream settings and controller/contact details should be reviewed against the privacy notice. Staging does not load the production tag, so use a local blocked transport or a separate approved test stream. [GA4 page views and Enhanced Measurement](https://developers.google.com/analytics/devguides/collection/ga4/views) · [Google tag privacy settings](https://developers.google.com/tag-platform/security/guides/privacy)
 
 ## Public pages and V1 migration
 
@@ -58,7 +58,7 @@ Use a Search Console export, access logs and inbound links to identify additiona
 
 The production build used a loopback Data API fixture with fresh informative, fresh low-information, incomplete and expired snapshots. The fixture checks covered the canonical and social tags, an HTTP 308 redirect, selective sitemap inclusion, the sitemap query cache, an unavailable link-preview request, indexing directives, public information pages and the development-route 404 guards. Crawler requests did not increment report popularity.
 
-Headless Edge at 1440×900 and 390×844 verified the search-to-report flow, keyboard selection, Escape and Enter, viewport fit, unknown evidence, methodology links and clipboard sharing of the canonical URL. Google network delivery was blocked while the local event queue was checked. Analytics initialized only after opt-in and recorded one event of each expected type per tested visit, with no search text or referrer. Native sharing, real-device accessibility, hosted CDN behaviour and GA4 collection remain pending.
+Headless Edge at 1440×900 and 390×844 verified the search-to-report flow, keyboard selection, Escape and Enter, viewport fit, unknown evidence, methodology links and clipboard sharing of the canonical URL. Google network delivery was blocked while the local event queue was checked. Analytics initialized only after opt-in and recorded one event of each expected type per tested visit, with no search text or referrer. Native sharing, real-device accessibility, hosted CDN behaviour and GA4 collection were not independently verified during that original audit.
 
 A separate staging-mode production build returned disallow-all robots, an empty XML sitemap and the noindex header. The consent control was unavailable in staging, neither analytics nor legacy comments were present, and the legacy database sentinel received no requests. Production-only development route guards still returned 404. All 41 automated tests passed.
 
@@ -74,4 +74,4 @@ A separate staging-mode production build returned disallow-all robots, an empty 
 - [ ] After a later approved deployment, smoke-test home/search, report canonicals, legacy catalogue/news, robots, sitemap and public links. Monitor 404, 429 and 5xx rates, upstream timeout and stale rates, report/API latency and analytics events. Agree on thresholds before launch.
 - [ ] If launch thresholds fail, restore the prior application deploy and matching environment configuration. Keep V1 settings/jobs and V2 data intact. Any approved database action follows the separate [migration and rollback runbook](HOSTED-INFRASTRUCTURE.md#production-migration-and-rollback-runbook-for-a-later-approved-release).
 
-No production deployment, migrations, job changes or branch merges were performed.
+No production deployment, migrations, job changes or branch merges were performed during the original Phase 7B audit. This December documentation update does not change analytics configuration or consent behaviour.
