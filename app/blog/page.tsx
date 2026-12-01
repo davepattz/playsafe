@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BlogArticleImage from "@/components/BlogArticleImage";
 import Link from "next/link";
 
 import SearchSiteLayout from "@/components/SearchSiteLayout";
@@ -28,12 +28,7 @@ export default function NewsPage() {
             return <article key={article.slug} className="overflow-hidden rounded-3xl border border-[#e8ddee] bg-white">
               <Link href={articlePath} className="group grid md:grid-cols-[1fr_1.15fr]">
                 <div className="relative aspect-video w-full overflow-hidden bg-[#eee4f4] md:aspect-auto md:min-h-56">
-                  {article.image.blurDataURL && <div
-                    aria-hidden="true"
-                    className="absolute -inset-8 bg-cover bg-center blur-2xl"
-                    style={{ backgroundImage: `url("${article.image.blurDataURL}")` }}
-                  />}
-                  <Image src={article.image} alt="" fill sizes="(min-width: 1024px) 446px, (min-width: 768px) 46vw, 100vw" className="object-contain" />
+                  <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} fill sizes="(min-width: 1024px) 446px, (min-width: 768px) 46vw, 100vw" />
                 </div>
                 <div className="min-w-0 p-5 sm:p-7">
                   <time dateTime={article.publishedAt} className="text-sm font-bold text-[#514960]">{formatNewsDate(article.publishedAt)}</time>
