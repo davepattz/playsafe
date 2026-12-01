@@ -6,6 +6,17 @@ import palworld from "@/public/blog/palworld.jpg";
 import galacticRacer from "@/public/blog/star-wars-galactic-racer.jpg";
 import gamesForKidsUnderFive from "@/public/blog/top-10-video-games-for-kids-under-5-on-steam.jpg";
 
+export type RecommendationStatus =
+  | "recommended"
+  | "parental-guidance"
+  | "parental-consideration"
+  | "not-recommended";
+
+export interface ArticleRecommendation {
+  status: RecommendationStatus;
+  summary: string;
+}
+
 export interface NewsArticle {
   slug: string;
   safetyReportUrl?: string;
@@ -19,6 +30,7 @@ export interface NewsArticle {
   sections: Array<{
     heading?: string;
     body: string;
+    recommendation?: ArticleRecommendation;
     youtubeUrl?: string;
     playStyles?: string[];
     storeUrl?: string;
@@ -164,8 +176,11 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "PlaySafe's Recommendation",
+        recommendation: {
+          status: "parental-consideration",
+          summary: "Palworld is better suited to older children and teenagers than very young players.",
+        },
         body: [
-          "**Parental consideration recommended — Palworld is better suited to older children and teenagers than very young players.**",
           "Palworld offers an engaging combination of exploration, creativity, creature collecting, building and survival.",
           "Its flexible sandbox gameplay gives players considerable freedom to pursue their own interests, while cooperative multiplayer provides opportunities for teamwork and shared experiences.",
           "However, recurring combat, firearms and the game's darker approach to creature welfare make it important for parents to look beyond its colourful appearance.",
@@ -256,8 +271,11 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "PlaySafe's Recommendation",
+        recommendation: {
+          status: "recommended",
+          summary: "Particularly for younger children and families looking for a gentle, creative gaming experience.",
+        },
         body: [
-          "**Recommended — particularly for younger children and families looking for a gentle, creative gaming experience.**",
           "Bluey's Happy Snaps stands out for its family-friendly content, official age classifications, offline gameplay and lack of in-game purchases.",
           "Its focus on imagination, exploration and shared play makes it an appealing option for children experiencing video games for the first time.",
           "We think it's particularly worth considering for children around **4–8 years old**, although younger players may enjoy it with adult assistance, and older Bluey fans may still appreciate the experience.",
@@ -487,8 +505,11 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "PlaySafe's Recommendation",
+        recommendation: {
+          status: "parental-guidance",
+          summary: "Particularly for children aged 12 and older.",
+        },
         body: [
-          "**Recommended with parental guidance — particularly for children aged 12 and older.**",
           "STAR WARS: Galactic Racer offers an appealing combination of imaginative science fiction, competitive racing and vehicle customisation.",
           "While Australia’s PG classification means some younger children may find the game suitable with parental guidance, we would generally recommend it for ages 12 and above, taking into account its combat-focused racing, gambling references and online features.",
           "For children aged 8–11 who are experienced gamers and enthusiastic Star Wars fans, supervised single-player sessions may be appropriate, depending on their maturity and individual sensitivities.",
@@ -619,8 +640,11 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "PlaySafe's Recommendation",
+        recommendation: {
+          status: "not-recommended",
+          summary: "Grand Theft Auto V Enhanced is designed for mature audiences.",
+        },
         body: [
-          "**Not recommended for children — Grand Theft Auto V Enhanced is designed for mature audiences.**",
           "GTA V remains an impressive example of open-world game design, offering extensive freedom, detailed environments and a vast range of activities.",
           "However, its significant violence, sexual content, drug use, strong language and adult themes make it unsuitable for younger players.",
           "The inclusion of GTA Online adds further considerations involving interactions with other players, optional purchases and unpredictable online experiences.",
@@ -759,8 +783,11 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "PlaySafe's Recommendation",
+        recommendation: {
+          status: "parental-consideration",
+          summary: "Hogwarts Legacy is best suited to teenagers and older players.",
+        },
         body: [
-          "**Parental consideration recommended — Hogwarts Legacy is best suited to teenagers and older players.**",
           "Hogwarts Legacy offers an imaginative and detailed recreation of the wizarding world, with extensive opportunities for exploration, creativity and problem-solving.",
           "Its single-player design is a positive feature for families concerned about online interactions, and its optional purchases are less central to the experience than those found in many ongoing multiplayer games.",
           "However, recurring fantasy violence, frightening creatures, supernatural themes and occasional disturbing story sequences make it less suitable for younger children.",
