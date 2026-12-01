@@ -28,7 +28,8 @@ const generatedRegions = new Map([
   ["steam_indonesia", "Indonesia"],
 ]);
 
-// ClassInd's Portuguese and English practical guides and CERO's bilingual ethics rules.
+// Exact regional descriptor translations; preserve the original text for evidence.
+const germanDescriptors = new Map([["gewalt", "Violence"]]);
 const translations = new Map<string, ReadonlyMap<string, string>>([
   ["dejus", new Map([
     ["violência", "Violence"],
@@ -40,6 +41,8 @@ const translations = new Map<string, ReadonlyMap<string, string>>([
     ["drogas ilícitas", "Illegal drugs"],
   ])],
   ["cero", new Map([["暴力", "Violence"]])],
+  ["steam_germany", germanDescriptors],
+  ["usk", germanDescriptors],
 ]);
 
 
