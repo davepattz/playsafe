@@ -12,6 +12,7 @@ export interface NewsArticle {
   title: string;
   publishedAt: string;
   image: StaticImageData;
+  capsule?: { src: string; alt: string };
   imageAlt: string;
   openingSentence: string;
   seoDescription?: string;
@@ -31,6 +32,7 @@ export const newsArticles: NewsArticle[] = [
     title: "Is Palworld Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-07-09",
     image: palworld,
+    capsule: { src: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1623730/capsule_616x353_2x.jpg", alt: "Palworld Steam main capsule artwork" },
     imageAlt: "Official Palworld artwork",
     openingSentence: "With its colourful creatures, expansive open world and opportunities to build, farm and explore, Palworld might initially look like a family-friendly adventure. However, beneath its charming appearance lies a survival game featuring firearms, combat and some surprisingly dark themes. So, is Palworld suitable for children?",
     seoDescription: "Is Palworld safe for kids? Explore age ratings, violence, creature welfare, online multiplayer and PlaySafe's recommendation for parents.",
@@ -182,6 +184,7 @@ export const newsArticles: NewsArticle[] = [
     title: "Is Bluey's Happy Snaps Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-11-28",
     image: blueysHappySnaps,
+    capsule: { src: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3064040/capsule_616x353_2x.jpg", alt: "Bluey's Happy Snaps Steam main capsule artwork" },
     imageAlt: "Official artwork for Bluey's Happy Snaps",
     openingSentence: "Bluey’s latest video game brings creativity, exploration and family fun to the screen. But is it a good choice for younger children?",
     sections: [
@@ -382,6 +385,7 @@ export const newsArticles: NewsArticle[] = [
     title: "Is STAR WARS: Galactic Racer Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-10-06",
     image: galacticRacer,
+    capsule: { src: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4078430/capsule_616x353_2x.jpg", alt: "STAR WARS: Galactic Racer Steam main capsule artwork" },
     imageAlt: "Thumbnail from the official Star Wars: Galactic Racer launch trailer",
     openingSentence: "High-speed racing, spectacular environments and a galaxy full of competition. But is this Star Wars adventure suitable for younger players?",
     sections: [
@@ -503,6 +507,7 @@ export const newsArticles: NewsArticle[] = [
     title: "Is Grand Theft Auto V Enhanced Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2026-11-29",
     image: grandTheftAuto,
+    capsule: { src: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3240220/capsule_616x353_2x.jpg", alt: "Grand Theft Auto V Enhanced Steam main capsule artwork" },
     imageAlt: "Rockstar?s official Grand Theft Auto V trailer thumbnail",
     openingSentence: "Grand Theft Auto V is one of the most recognisable video games in the world, offering a huge open world filled with driving, action and adventure. But behind its popularity lies an experience designed for mature audiences. So, is GTA V suitable for children?",
     sections: [
@@ -633,6 +638,7 @@ export const newsArticles: NewsArticle[] = [
     title: "Is Hogwarts Legacy Safe for Kids? Our Parent's Guide and Review",
     publishedAt: "2023-02-10",
     image: hogwartsLegacy,
+    capsule: { src: "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/990080/capsule_616x353_2x.jpg", alt: "Hogwarts Legacy Steam main capsule artwork" },
     imageAlt: "Official artwork for Hogwarts Legacy",
     openingSentence: "For generations of Harry Potter fans, receiving a letter from Hogwarts has been the ultimate childhood fantasy. Hogwarts Legacy brings that dream to life, allowing players to create their own character, attend magic classes and explore the wizarding world. But is this magical adventure suitable for children?",
     seoDescription: "Is Hogwarts Legacy safe for kids? Discover age ratings, fantasy violence, frightening content, online safety and PlaySafe's recommendation for parents.",
