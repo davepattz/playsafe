@@ -26,7 +26,7 @@ export function metadataCoverage(metadata: SteamGameMetadata, sources: MetadataS
     if (name === "aboutTheGame" || name === "detailedDescription") continue;
     if (value != null && (!Array.isArray(value) || value.length)) coverage[`field:${name}`] = true;
   }
-  for (const rating of metadata.classifications ?? []) {
+  for (const rating of [...(metadata.classifications ?? []), ...(metadata.reportedClassifications ?? [])]) {
     coverage[`rating:${rating.authority.toLowerCase()}`] = true;
     if (rating.descriptors) coverage[`advice:${rating.authority.toLowerCase()}`] = true;
   }

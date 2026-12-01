@@ -44,7 +44,7 @@ export function reportCoverage(game: SteamGameMetadata, sources: AssessmentSourc
   const tags = Array.isArray(game.tags);
   const features = Array.isArray(game.categories) || Boolean(game.multiplayer?.length || game.workshop || game.inAppPurchases);
   const advice = Boolean(game.developerMatureDisclosure || game.contentDescriptors?.notes || game.contentDescriptors?.ids?.length ||
-    game.classifications?.some(({ descriptors }) => descriptors) || game.australianClassification?.descriptors ||
+    game.reportedClassifications?.some(({ descriptors }) => descriptors) || game.classifications?.some(({ descriptors }) => descriptors) || game.australianClassification?.descriptors ||
     game.steamAustralianRating?.descriptors);
   const coverage = (available: boolean): UnresolvedState => {
     if (!available || (!sources.appdetails && !sources.getItems)) return "information_unavailable";

@@ -6,9 +6,11 @@ import { detectPositiveGameplay } from "./positiveGameplay.ts";
 import type { PositiveFeature } from "./positiveGameplay";
 import { classificationTagLimit, explicitlyDeniesTag } from "./classificationTagLimits.ts";
 import { steamDescriptionText } from "./steamDescription.ts";
+import { classificationEvidence, gameSpecificAdvice, translateClassificationAdvice } from "./classificationEvidence.ts";
+import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
 type Source = "official_classification" | "developer_disclosure" | "steam_descriptor"
-  | "steam_generated_rating" | "steam_feature" | "community_tag" | "manual_review" | "developer_description";
+  | "steam_generated_rating" | "unverified_rating" | "steam_feature" | "community_tag" | "manual_review" | "developer_description";
 
 type Evidence = {
   source: Source;
@@ -21,6 +23,8 @@ type Evidence = {
   sourceName?: string;
   sourceUrl?: string;
   exclusionReason?: string;
+  originalAdvice?: string;
+  rating?: string;
 };
 
 type CategoryAssessment = {
@@ -41,6 +45,7 @@ const sourceOrder: Record<Source, number> = {
   manual_review: 2,
   steam_descriptor: 3,
   steam_generated_rating: 4,
+  unverified_rating: 5,
   steam_feature: 5,
   community_tag: 6,
 };
@@ -96,6 +101,7 @@ function assessCategory(category: Category, matches: Evidence[]): CategoryAssess
       manual_review: "A documented review identifies",
       steam_descriptor: "Steam lists the content descriptor",
       steam_generated_rating: "Steam-generated rating advice lists",
+      unverified_rating: "Steam rating advice of unverified origin lists",
       steam_feature: "Steam lists the feature",
       community_tag: "Steam players tagged this game",
     }[leading.source];
@@ -110,44 +116,43 @@ function assessCategory(category: Category, matches: Evidence[]): CategoryAssess
   };
 }
 
-export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: string, rules = ASSESSMENT_RULES) {
+export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: string, rules = ASSESSMENT_RULES,
+  records?: readonly VerifiedClassification[], edition: SteamEdition = {}) {
   const eligible = metadata.appType === null || metadata.appType === "game";
-  const byAuthority = new Map(
-    [...(metadata.classifications ?? []), metadata.australianClassification, metadata.steamAustralianRating]
-      .flatMap((rating) => rating ? [[rating.authority.toLowerCase(), rating] as const] : []),
-  );
-  for (const rating of metadata.reportedClassifications ?? []) {
-    const authority = rating.authority.toLowerCase();
-    if (!byAuthority.has(authority)) byAuthority.set(authority, rating);
-  }
-  const ratings = [...byAuthority.values()].map((rating) =>
-    // Steam sometimes supplies a description of a rating band as the game's advice.
-    /^\s*games in this category may\b/i.test(rating.descriptors ?? "")
-      ? { ...rating, descriptors: null }
-      : rating);
-  function reportedRating(rating: (typeof ratings)[number]) {
-    return metadata.reportedClassifications?.findLast(({ authority, rating: value }) =>
-      authority.toLowerCase() === rating.authority.toLowerCase() && ratingCode(value) === ratingCode(rating.rating));
-  }
-  const steamGeneratedRatings = ratings.filter((rating) =>
-    /^steam_/i.test(rating.authority) || reportedRating(rating)?.generated === true);
-  const officialClassifications = ratings.filter((rating) =>
-    rules.officialAuthorities.includes(rating.authority.toLowerCase()) &&
-    (!metadata.reportedClassifications?.length || reportedRating(rating)?.generated === false)
-  );
-  const otherRatings = ratings.filter((rating) => !officialClassifications.includes(rating) && !steamGeneratedRatings.includes(rating));
+  const { steam, external } = classificationEvidence(metadata, records, edition);
+  const ratingAdvice = steam.map(({ entry, group, known, englishDescriptors }) => ({
+    ...entry, authority: entry.authority.trim().toLowerCase(),
+    descriptors: gameSpecificAdvice(entry.descriptors),
+    translated: gameSpecificAdvice(entry.descriptors) ? englishDescriptors : null, group, known,
+    sourceName: undefined as string | undefined, sourceUrl: undefined as string | undefined,
+  }));
+  const verifiedAdvice = external.filter(({ applies }) => applies).map(({ record }) => ({
+    authority: record.authorityId.toLowerCase(), rating: record.rating,
+    descriptors: gameSpecificAdvice(record.consumerAdvice ?? null),
+    translated: translateClassificationAdvice(record.authorityId, gameSpecificAdvice(record.consumerAdvice ?? null)),
+    sourceName: record.authority, sourceUrl: record.sourceUrl,
+  }));
+  const officialClassifications = [...ratingAdvice.filter(({ group, authority }) => group === "official" && rules.officialAuthorities.includes(authority)), ...verifiedAdvice];
+  const steamGeneratedRatings = ratingAdvice.filter(({ group }) => group === "generated");
+  const otherRatings = ratingAdvice.filter(({ group, authority }) => group === "unverified" || (group === "official" && !rules.officialAuthorities.includes(authority)));
+  // Conflicting ratings within an authority cannot safely exclude tag evidence.
+  const system = (authority: string) => /^(acb|oflc)$/.test(authority) ? "acb" : authority;
+  const reliableLimits = officialClassifications.filter(({ authority, rating }) =>
+    officialClassifications.every(other => system(other.authority) !== system(authority)
+      || ratingCode(other.rating) === ratingCode(rating)));
   const evidence = new Map<Category, Evidence[]>();
   const unresolved = new Set<Category>();
   function add(category: Category, item: Evidence) {
     const items = evidence.get(category) ?? [];
-    items.push(item);
+    if (!items.some(existing => existing.source === item.source && existing.authority === item.authority && existing.rating === item.rating
+      && existing.label.toLowerCase() === item.label.toLowerCase() && existing.sourceUrl === item.sourceUrl && existing.id === item.id && existing.positiveFeature === item.positiveFeature && existing.state === item.state && existing.exclusionReason === item.exclusionReason)) items.push(item);
     evidence.set(category, items);
   }
   function addText(text: string | null, source: Source, authority?: string) {
     if (!text) return;
     for (const { category, ...match } of matchText(text, rules, unresolved)) add(category, { ...match, source, authority });
   }
-  function addRomance(text: string | null | undefined, source: Source, authority?: string) {
+  function addRomance(text: string | null | undefined, source: Source, authority?: string, provenance: Pick<Evidence, "rating" | "sourceName" | "sourceUrl" | "originalAdvice"> = {}) {
     if (!text) return;
     const clauses = new Set(steamDescriptionText(text).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i)
       .map((clause) => clause.replace(/\s+/g, " ").trim()));
@@ -156,8 +161,8 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
       if (/\b(?:no|not(?! only\b)|without|never|cannot|free of|planned|coming soon|future updates?)\b|\b\w+n't\b/i.test(label)) {
         unresolved.add("romance");
       }
-      else if (!evidence.get("romance")?.some((item) => item.source === source && item.label === label && item.authority === authority)) {
-        add("romance", { source, authority, label, state: "informational" });
+      else {
+        add("romance", { source, authority, label, state: "informational", ...provenance });
       }
     }
   }
@@ -167,14 +172,27 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
       addRomance(description, "developer_description");
     }
     for (const item of detectPositiveGameplay(metadata)) add("positive", { ...item, state: "no_concerns_identified" });
-    for (const { authority, descriptors } of officialClassifications) {
-      addText(descriptors, "official_classification", authority);
-      addRomance(descriptors, "official_classification", authority);
+    function assessRating(record: { authority: string; rating: string; descriptors: string | null; translated: string | null; sourceName?: string; sourceUrl?: string }, source: Source) {
+      for (const text of new Set([record.descriptors, record.translated])) {
+        if (!text) continue;
+        for (const { category, ...match } of matchText(text, rules, unresolved)) {
+          add(category, {
+            ...match, state: source === "unverified_rating" ? "potential_concern" : match.state,
+            source, authority: record.authority, rating: record.rating,
+            sourceName: record.sourceName, sourceUrl: record.sourceUrl,
+            ...(text === record.translated && text !== record.descriptors && record.descriptors ? { originalAdvice: record.descriptors } : {}),
+          });
+        }
+        // Unverified origins cannot establish a neutral romance finding.
+        if (source !== "unverified_rating") addRomance(text, source, record.authority, {
+          rating: record.rating, sourceName: record.sourceName, sourceUrl: record.sourceUrl,
+          ...(text === record.translated && text !== record.descriptors && record.descriptors ? { originalAdvice: record.descriptors } : {}),
+        });
+      }
     }
-    for (const { authority, descriptors } of steamGeneratedRatings) {
-      addText(descriptors, "steam_generated_rating", authority);
-      addRomance(descriptors, "steam_generated_rating", authority);
-    }
+    for (const record of officialClassifications) assessRating(record, "official_classification");
+    for (const record of steamGeneratedRatings) assessRating(record, "steam_generated_rating");
+    for (const record of otherRatings) if (record.known) assessRating(record, "unverified_rating");
     const disclosure = metadata.developerMatureDisclosure ?? metadata.contentDescriptors?.notes ?? null;
     addText(disclosure, "developer_disclosure");
     addRomance(disclosure, "developer_disclosure");
@@ -195,9 +213,9 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     for (const { id, weight } of metadata.tags ?? []) {
       const signal = rules.tags[id];
       if (signal) {
-        const limits = [...new Set(officialClassifications.flatMap(({ authority, rating }) =>
+        const limits = [...new Set(reliableLimits.flatMap(({ authority, rating }) =>
           classificationTagLimit(id, authority, ratingCode(rating)) ?? []))];
-        const denial = officialClassifications.find(({ descriptors }) => explicitlyDeniesTag(id, descriptors));
+        const denial = reliableLimits.find(({ descriptors }) => explicitlyDeniesTag(id, descriptors));
         const exclusionReason = denial ? `Official classification advice from ${denial.authority.toUpperCase()} explicitly contradicts this tag.`
           : explicitlyDeniesTag(id, disclosure) ? "The developer’s content disclosure explicitly contradicts this tag."
           : limits.length ? `This tag indicates content outside the limits of the recorded ${limits.join(", ")} rating${limits.length > 1 ? "s" : ""}.`
@@ -235,11 +253,11 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     : significant.length ? `Available evidence shows significant concerns about ${listed}.`
     : concerns.length ? `Check these potential concerns before play: ${listed}.`
     : "Review the category details before deciding whether this game is suitable for your child.";
-  const australianOfficial = officialClassifications.find(({ authority }) => /^(acb|oflc)$/i.test(authority));
+  const australianOfficial = reliableLimits.find(({ authority }) => /^(acb|oflc)$/i.test(authority));
   const australianSteam = steamGeneratedRatings.find(({ authority }) => /^steam_australia$/i.test(authority));
   const restricted = australianOfficial && rules.restrictedAustralianRatings.includes(ratingCode(australianOfficial.rating));
   const overallGuidance = !eligible ? "Select the base game to review its available evidence."
-    : restricted ? `Steam lists an Australian board classification of ${australianOfficial.rating.toUpperCase()}. Check the official classification and consumer advice for this edition before making a decision.`
+    : restricted ? `Available evidence lists an Australian board classification of ${australianOfficial.rating.toUpperCase()}. Check the official classification and consumer advice for this edition before making a decision.`
     : significant.length ? "Review the significant findings and their sources before deciding whether to allow play."
     : concerns.length ? "Review the flagged features and content, and check the game or its store listing where evidence is limited."
     : "Check the game, its store listing, and any available official classification before deciding.";

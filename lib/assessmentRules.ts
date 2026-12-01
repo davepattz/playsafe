@@ -56,7 +56,7 @@ export type AssessmentRules = {
 };
 
 export const ASSESSMENT_RULES: AssessmentRules = {
-  version: "1.7.0",
+  version: "1.8.0",
   tags: {
     4667: { category: "violence", label: "Violent", state: "potential_concern" },
     4345: { category: "graphicViolence", label: "Gore", state: "potential_concern" },
@@ -90,7 +90,7 @@ export const ASSESSMENT_RULES: AssessmentRules = {
   text: [
     { category: "violence", pattern: /\b(?<!sexual )violence\b|\bviolent combat\b/i, significant: /\b(strong|intense|extreme|graphic|high impact) violence\b/i },
     { category: "graphicViolence", pattern: /\b(gore|gory|dismemberment|graphic violence|graphic blood)\b/i, significant: /\b(gore|gory|dismemberment|graphic violence|graphic blood)\b/i },
-    { category: "strongLanguage", pattern: /\b(strong|very strong|explicit|offensive|bad|coarse|frequent) language\b|\b(profanity|swearing)\b/i, significant: /\b(strong|explicit|frequent) (coarse )?language\b/i },
+    { category: "strongLanguage", pattern: /\b(strong|very strong|explicit|offensive|inappropriate|bad|coarse|frequent) language\b|\b(profanity|swearing)\b/i, significant: /\b(strong|explicit|frequent) (coarse )?language\b/i },
     { category: "sexualContent", pattern: /\b(nudity|sex|sexual content|sexual material|sexual themes?|sexual violence)\b/i, significant: /\b(sexual violence|explicit sex(ual content)?|strong sexual content|high impact sexual themes?|(graphic|frequent) nudity)\b/i },
     { category: "substances", pattern: /\b(alcohol|tobacco|drugs?|drug use|substance abuse)\b/i, significant: /\b(strong|graphic|high impact) (drug use|substance abuse)\b/i },
     { category: "horror", pattern: /\b(horror|jump scares?|frightening (content|scenes|images))\b/i, significant: /\b(intense|strong|high impact) (horror|frightening (content|scenes|images))\b/i },
@@ -107,7 +107,7 @@ export const ASSESSMENT_RULES: AssessmentRules = {
     /\btake [^.!?;]{1,55} (?:out )?on (?:(?:a|some|romantic|unlockable) )?dates?\b/i,
     /\b(?:date|court|romance|marry) (?:a |an |your |the |eligible |other |different |one of (?:the )?|\d+ )?(?:villagers?|characters?|companions?|bachelors?|bachelorettes?|love interests?|partners?|NPCs?)\b/i,
   ],
-  officialAuthorities: ["acb", "oflc", "nzoflc", "esrb", "pegi", "usk", "dejus", "kgrb", "cero", "fpb", "mda", "csrr"],
+  officialAuthorities: ["acb", "oflc", "nzoflc", "esrb", "pegi", "usk", "dejus", "kgrb", "cero", "fpb", "mda", "csrr", "cadpa", "igrs", "agcom", "crl", "gmedia"],
   restrictedAustralianRatings: ["MA15", "R18", "RC"],
   overrides: [
     {
