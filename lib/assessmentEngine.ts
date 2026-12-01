@@ -132,9 +132,9 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     translated: translateClassificationAdvice(record.authorityId, gameSpecificAdvice(record.consumerAdvice ?? null)),
     sourceName: record.authority, sourceUrl: record.sourceUrl,
   }));
-  const officialClassifications = [...ratingAdvice.filter(({ group }) => group === "official"), ...verifiedAdvice];
+  const officialClassifications = [...ratingAdvice.filter(({ group, authority }) => group === "official" && rules.officialAuthorities.includes(authority)), ...verifiedAdvice];
   const steamGeneratedRatings = ratingAdvice.filter(({ group }) => group === "generated");
-  const otherRatings = ratingAdvice.filter(({ group }) => group === "unverified");
+  const otherRatings = ratingAdvice.filter(({ group, authority }) => group === "unverified" || (group === "official" && !rules.officialAuthorities.includes(authority)));
   // Conflicting ratings within an authority cannot safely exclude tag evidence.
   const system = (authority: string) => /^(acb|oflc)$/.test(authority) ? "acb" : authority;
   const reliableLimits = officialClassifications.filter(({ authority, rating }) =>
