@@ -1,3 +1,4 @@
+import { translateClassificationAdvice } from "@/lib/classificationEvidence";
 import type { ClassificationCard } from "@/lib/reportClassifications";
 import { classificationTileStyle } from "@/lib/classificationTiles";
 
@@ -38,7 +39,8 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
         {record.reference && ` (${record.reference})`}
       </p>
       <p>{record.method}{record.classificationDate && <> · <time dateTime={record.classificationDate}>{formatDate(record.classificationDate)}</time></>}</p>
-      {record.consumerAdvice && <p className="whitespace-pre-line">{record.consumerAdvice}</p>}
+      {record.consumerAdvice && <p className="whitespace-pre-line">{translateClassificationAdvice(record.authorityId, record.consumerAdvice) || record.consumerAdvice}</p>}
+      {record.consumerAdvice && translateClassificationAdvice(record.authorityId, record.consumerAdvice) && <p className="whitespace-pre-line">Original advice: {record.consumerAdvice}</p>}
       {(record.platform || record.version) && <p>{[record.platform && `Platform — ${record.platform}`, record.version && `Version — ${record.version}`].filter(Boolean).join(" · ")}</p>}
       <p>Verified <time dateTime={record.verifiedAt}>{formatDate(record.verifiedAt)}</time>.</p>
       {record.note && <p>{record.note}</p>}
