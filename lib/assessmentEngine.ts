@@ -175,7 +175,12 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     function assessRating(record: { authority: string; rating: string; descriptors: string | null; translated: string | null; sourceName?: string; sourceUrl?: string }, source: Source) {
       for (const text of new Set([record.descriptors, record.translated])) {
         if (!text) continue;
-        for (const { category, ...match } of matchText(text, rules, unresolved)) {
+        const matches = matchText(text, rules, unresolved);
+        // A criminal-acts descriptor indicates mature subject matter, not necessarily violence.
+        if (text.split(/[,.;!?\n\r]+/).some(clause => /^criminal acts$/i.test(clause.trim()))) {
+          matches.push({ category: "matureThemes", label: "Criminal acts", state: "potential_concern" });
+        }
+        for (const { category, ...match } of matches) {
           add(category, {
             ...match, state: source === "unverified_rating" ? "potential_concern" : match.state,
             source, authority: record.authority, rating: record.rating,
