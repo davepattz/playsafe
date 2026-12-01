@@ -1,4 +1,5 @@
 import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
+import { australianRatingLabel } from "./reportPresentation";
 import { appliesToSteam, verifiedClassifications } from "./verifiedClassifications";
 import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
@@ -74,7 +75,12 @@ export function reportClassifications(
     [...(game.classifications ?? []), game.australianClassification, game.steamAustralianRating];
   const cards = new Map<string, ClassificationCard>();
   function add(card: ClassificationCard) {
-    const key = JSON.stringify([card.region === unspecifiedRegion ? card.system : card.region, ratingKey(card.rating)]);
+    const australian = card.region === "Australia" && ["acb", "steam_australia"].includes(card.authorityId);
+    const label = australian ? australianRatingLabel(card.rating.trim()) : card.rating;
+    const key = JSON.stringify([card.region === unspecifiedRegion ? card.system : card.region, ratingKey(label)]);
+    if (australian && card.authorityId === "acb" && (card.group === "official" || card.group === "related")) {
+      card = { ...card, rating: label };
+    }
     const previous = cards.get(key);
     if (!previous) {
       cards.set(key, { ...card, key });

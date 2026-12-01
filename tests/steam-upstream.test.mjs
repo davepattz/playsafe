@@ -20,6 +20,20 @@ const rating = (authority, value, descriptors = null, generated) => ({ authority
 const palworld = verifiedClassifications[0];
 const confirmed = { ...palworld, applicability: { status: "confirmed", evidenceUrl: "https://example.test/edition" } };
 
+test("Australian board codes use official tile labels and deduplicate equivalent Steam ratings", () => {
+  for (const [code, label] of [["r18", "R 18+"], ["ma15", "MA 15+"]]) {
+    const board = rating("acb", code, "Board advice");
+    const steam = rating("steam_australia", label, "Steam advice", true);
+    const report = reportClassifications({ reportedClassifications: [board, steam] }, true);
+    assert.equal(report.official[0].rating, label);
+    assert.deepEqual(report.official[0].steam.map(({ entry }) => entry), [board, steam]);
+    assert.deepEqual(report.generated, []);
+    assert.deepEqual(report.conflicts, []);
+    const fallback = reportClassifications({ reportedClassifications: [rating("steam_australia", code)] }, true);
+    assert.equal(fallback.generated[0].rating, code);
+  }
+});
+
 test("applicable verified IARC evidence takes priority and retains duplicate Steam provenance on one card", () => {
   const steam = [rating("steam_australia", "pg", "Steam advice", true), rating("oflc", "PG", "Board advice", false)];
   const metadata = { appId: palworld.appId, reportedClassifications: steam };
