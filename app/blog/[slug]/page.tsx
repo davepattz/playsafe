@@ -201,6 +201,12 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
             )}
           </div>
         </article>
+        <div className="flex justify-end">
+          <a href="#main-content" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#e8ddee] bg-white px-4 text-sm font-bold text-[#563569] hover:bg-[#f2e9f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#563569]">
+            <span aria-hidden="true">↑</span>
+            Back to top
+          </a>
+        </div>
       </main>
     </SearchSiteLayout>
   );
