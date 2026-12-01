@@ -63,6 +63,7 @@ const sourceLabels: Record<Category["evidence"][number]["source"], string> = {
   manual_review: "Documented game-specific review",
   steam_descriptor: "Steam content descriptor",
   steam_generated_rating: "Steam-generated rating",
+  unverified_rating: "Steam rating · origin unverified",
   steam_feature: "Steam feature",
   developer_description: "Steam developer description",
   community_tag: "Steam community tag",
@@ -127,9 +128,10 @@ export function ReportEvidence({ evidence, coverage }: { evidence: Category["evi
     <p className="mb-2 text-ps-muted">{coverage}</p>
     {evidence.length > 0 && <ul className="list-disc space-y-2 pl-5">
       {evidence.map((item, index) => <li key={index} className="break-words">
-        <span className="font-bold">{sourceLabels[item.source]}{item.authority && ` (${item.authority.toUpperCase()})`}</span>
+        <span className="font-bold">{sourceLabels[item.source]}{item.authority && ` (${item.authority.toUpperCase()}${item.rating ? ` · ${item.rating.toUpperCase()}` : ""})`}</span>
         <span> · <strong>{item.label}</strong>{item.weight != null && ` (tag weight ${item.weight})`}</span>
         {item.sourceUrl && <a className="ml-1 font-bold text-ps-accent underline" href={item.sourceUrl}>{item.sourceName}</a>}
+        {item.originalAdvice && <p className="mt-1 whitespace-pre-line text-ps-muted">Original rating advice: {item.originalAdvice}</p>}
         {item.exclusionReason && <p className="mt-1 text-ps-muted">Excluded from this finding. {item.exclusionReason}</p>}
       </li>)}
     </ul>}
