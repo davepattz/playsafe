@@ -1,7 +1,7 @@
 import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
-import { australianRatingLabel } from "./reportPresentation";
-import { verifiedClassifications } from "./verifiedClassifications";
-import { classificationEvidence, type ClassificationGroup } from "./classificationEvidence.ts";
+import { australianRatingLabel } from "./reportPresentation.ts";
+import { verifiedClassifications } from "./verifiedClassifications.ts";
+import { classificationEvidence, translateClassificationAdvice, type ClassificationGroup } from "./classificationEvidence.ts";
 import type { SteamEdition, VerifiedClassification } from "./verifiedClassifications";
 
 type Group = ClassificationGroup;
@@ -68,7 +68,7 @@ export function reportClassifications(
     add({
       key: "", system: record.authorityId, region: record.region, authority: record.authority,
       authorityId: record.authorityId, sourceIdentifier: null, rating: record.rating,
-      descriptors: record.consumerAdvice ?? null, englishDescriptors: null,
+      descriptors: record.consumerAdvice ?? null, englishDescriptors: translateClassificationAdvice(record.authorityId, record.consumerAdvice ?? null),
       group: applies ? "official" : "related", steam: [], external: [{ record, applies }], preferred: applies,
     });
   }
