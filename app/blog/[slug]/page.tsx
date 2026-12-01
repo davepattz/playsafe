@@ -7,6 +7,7 @@ import SearchSiteLayout from "@/components/SearchSiteLayout";
 import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import { SITE_URL } from "@/lib/siteUrl";
 import {
+  type ArticleRecommendation,
   formatNewsDate,
   getAllNewsArticles,
   getNewsArticle,
@@ -31,6 +32,45 @@ function articleText(text: string) {
     const link = /^\[([^\]]+)\]\(((?:https:\/\/|\/(?!\/))[^)]+)\)$/.exec(part);
     return link ? <a key={index} href={link[2]} className="font-bold text-[#563569] underline underline-offset-4">{link[1]}</a> : part;
   });
+}
+
+const recommendationStyles: Record<ArticleRecommendation["status"], { label: string; color: string; icon: "check" | "caution" | "cross" }> = {
+  recommended: {
+    label: "Recommended",
+    color: "bg-[#dcfce7] text-[#166534]",
+    icon: "check",
+  },
+  "parental-guidance": {
+    label: "Recommended with parental guidance",
+    color: "bg-[#fef3c7] text-[#92400e]",
+    icon: "caution",
+  },
+  "parental-consideration": {
+    label: "Parental consideration recommended",
+    color: "bg-[#ffedd5] text-[#9a3412]",
+    icon: "caution",
+  },
+  "not-recommended": {
+    label: "Not recommended for children",
+    color: "bg-[#fee2e2] text-[#991b1b]",
+    icon: "cross",
+  },
+};
+
+function RecommendationCallout({ recommendation }: { recommendation: ArticleRecommendation }) {
+  const style = recommendationStyles[recommendation.status];
+
+  return (
+    <div className="mb-5 rounded-2xl bg-[#4c2b66] p-5 text-white sm:p-6">
+      <span className={`inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold leading-snug ${style.color}`}>
+        <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          {style.icon === "check" ? <path d="m5 12 4 4L19 6" /> : style.icon === "cross" ? <path d="m6 6 12 12M18 6 6 18" /> : <><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" /></>}
+        </svg>
+        {style.label}
+      </span>
+      <p className="mt-3 text-lg font-bold leading-relaxed sm:text-xl">{recommendation.summary}</p>
+    </div>
+  );
 }
 
 export function generateStaticParams() {
@@ -107,6 +147,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
               {article.sections.map((section) => (
                 <section key={`${article.slug}-${section.heading ?? section.body.slice(0, 24)}`} className="border-t border-[#eee7f2] pt-6">
                   {section.heading && <h2 className="mb-3 text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{section.heading}</h2>}
+                  {section.recommendation && <RecommendationCallout recommendation={section.recommendation} />}
                   {section.youtubeUrl && section.heading && (
                     <div className="mb-4 overflow-hidden rounded-xl border border-[#e8ddee] bg-black">
                       <iframe src={getYouTubeEmbedUrl(section.youtubeUrl)} title={`${section.heading} video`}
