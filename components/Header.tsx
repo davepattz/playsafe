@@ -17,13 +17,13 @@ export default function Header() {
           <Link href="/faq" className="inline-flex min-h-11 items-center hover:underline">FAQ</Link>
         </nav>
         <div className="col-start-3 row-start-1 flex items-center justify-self-end">
-          <ThemeControl />
           <a href="https://buymeacoffee.com/playsafegames" target="_blank" rel="noopener noreferrer"
             aria-label="Donate to PlaySafe (opens in a new tab)"
             className="group inline-flex size-11 shrink-0 items-center justify-center">
             <Image src="/heart.svg" width={24} height={24} alt=""
               className="size-6 motion-safe:transition-transform motion-safe:group-hover:scale-125" />
           </a>
+          <ThemeControl />
         </div>
       </div>
     </header>

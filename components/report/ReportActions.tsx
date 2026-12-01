@@ -58,11 +58,11 @@ export function ReportShare({ appId, title, url }: {
       <button type="button" className="min-h-11 rounded-xl border border-white px-4 font-bold text-white hover:bg-white/15"
         onClick={share}>{copied ? "Copied!" : "Share report"}</button>
       <a href={comparisonPath([appId, null], true)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white bg-ps-panel px-4 font-bold text-ps-accent hover:bg-ps-chip-hover">
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white bg-white px-4 font-bold text-[#563569] hover:bg-[#f2e5fa] [[data-theme=dark]_&]:text-[#352145]">
         <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <rect x="3" y="5" width="7" height="14" rx="1" /><rect x="14" y="5" width="7" height="14" rx="1" />
         </svg>
-        Compare games
+        Compare game
       </a>
     </div>
     <p role="status" className={status && !copied ? "mt-2 text-sm text-[#f1e6f6]" : "sr-only"}>{status}</p>
