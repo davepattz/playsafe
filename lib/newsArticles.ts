@@ -39,6 +39,75 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-brick-rigs-safe-for-kids",
+  "safetyReportUrl": "/games/552100/brick-rigs",
+  "title": "Is Brick Rigs Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-11-28",
+  "image": {
+    "src": "/blog/brick-rigs-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/552100/capsule_616x353.jpg",
+    "alt": "Brick Rigs Steam main capsule artwork"
+  },
+  "imageAlt": "Brick Rigs title artwork fallback",
+  "openingSentence": "With its brick-based vehicles, physics-driven destruction and endless creative possibilities, Brick Rigs may appeal to children who enjoy construction toys and mechanical challenges. However, violence, criminal themes, online multiplayer and community-created content deserve parental consideration. So, is Brick Rigs suitable for children?",
+  "seoDescription": "Is Brick Rigs safe for kids? Explore regional age ratings, violence, mature themes, multiplayer, community creations and PlaySafe's recommendation for parents.",
+  "sections": [
+    {
+      "body": "Brick Rigs is a simulation and physics sandbox available on Windows and Linux, with a full release date of 14 July 2023. Players can build, destroy, roleplay and experiment independently or with friends. The freedom to choose how to play is both its appeal and an important consideration for families."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "",
+      "youtubeUrl": "https://www.youtube.com/watch?v=MsY3plQLgOg"
+    },
+    {
+      "heading": "Exploring the World of Brick Rigs",
+      "body": "Brick Rigs lets players construct vehicles, machinery and other creations from virtual bricks, then experiment with them in a physics-based sandbox.\n\nPlayers interested in construction may focus on designing and testing vehicles, while others may prefer racing, roleplaying or destruction. There is no requirement to participate in public multiplayer to enjoy the single-player experience.\n\nSee the [Steam listing](https://store.steampowered.com/app/552100/Brick_Rigs/) for the current game features."
+    },
+    {
+      "heading": "Is Brick Rigs Safe for Children?",
+      "body": "**Brick Rigs may be suitable for children with parental guidance, particularly when playing independently and using carefully selected community content.**\n\nThe available regional age ratings in PlaySafe include:\n\n- **Brazil — DEJUS 10:** Criminal acts and violence. An official classification reported by Steam, not independently verified by PlaySafe.\n- **Germany — Steam-generated 12:** Violence. This is Steam's own rating, not a verified German classification authority decision.\n\nThe [PlaySafe Brick Rigs safety report](/games/552100/brick-rigs) identifies four potential concerns:\n\n- Violence\n- Mature themes\n- Online interaction\n- User-generated content and modifications\n\nRegional ratings are not interchangeable. Check the applicable classification for your child's region and edition."
+    },
+    {
+      "heading": "Violence and Mature Themes",
+      "body": "Physics-driven crashes and destruction are part of Brick Rigs. Players can also engage in competitive activities and simulated combat.\n\nThe regional rating advice specifically identifies violence, while Brazil's Steam-reported classification includes criminal acts. The latter supports a mature-themes finding, but does not establish the nature or severity of particular criminal scenarios.\n\nThe available PlaySafe report does not identify graphic violence and gore, strong language, sexual content, drugs and alcohol, frightening content or gambling. This does not establish that these concerns are absent, particularly in community-created content.\n\nParents should distinguish between experimenting with the physics of a collapsing structure and participating in simulated combat."
+    },
+    {
+      "heading": "Online Safety and Multiplayer",
+      "body": "Steam lists single-player, multiplayer, PvP and online PvP. Online competition may expose children to unfamiliar players, inappropriate communication or disruptive behaviour.\n\nFor younger children, independent play offers a more controlled starting point. If introducing multiplayer, consider trusted friends and review the available communication and privacy settings. The listing does not establish that every multiplayer session is suitable for children."
+    },
+    {
+      "heading": "User-Generated Content and Modifications",
+      "body": "Steam Workshop lets players access creations made by other members of the community. These may expand the game's creative possibilities, but their content can differ from the base game.\n\nCommunity creations may include military vehicles or unsuitable themes. Review downloaded creations and browse the Workshop together with younger children."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "The available PlaySafe report does not identify in-game purchases. Whether additional paid content is available remains unknown in the assessed data.\n\nCheck the current Steam listing before buying, and consider Steam Families purchase and access controls. Missing spending evidence is not a guarantee that further costs are absent."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "The automated PlaySafe report identifies two positive gameplay features:\n\n**Sandbox gameplay** — Players can choose their own objectives and experiment with different approaches.\n\n**Building** — Construction tools allow players to design and test their own creations.\n\nFrom an editorial perspective, this combination may also provide opportunities to practise creativity, spatial reasoning, mechanical experimentation and problem-solving. Playing alongside trusted friends may offer opportunities for collaboration. These are observations about possible ways to play, not additional automated findings or proven educational benefits."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "Two children may have quite different experiences with Brick Rigs. One might concentrate on designing a vehicle, while another may focus on destruction or competitive online play.\n\nStart with supervised single-player gameplay, explore the construction tools together, review Workshop content and introduce multiplayer gradually. Consider your child's maturity and understanding of the distinction between fictional and real-world behaviour."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "parental-guidance",
+        "summary": "Brick Rigs offers an engaging creative sandbox for children interested in building, vehicles and engineering. However, violence, criminal themes, online multiplayer and community-created content warrant parental guidance."
+      },
+      "body": "For younger children, we recommend starting with supervised single-player gameplay and carefully selected creations. Older children may enjoy more independent experimentation, depending on their maturity and the activities they choose.\n\n*About this review: This is an editorial parental safety guide based on available Steam information and the PlaySafe assessment, not a hands-on gameplay review. The recommendation is not an official age classification.*",
+      "storeUrl": "https://store.steampowered.com/app/552100/Brick_Rigs/"
+    }
+  ]
+},
+  {
   "slug": "is-teardown-safe-for-kids",
   "safetyReportUrl": "/games/1167630/teardown",
   "title": "Is Teardown Safe for Kids? Our Parent's Guide and Review",
