@@ -68,3 +68,20 @@ test("developer puzzle evidence supports gameplay without educational claims", (
   assert.match(result.gameplay, /solving puzzles or challenges/);
   assert.doesNotMatch(result.gameplay, /education|learning|development/i);
 });
+
+test("Brick Rigs developer description supports natural gameplay summary independently of positive tags", () => {
+  const result = summary({ appId: 552100, title: "Brick Rigs", appType: "game",
+    shortDescription: "Do whatever you want in a physics sandbox full of chaotic destruction, endless player-made creations and unpredictable adventures. Build, destroy, roleplay and mess around solo or with friends!",
+    categories: [{ id: 2, name: "Single-player" }, { id: 36, name: "Online PvP" }],
+    tags: [{ id: 3810, name: "Sandbox", weight: 100 }]
+  });
+  assert.equal(result.gameplay, "Brick Rigs is a physics-based sandbox game featuring building, destruction and open-ended experimentation. Players can play independently or with others.");
+});
+test("negated descriptions do not establish gameplay characteristics", () => {
+  const result = summary({ appId: 1, title: "Example", appType: "game", shortDescription: "This is not an open-world game. No farming or destruction." });
+  assert.doesNotMatch(result.gameplay, /open-world|farming|destruction/);
+});
+test("community content alone receives practical parental context", () => {
+  const result = summary({ appId: 1, title: "Example", appType: "game", categories: [{ id: 30, name: "Steam Workshop" }] });
+  assert.match(result.parental, /Player-created content is a potential concern. Community content may differ from the base game/);
+});
