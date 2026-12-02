@@ -50,7 +50,7 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     const other = candidate.metadata;
     if (seen.has(other.appId) || !complete(candidate, now) || !other.title) continue;
     seen.add(other.appId);
-    const artwork = steamArtworkUrl(other.capsuleImage);
+    const artwork = steamArtworkUrl(other.mainCapsuleImage ?? other.capsuleImage);
     // Only use cached main capsule artwork, not a small search thumbnail stretched to full width.
     if (!artwork || !/\/capsule_616x353(?:_2x)?\.(?:jpg|png)(?:\?|$)/i.test(artwork)) continue;
     const sharedTags = intersection(sourceTags, tags(other));
@@ -99,5 +99,5 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
       expiresAt: Date.parse(candidate.expires_at) });
   }
   return results.sort((a, b) => b.relevance - a.relevance || a.appId - b.appId).slice(0, 3)
-    .map(({ relevance: _relevance, ...item }) => item);
+    .map(item => ({ appId: item.appId, title: item.title, artwork: item.artwork, href: item.href, explanation: item.explanation, features: item.features, expiresAt: item.expiresAt }));
 }
