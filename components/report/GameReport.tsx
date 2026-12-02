@@ -1,3 +1,5 @@
+import GameAlternatives from "./GameAlternatives";
+import type { selectGameAlternatives } from "@/lib/gameAlternatives";
 import { parentalSummary } from "@/lib/parentalSummary";
 import { steamArtworkUrl } from "@/lib/gameSearch";
 import Image from "next/image";
@@ -68,8 +70,9 @@ function Classifications({ game, sourcesAvailable }: { game: SteamGameMetadata; 
   </ReportSection>;
 }
 
-export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt }: {
+export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [] }: {
   game: SteamGameMetadata & { title: string }; assessment: SteamAssessment; incomplete: boolean;
+  alternatives?: ReturnType<typeof selectGameAlternatives>;
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
   const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt) });
@@ -133,7 +136,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       </section>
       <ReportActions key={game.appId} appId={game.appId} retailers={retailerSearchLinks(game)} />
       <nav aria-label="In this report" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-ps-accent">
-        {sections.map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{title}</a>)}
+        {sections.flatMap(([id, title]) => id === "transparency" && alternatives.length ? [["alternatives", "Game alternatives"], [id, title]] : [[id, title]]).map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{title}</a>)}
       </nav>
       <Classifications game={game} sourcesAvailable={classificationSourcesAvailable} />
       <ReportSection id="game-modes" title="Game modes">
@@ -173,6 +176,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           : "Additional paid content is unknown in the available data."}</p>
         {findings(["purchases"])}
       </ReportSection>
+      <GameAlternatives appId={game.appId} alternatives={alternatives} />
       <ReportSection id="transparency" title="How this report works">
         <p className="mb-2 text-sm text-ps-muted">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
         <p className="mb-2 text-sm text-ps-muted">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
