@@ -5,21 +5,43 @@ import type { PositiveFeature } from "./positiveGameplay";
 import { isSafetyCategory } from "./assessmentRules.ts";
 import { positiveGameplayFeatures, reportCoverage, reportFinding, steamGameModes, australianRatingLabel } from "./reportPresentation.ts";
 import type { AssessmentSources } from "./reportPresentation";
+import { formatSteamDescription } from "./steamDescription.ts";
 import { reportClassifications } from "./reportClassifications.ts";
 
 type SummaryOptions = { incomplete?: boolean; stale?: boolean };
 const join = (items: string[]) => items.length < 2 ? items.join("") : items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 const activities: Record<PositiveFeature, string> = {
-  creativity: "creating original designs", observation: "spotting visual details",
-  spatialReasoning: "arranging objects and shapes", problemSolving: "solving puzzles or challenges",
-  strategy: "planning approaches", decisions: "making choices that affect outcomes",
-  time: "managing time", narrative: "following a story", customisation: "customising creations or characters",
-  exploration: "exploring and discovering places", cooperation: "working together",
-  education: "practising a subject or skill", rhythm: "timing actions to cues",
-  resources: "managing resources", imaginativePlay: "imaginative play",
-  sandbox: "setting their own goals", crafting: "crafting items", building: "building creations",
+  creativity: "creative design", observation: "spotting visual details",
+  spatialReasoning: "arranging shapes and objects", problemSolving: "solving puzzles or challenges",
+  strategy: "strategy and planning", decisions: "choices that affect outcomes",
+  time: "time management", narrative: "story-driven gameplay", customisation: "customisation",
+  exploration: "exploration", cooperation: "cooperative play",
+  education: "practising a subject or skill", rhythm: "rhythm-based activities",
+  resources: "resource management", imaginativePlay: "imaginative play",
+  sandbox: "open-ended gameplay", crafting: "crafting", building: "building",
   relaxing: "relaxing play",
 };
+
+// Narrow, descriptive phrases only. Do not infer benefits or safety from marketing copy.
+// Require positive wording within a clause; ignore negated or hypothetical descriptions.
+function gameplayDescription(game: SteamGameMetadata) {
+  const clauses = [game.shortDescription, game.aboutTheGame, game.detailedDescription]
+    .flatMap(value => formatSteamDescription(value).split(/[.!?;\n]+/))
+    .filter(clause => !/\b(?:no|not|never|without|cannot|can't|could|might|may|whether)\b/i.test(clause));
+  const matches = (pattern: RegExp) => clauses.some(clause => pattern.test(clause));
+  const physics = matches(/\bphysics[- ](?:based|driven)\b|\bphysics sandbox\b/i);
+  const sandbox = matches(/\bsandbox\b/i);
+  const building = matches(/\b(?:build|building|construct|construction)\b/i);
+  const destruction = matches(/\b(?:destroy|destruction|destructible)\b/i);
+  const openWorld = matches(/\bopen[- ]world\b/i);
+  const exploration = matches(/\b(?:explore|exploration)\b/i);
+  const driving = matches(/\b(?:drive vehicles|drive cars|driving|vehicle driving)\b/i);
+  const puzzle = matches(/\b(?:solve|solving) (?:[\w-]+ ){0,3}puzzles\b|\bphysics[- ]based puzzles\b/i);
+  const farming = matches(/\b(?:grow crops|plant crops|tend (?:your|a) farm|farming)\b/i);
+  const focus = [building && "building", destruction && "destruction", sandbox && "open-ended experimentation", exploration && "exploration", driving && "driving", puzzle && "puzzle-solving", farming && "farming"].filter((item): item is string => Boolean(item));
+  const kind = sandbox ? (physics ? "physics-based sandbox game" : "sandbox game") : openWorld ? "open-world game" : null;
+  return { kind, focus: focus.slice(0, 3) };
+}
 const concerns: Partial<Record<Category, string>> = {
   violence: "violence", graphicViolence: "graphic violence or gore", strongLanguage: "strong language",
   sexualContent: "sexual content or nudity", substances: "drug or alcohol content", horror: "frightening content",
@@ -35,14 +57,43 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
   const modes = steamGameModes(game);
   const localCoop = modes.some(({ id }) => id === "localcoop" || id === "shared/splitscreencoop");
   const selected = direct.filter(({ id }) => !(localCoop && id === "cooperation")).slice(0, 3);
-  const genre = (game.genres ?? []).map(({ name }) => name.trim()).filter(name => /^(action|adventure|casual|racing|simulation|sports|strategy|rpg)$/i.test(name)).slice(0, 2);
-  const genreText = genre.length ? " Steam lists it under " + join(genre) + "." : "";
-  let gameplay = selected.length ? title + " offers opportunities for " + join(selected.map(({ id }) => activities[id])) + "."
-    : title + " is listed on Steam." + genreText;
+  const described = gameplayDescription(game);
+  const genre = (game.genres ?? []).map(({ name }) => name.trim().toLowerCase()).filter(name => /^(action|adventure|casual|racing|simulation|sports|strategy|rpg)$/.test(name)).slice(0, 2);
+  const genreName = genre.map(name => name === "rpg" ? "role-playing" : name).join(" and ");
+  const kind = described.kind ?? (genreName ? genreName + " game" : null);
+  const selectedLabels = selected.map(({ id }) => activities[id]);
+  let gameplay: string;
+  if (described.focus.length) {
+    const article = kind && /^[aeiou]/i.test(kind) ? "an" : "a";
+    gameplay = kind ? title + " is " + article + " " + kind + " featuring " + join(described.focus) + "."
+      : title + " features " + join(described.focus) + ".";
+    const extra = selected.filter(({ id }) =>
+      !((id === "building" || id === "creativity") && described.focus.includes("building")) &&
+      !(id === "sandbox" && described.kind?.includes("sandbox")) &&
+      !(id === "exploration" && described.focus.includes("exploration")) &&
+      !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
+      id !== "cooperation").slice(0, 2);
+    if (extra.length) gameplay += " It also features " + join(extra.map(({ id }) => activities[id])) + ".";
+  } else if (selected.length) {
+    gameplay = title + " features " + join(selectedLabels) + ".";
+  } else if (kind) {
+    gameplay = title + " is " + (/^[aeiou]/i.test(kind) ? "an" : "a") + " " + kind + ".";
+  } else {
+    gameplay = "Available gameplay information for " + title + " is limited.";
+  }
+  const solo = modes.some(({ id }) => id === "singleplayer");
+  const multi = modes.some(({ id }) => ["multiplayer", "onlinepvp", "onlinecoop", "onlinemultiplayer", "pvp"].includes(id));
   if (localCoop) gameplay += " Local cooperative play lets players work together.";
-  else if (modes.some(({ id }) => id === "singleplayer")) gameplay += " Single-player mode is listed.";
-  if (tagged.length && selected.length < 2) gameplay += " Community tags suggest " + join(tagged.slice(0, 2).map(({ id }) => activities[id])) + ".";
-  if (!selected.length && !tagged.length && !localCoop) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
+  else if (solo && multi) gameplay += " Players can play independently or with others.";
+  else if (solo) gameplay += " Single-player play is supported.";
+  const extraTags = tagged.filter(({ id }) =>
+    !(id === "sandbox" && described.kind?.includes("sandbox")) &&
+    !(id === "building" && described.focus.includes("building")) &&
+    !(id === "exploration" && described.focus.includes("exploration")) &&
+    !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
+    !(id === "cooperation" && localCoop));
+  if (extraTags.length && selected.length < 2 && !described.focus.length) gameplay += " Community tags suggest " + join(extraTags.slice(0, 2).map(({ id }) => activities[id])) + ".";
+  if (!selected.length && !tagged.length && !described.focus.length && !localCoop) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
 
   const coverage = reportCoverage(game, sources);
   const safety = assessment.categories.filter(({ category }) => isSafetyCategory(category));
@@ -53,7 +104,9 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
   const potential = names("potential_concern");
   const sentences: string[] = [];
   if (significant.length) sentences.push("Significant concerns include " + join(significant.slice(0, 5)) + ".");
-  if (potential.length) sentences.push("Parents should consider potential concerns around " + join(potential.slice(0, significant.length ? 3 : 5)) + ".");
+  if (potential.length === 1 && potential[0] === "player-created content") sentences.push("Player-created content is a potential concern. Community content may differ from the base game.");
+  else if (potential.length) sentences.push("Parents should consider potential concerns around " + join(potential.slice(0, significant.length ? 3 : 5)) + ".");
+  if (potential.length > 1 && potential.includes("player-created content")) sentences.push("Community content may differ from the base game.");
   const unresolved = safety.some(finding => ["insufficient_information", "information_unavailable"].includes(reportFinding(finding, coverage).state));
   const limited = options.incomplete || options.stale || unresolved || !sources.appdetails || !sources.getItems;
   const classifications = reportClassifications(game, sources.appdetails && sources.getItems && !options.stale);
