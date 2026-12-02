@@ -49,7 +49,7 @@ export const newsArticles: NewsArticle[] = [
     "height": 706
   },
   "capsule": {
-    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1167630/capsule_616x353_2x.jpg",
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1167630/233885385b96704c99e061a13c812f0a04702aae/capsule_616x353.jpg",
     "alt": "Teardown Steam main capsule artwork"
   },
   "imageAlt": "Teardown title artwork fallback",
