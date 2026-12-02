@@ -51,6 +51,8 @@ export function subscribeAnalytics(callback: () => void) {
 }
 
 type Events = {
+  game_alternatives_impression: { source_app_id: number; count: number };
+  game_alternative_clicked: { source_app_id: number; destination_app_id: number; position: number };
   compare_opened: { source: "navigation" | "report" | "direct" };
   compare_game_selected: { steam_app_id: number; slot: number };
   compare_completed: { game1: number; game2: number };

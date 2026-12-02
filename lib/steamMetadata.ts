@@ -21,6 +21,7 @@ export type SteamGameMetadata = {
   isFree?: boolean;
   headerImage: string | null;
   capsuleImage: string | null;
+  mainCapsuleImage?: string | null;
   shortDescription: string | null;
   aboutTheGame?: string | null;
   detailedDescription?: string | null;
@@ -264,6 +265,11 @@ export function normalizeSteamMetadata(appId: number, detailsRaw: unknown, brows
   const browseFeatures = Array.isArray(browseCategories?.feature_categoryids) ? browseCategories.feature_categoryids : [];
   const multiplayer = categories?.filter(({ name }) => /multi.player|co.op|pvp/i.test(name));
   const names = localizedTags(tagsRaw);
+  const assets = object(item?.assets);
+  const main = string(assets?.main_capsule);
+  const assetFormat = string(assets?.asset_url_format);
+  const mainCapsuleImage = main && assetFormat && assetFormat.includes('${FILENAME}')
+    ? steamArtworkUrl(assetFormat.replace('${FILENAME}', main)) ?? null : null;
   return {
     appId,
     title: string(details?.name) ?? string(item?.name),
@@ -271,6 +277,7 @@ export function normalizeSteamMetadata(appId: number, detailsRaw: unknown, brows
     isFree: typeof details?.is_free === "boolean" ? details.is_free : undefined,
     headerImage: string(details?.header_image),
     capsuleImage: string(details?.capsule_image),
+    mainCapsuleImage,
     shortDescription: string(details?.short_description) ?? string(object(item?.basic_info)?.short_description),
     aboutTheGame: string(details?.about_the_game),
     detailedDescription: string(details?.detailed_description),
