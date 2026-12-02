@@ -1,3 +1,4 @@
+import { parentalSummary } from "@/lib/parentalSummary";
 import { steamArtworkUrl } from "@/lib/gameSearch";
 import Image from "next/image";
 import Link from "next/link";
@@ -71,6 +72,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   game: SteamGameMetadata & { title: string }; assessment: SteamAssessment; incomplete: boolean;
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
+  const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt) });
   const coverage = reportCoverage(game, sources);
   const overview = reportOverviewStatus(assessment.categories, coverage);
   const features = positiveGameplayFeatures(assessment.categories);
@@ -115,8 +117,8 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           <h2 id="overall-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">Overall assessment</h2>
           <ReportStatus state={overview.status} label={overview.label} />
         </div>
-        <p className="mt-4 max-w-3xl text-lg font-bold">{assessment.overallGuidance}</p>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#f1e6f6] sm:text-base">{assessment.summary}</p>
+        <p className="mt-4 max-w-3xl text-lg font-bold">{summary.gameplay}</p>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#f1e6f6] sm:text-base">{summary.parental}</p>
         <div className={`flex flex-col gap-4 md:flex-row md:items-end ${overview.concerns.length > 0 ? "mt-5 border-t border-white/20 pt-4" : "mt-4"}`}>
           {overview.concerns.length > 0 && <div className="min-w-0">
             <h3 className="mb-2 text-sm font-bold">Key concerns</h3>
