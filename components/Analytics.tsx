@@ -23,7 +23,7 @@ function AnalyticsConsentBanner() {
   const preference = useSyncExternalStore(subscribeAnalytics, analyticsPreference, () => "unavailable" as const);
   if (preference !== "unselected") return null;
 
-  const buttonClass = "min-h-11 flex-1 rounded-xl border border-ps-heading bg-ps-panel px-4 py-2 text-sm font-bold text-ps-heading transition-colors hover:bg-ps-chip focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent sm:flex-none";
+  const buttonClass = "min-h-11 flex-1 rounded-xl border px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent sm:flex-none";
 
   return (
     <aside
@@ -39,8 +39,8 @@ function AnalyticsConsentBanner() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2 sm:shrink-0">
-          <button type="button" className={buttonClass} onClick={() => setAnalyticsAllowed(true)}>Accept analytics</button>
-          <button type="button" className={buttonClass} onClick={() => setAnalyticsAllowed(false)}>Decline</button>
+          <button type="button" className={`${buttonClass} border-ps-heading bg-ps-panel text-ps-heading hover:bg-ps-chip`} onClick={() => setAnalyticsAllowed(false)}>Decline</button>
+          <button type="button" className={`${buttonClass} border-[#563569] bg-white text-[#563569] hover:bg-[#f2e5fa] [[data-theme=dark]_&]:border-white`} onClick={() => setAnalyticsAllowed(true)}>Accept analytics</button>
         </div>
       </div>
     </aside>
