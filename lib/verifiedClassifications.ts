@@ -25,6 +25,24 @@ export type VerifiedClassification = {
 // Curated independently of the Steam cache. Each App ID and edition scope is reviewed by hand.
 export const verifiedClassifications: readonly VerifiedClassification[] = [
   {
+    appId: 1167630,
+    region: "North America",
+    authority: "ESRB",
+    authorityId: "esrb",
+    rating: "T",
+    consumerAdvice: "Drug Reference, Fantasy Violence, Mild Language",
+    sourceUrl: "https://www.esrb.org/ratings/39588/teardown/",
+    kind: "authority",
+    method: "ESRB published rating record",
+    verifiedAt: "2026-12-02",
+    reference: "39588",
+    platform: "PlayStation 5, Xbox Series",
+    applicability: {
+      status: "unconfirmed",
+      reason: "The ESRB record explicitly lists PlayStation 5 and Xbox Series; applicability to the Steam PC edition is unconfirmed.",
+    },
+  },
+  {
     appId: 1623730,
     region: "Australia",
     authority: "Australian Classification",
