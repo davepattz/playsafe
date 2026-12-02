@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ReportProps): Promise<Metadat
   const path = gameReportPath(game.appId, game.title);
   if (String(game.appId) !== appId || slug !== gameSlug(game.title)) permanentRedirect(path);
   const title = `Is ${game.title} safe for kids? | PlaySafe.games`;
-  const description = reportSearchDescription(game.title);
+  const description = reportSearchDescription(game, report.assessment, report.sources, { incomplete: report.incomplete, stale: Boolean(report.staleRetrievedAt) });
   const url = new URL(path, SITE_URL).href;
   const image = steamArtworkUrl(game.headerImage) ?? `${SITE_URL}/social-card.png`;
   return {
