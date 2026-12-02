@@ -39,6 +39,75 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-teardown-safe-for-kids",
+  "safetyReportUrl": "/games/1167630/teardown",
+  "title": "Is Teardown Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-12-02",
+  "image": {
+    "src": "/blog/teardown-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1167630/capsule_616x353_2x.jpg",
+    "alt": "Teardown Steam main capsule artwork"
+  },
+  "imageAlt": "Teardown title artwork fallback",
+  "openingSentence": "Teardown combines creative physics-based puzzles with spectacular destruction. Its blocky environments may appeal to children who enjoy sandbox games, but the heist-focused campaign and online features deserve a closer look. So, is Teardown suitable for children?",
+  "seoDescription": "Is Teardown safe for kids? Explore its age ratings, destruction, criminal themes, multiplayer, mods and PlaySafe's recommendation for parents.",
+  "sections": [
+    {
+      "body": "Developed by Tuxedo Labs, Teardown reached full release on Steam on 21 April 2022. This guide focuses on the PC version and distinguishes available Steam evidence from console classifications."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4AfSSvmWkxY"
+    },
+    {
+      "heading": "Exploring the World of Teardown",
+      "body": "Players manipulate destructible voxel environments to solve challenges, while sandbox mode lets them experiment freely. The campaign revolves around heists and demolition jobs, rather than simply building structures.\n\nSee the [official Steam listing](https://store.steampowered.com/app/1167630/Teardown/) for the current game features."
+    },
+    {
+      "heading": "Is Teardown Safe for Children?",
+      "body": "The [ESRB classification](https://www.esrb.org/ratings/39588/teardown/) is Teen (13+) for PlayStation 5 and Xbox Series, with Drug Reference, Fantasy Violence and Mild Language. Its applicability to Steam is unconfirmed.\n\nThe [PlaySafe Steam report](/games/1167630/teardown) identifies violence and mature themes from regional Steam rating advice. These are not equivalent to an independently confirmed official PC classification."
+    },
+    {
+      "heading": "Violence and Mature Themes",
+      "body": "Destruction is central to the experience. The Steam campaign description includes theft and insurance fraud, alongside destructive tasks and hostile robots. Parents should consider the context of these activities, even where the visuals are stylised.\n\nThe console ESRB record also describes drug references and mild language. These are useful points to investigate, but the console record alone does not establish those findings for Steam."
+    },
+    {
+      "heading": "Online Safety and Multiplayer",
+      "body": "Steam lists online competitive and cooperative play. Sessions support up to 12 players, including public lobbies and private sessions. Parents can start with solo play or private sessions with trusted friends and review available communication settings."
+    },
+    {
+      "heading": "User-Generated Content and Modifications",
+      "body": "Steam Workshop and the level editor allow community-created maps, tools and game modes. Mods can offer creative opportunities, but their content may differ considerably from the original game. Review individual mods before allowing children to use them."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "Teardown is a paid game with separately sold downloadable expansions. Check the current store listing and manage purchase permissions through Steam Families. Paid expansions alone do not establish the presence of loot boxes or gambling."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "The physics sandbox provides opportunities for experimentation, spatial reasoning and creative problem-solving. The level editor supports making custom environments, and cooperative sessions can encourage teamwork. These are gameplay opportunities, not proven educational outcomes."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "Try the game together before allowing independent play. Consider whether your child understands the distinction between fictional destruction and real-world behaviour. Review campaign themes, public multiplayer and installed mods separately; sandbox mode is not a guarantee of age-appropriate content."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "parental-consideration",
+        "summary": "Teardown is better suited to older children and teenagers, with parental consideration of its destructive gameplay, criminal themes and online features."
+      },
+      "body": "Its creative sandbox can be engaging, but the campaign and community content warrant review. Start with supervised solo gameplay, check applicable local classifications and decide based on your child's maturity.\n\nThis editorial recommendation is separate from official age classifications and the automated Steam report.",
+      "storeUrl": "https://store.steampowered.com/app/1167630/Teardown/"
+    }
+  ]
+},
+  {
     slug: "is-palworld-safe-for-kids",
     safetyReportUrl: "/games/1623730/palworld",
     title: "Is Palworld Safe for Kids? Our Parent's Guide and Review",
