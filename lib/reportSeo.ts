@@ -1,3 +1,6 @@
+import { parentalSummary } from "./parentalSummary.ts";
+import type { SteamGameMetadata } from "./steamMetadata";
+import type { AssessmentSources } from "./reportPresentation";
 import type { SteamAssessment } from "./assessmentEngine";
 import type { MetadataSnapshot } from "./metadataCache";
 import { isSafetyCategory } from "./assessmentRules.ts";
@@ -27,8 +30,8 @@ export function isIndexableReport(snapshot: MetadataSnapshot, assessment: SteamA
   return direct.length >= 2 || (direct.length === 1 && assessment.officialClassifications.length > 0);
 }
 
-export function reportSearchDescription(title: string) {
-  return `Considering ${title} for your child? This parents guide covers available age classifications, content concerns, online play and spending on Steam.`;
+export function reportSearchDescription(game: SteamGameMetadata, assessment: SteamAssessment, sources: AssessmentSources, options: { incomplete?: boolean; stale?: boolean } = {}) {
+  return parentalSummary(game, assessment, sources, options).description;
 }
 
 export function recentReportCards(snapshots: MetadataSnapshot[], now: number) {

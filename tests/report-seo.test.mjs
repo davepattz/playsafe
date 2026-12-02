@@ -41,7 +41,7 @@ test("reports need fresh, complete source coverage and informative direct eviden
   assert.equal(eligible({ ...snapshot, metadata: { ...snapshot.metadata, comingSoon: true } }), false);
   assert.equal(eligible({ ...snapshot, metadata: { ...snapshot.metadata, classifications: null,
     tags: [{ id: 1667 }, { id: 1664 }] } }), false);
-  assert.match(reportSearchDescription("Test Game"), /Test Game.*parents guide/);
+  assert.match(reportSearchDescription(snapshot.metadata, assessSteamGame(snapshot.metadata, date), sources), /Test Game:.*violence/i);
 });
 
 test("crawler, unknown direct, preview and prefetch requests are cache-only", () => {
