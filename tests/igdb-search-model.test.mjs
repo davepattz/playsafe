@@ -5,7 +5,7 @@ const fixture=(id,name,game_type=0)=>({id,name,game_type,platforms:[{id:130,name
 test("query cannot inject APICalypse clauses",()=>{
  const body=igdbSearchBody('Zelda"; limit 500; where id > 0;');
  assert.equal(body.split(";").length,4);
- assert.match(body,/limit 20;$/);
+ assert.match(body,/limit 50;$/);
  assert.equal(igdbSearchBody("!"),null);
 });
 test("rank exact titles and exclude ancillary and unknown types",()=>{

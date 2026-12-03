@@ -1,3 +1,4 @@
+import { searchCombinedGames } from "@/lib/combinedSearch";
 import { searchIgdbGames } from "@/lib/igdbSearch";
 import { timingSafeEqual } from "node:crypto";
 import { inspectIgdbSteamGame } from "@/lib/igdbMetadata";
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {
     const params = new URL(request.url).searchParams;
+    const combined = params.get("combined");
+    if (combined !== null) return Response.json(await searchCombinedGames(combined), { headers });
     const search = params.get("search");
     if (search !== null) {
       return Response.json({ provider: "IGDB", suggestions: await searchIgdbGames(search) }, { headers });
