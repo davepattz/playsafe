@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { cachedIgdbReportRatings } from "../lib/igdbReportRatings.ts";
+import { reportClassifications } from "../lib/reportClassifications.ts";
+const now = Date.parse("2026-12-04T00:00:00Z");
+const mapping = {app_id:1167630,igdb_id:122666,status:"matched",expires_at:"2027-01-02T00:00:00Z"};
+const record = {id:158038,authority:"ESRB",organizationId:1,rating:"T",descriptors:[{id:9,description:"Fantasy Violence"}],source:"IGDB",applicability:"unconfirmed"};
+const row = {igdb_id:122666,retrieved_at:"2026-12-03T00:00:00Z",expires_at:"2026-12-10T00:00:00Z",metadata:{id:122666,url:"https://www.igdb.com/games/teardown",age_ratings:[158038],playsafe_rating_snapshot:{ids:[158038],records:[record],retrievedAt:"2026-12-03T01:00:00Z",expiresAt:"2026-12-10T00:00:00Z"}}};
+test("cached ratings require exact fresh mapping and complete snapshot",()=>{
+ const ratings=cachedIgdbReportRatings(1167630,mapping,row,now);
+ assert.equal(ratings.length,1);
+ assert.equal(ratings[0].authorityId,"esrb");
+ assert.deepEqual(cachedIgdbReportRatings(552100,mapping,row,now),[]);
+ assert.deepEqual(cachedIgdbReportRatings(1167630,mapping,row,Date.parse("2026-12-11")),[]);
+ assert.deepEqual(cachedIgdbReportRatings(1167630,mapping,{...row,metadata:{...row.metadata,age_ratings:[158038,99]}},now),[]);
+});
+test("IGDB matching ratings attach source without promoting or changing Steam advice",()=>{
+ const ratings=cachedIgdbReportRatings(1167630,mapping,row,now);
+ const game={appId:1167630,reportedClassifications:[{authority:"esrb",rating:"T",descriptors:null,generated:false}]};
+ const report=reportClassifications(game,true,[],{},ratings);
+ assert.equal(report.official.length,1);
+ assert.equal(report.official[0].igdb.length,1);
+ assert.equal(report.official[0].descriptors,null);
+ assert.equal(report.official[0].preferred,false);
+ const related=reportClassifications({...game,reportedClassifications:[]},true,[],{},ratings);
+ assert.equal(related.related.length,1);
+ assert.equal(related.official.length,0);
+ const conflict=reportClassifications({...game,reportedClassifications:[{authority:"esrb",rating:"M",descriptors:null,generated:false}]},true,[],{},ratings);
+ assert.equal(conflict.conflicts.length,1);
+ assert.match(conflict.conflicts[0].explanation,/unconfirmed/);
+});

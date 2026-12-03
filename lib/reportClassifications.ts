@@ -1,3 +1,4 @@
+import type { IgdbReportRating } from "./igdbReportRatings";
 import type { SteamClassification, SteamGameMetadata } from "./steamMetadata";
 import { australianRatingLabel } from "./reportPresentation.ts";
 import { verifiedClassifications } from "./verifiedClassifications.ts";
@@ -21,6 +22,7 @@ export type ClassificationCard = {
   steam: SteamEvidence[];
   external: ExternalEvidence[];
   preferred: boolean;
+  igdb?: IgdbReportRating[];
 };
 
 const unspecifiedRegion = "Country or region unspecified";
@@ -32,6 +34,7 @@ export function reportClassifications(
   sourcesAvailable: boolean,
   records: readonly VerifiedClassification[] = verifiedClassifications,
   edition: SteamEdition = {},
+  igdbRatings: readonly IgdbReportRating[] = [],
 ) {
   const { steam, external } = classificationEvidence(game, records, edition);
   const cards = new Map<string, ClassificationCard>();
@@ -73,6 +76,19 @@ export function reportClassifications(
     });
   }
 
+  // Only merge matching region/rating tiles; preserve all IGDB provenance separately.
+  for (const rating of igdbRatings) {
+    const label = rating.authorityId === "acb" ? australianRatingLabel(rating.rating) : rating.rating;
+    const key = JSON.stringify([rating.region, ratingKey(label)]);
+    const existing = cards.get(key);
+    if (existing) {
+      cards.set(key, { ...existing, igdb: [...(existing.igdb ?? []), rating] });
+    } else {
+      cards.set(key, { key, system: rating.authorityId, authorityId: rating.authorityId, region: rating.region,
+        authority: rating.authority, sourceIdentifier: null, rating: label, descriptors: null, englishDescriptors: null,
+        group: "related", steam: [], external: [], preferred: false, igdb: [rating] });
+    }
+  }
   const sorted = [...cards.values()].sort((a, b) =>
     a.region.localeCompare(b.region, "en") || Number(b.preferred) - Number(a.preferred) || a.key.localeCompare(b.key, "en"));
   const conflicts = [...new Set(sorted.map(({ region }) => region))].flatMap((region) => {

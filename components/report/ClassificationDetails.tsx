@@ -49,6 +49,12 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
           {applies ? " confirms applicability to this Steam edition." : " covers a specific platform or version. Applicability to this report is unconfirmed."}
         </p>}
     </div>)}
+    {card.igdb?.map(record => <div key={record.id} className="mt-2 space-y-1">
+      <p><a className="underline underline-offset-2" href={record.sourceUrl}>Rating reported by IGDB</a> ({record.authority})</p>
+      {record.descriptors.length ? <p className="whitespace-pre-line">{record.descriptors.join("\\n").replaceAll("\\n", "\n")}</p> : <p>No content descriptors supplied by IGDB.</p>}
+      <p>Applicability to this Steam edition is unconfirmed. Not independently verified by PlaySafe.</p>
+      <p>Retrieved <time dateTime={record.retrievedAt}>{formatDate(record.retrievedAt)}</time>.</p>
+    </div>)}
     {[...additionalSources.values()].map(({ entry, group }) => <div key={JSON.stringify([group, entry.authority, entry.descriptors])}>
       <p><a className="underline underline-offset-2" href={storeUrl}>{steamLabels[group]}</a> ({entry.authority})</p>
       {entry.descriptors && <p className="whitespace-pre-line">{entry.descriptors}</p>}
