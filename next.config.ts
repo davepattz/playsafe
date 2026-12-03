@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
   async redirects() {
-    return [{ source: "/news/:path*", destination: "/blog/:path*", permanent: true }];
+    return [
+      { source: "/catalogue", destination: "/", permanent: true },
+      { source: "/news/:path*", destination: "/blog/:path*", permanent: true },
+    ];
   },
   async headers() {
     return [{

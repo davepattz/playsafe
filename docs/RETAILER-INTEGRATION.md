@@ -12,6 +12,10 @@
 
 Maintain the approved HTTPS origins and retailer configuration in `lib/retailers.ts`. Recheck search behavior for punctuation, editions and titles that produce no results before enabling a retailer. Add only authorised retailers. Search links open in a separate tab. Report generation makes no requests to retailers.
 
+## Monetisation control
+
+The server-side `MONETISATION_ENABLED` flag defaults to false and disables the donation heart. Legacy sponsored banners have been retired permanently. Preview and staging always remain disabled. Standard retailer links are unaffected. Future affiliate link generation must also require this flag in addition to per-retailer approval and commercial data-provider permission.
+
 ## Enabling affiliate links in the future
 
 1. Obtain approval from each retailer’s affiliate programme and verify its documented search and deep-link formats, destinations, disclosure requirements and regional terms.
@@ -20,7 +24,7 @@ Maintain the approved HTTPS origins and retailer configuration in `lib/retailers
 4. Add `rel="sponsored noopener noreferrer"` to active affiliate links. When affiliate offers are present, display “PlaySafe may earn a commission from qualifying purchases. This does not influence our safety assessments.” Update About, FAQ, Privacy and Terms for the actual arrangement.
 5. Extend the consent-controlled analytics types as needed for `affiliate_link_clicked`, `compare_prices_opened` and `retailer_country_changed`. Outbound clicks measure navigation, and purchase reporting requires a separate verified outcome.
 
-The launch emits only standard retailer search links. Its analytics use the existing opt-in and send a Steam App ID for panel opens, plus retailer name, link type and affiliate status for outbound clicks. `steam_store_clicked` replaces the previous `steam_store_click` event name for reports.
+The current site emits only standard retailer search links. Its analytics use the existing opt-in and send a Steam App ID for panel opens, plus retailer name, link type and affiliate status for outbound clicks. `steam_store_clicked` replaces the previous `steam_store_click` event name for reports.
 
 ## Price comparison
 
