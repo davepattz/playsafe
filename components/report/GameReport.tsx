@@ -1,3 +1,4 @@
+import { REPORT_EVIDENCE_POLICY_VERSION, SUPPLEMENTARY_IGDB_NOTICE } from "@/lib/reportEvidencePolicy";
 import { supplementaryContentEvidence } from "@/lib/igdbContentEvidence";
 import { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { IgdbGameplayContext } from "@/lib/igdbGameplayContext";
@@ -189,6 +190,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <ReportSection id="transparency" title="How this report works">
         <p className="mb-2 text-sm text-ps-muted">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
         <p className="mb-2 text-sm text-ps-muted">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
+        {(igdbRatings.length > 0 || summary.igdbGameplayUsed || features.some(feature => feature.supplementary)) && <p className="mb-2 text-sm text-ps-muted">{SUPPLEMENTARY_IGDB_NOTICE} Evidence policy {REPORT_EVIDENCE_POLICY_VERSION}. Data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>.</p>
         <p className="mb-3 text-sm text-ps-muted">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
         <Link href="/methodology" className="font-bold text-ps-accent underline underline-offset-4">Read the assessment methodology</Link>
       </ReportSection>
