@@ -23,6 +23,8 @@ export function sharedDatabaseUrl(origin: URL, env: NodeJS.ProcessEnv) {
 }
 
 const functions = {
+  "rpc/v3_igdb_claim_refresh": ["v3_igdb_claim_refresh"],
+  "rpc/v3_igdb_cooldown": ["v3_igdb_cooldown"],
   "rpc/v3_igdb_reserve_request": ["v3_igdb_reserve_request"],
   "rpc/v2_allow_request": ["v2_allow_request", "p_scope", "p_client", "p_global_limit", "p_client_limit"],
   "rpc/v2_save_metadata": ["v2_save_metadata", "p_app_id", "p_region", "p_language", "p_metadata", "p_sources",

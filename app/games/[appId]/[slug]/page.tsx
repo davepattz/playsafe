@@ -1,5 +1,6 @@
 ﻿import { loadAlternatives } from "@/lib/loadAlternatives";
 import { loadIgdbReportRatings } from "@/lib/loadIgdbReportRatings";
+import { refreshIgdbReportRatings } from "@/lib/refreshIgdbReportRatings";
 import { loadReport } from "@/lib/loadReport";
 import type { Metadata } from "next";
 import { after } from "next/server";
@@ -50,6 +51,7 @@ export default async function ReportPage({ params }: ReportProps) {
   const { game } = report;
   if (String(game.appId) !== appId || slug !== gameSlug(game.title)) permanentRedirect(gameReportPath(game.appId, game.title));
   if (report.interactive) after(() => recordReportView(game.appId));
+  if (report.interactive && !report.incomplete && !report.staleRetrievedAt) after(() => refreshIgdbReportRatings(game.appId));
   const { assessment } = report;
   const [alternatives, igdbRatings] = await Promise.all([
     report.incomplete || report.staleRetrievedAt ? [] : loadAlternatives(game.appId),
