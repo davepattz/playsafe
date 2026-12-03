@@ -1,4 +1,5 @@
-﻿import { headers } from "next/headers";
+﻿import { steamPlatformReport } from "@/lib/steamPlatformReport";
+import { headers } from "next/headers";
 import { cache } from "react";
 import { assessSteamGame } from "@/lib/assessmentEngine";
 import { isStagingBuild } from "@/lib/staging";
@@ -34,6 +35,7 @@ export const loadReport = cache(async (value: string) => {
     incomplete: Object.values(snapshot.sources).some((available) => !available),
     classificationSourcesAvailable: snapshot.sources.appdetails && snapshot.sources.getItems && !stale,
     staleRetrievedAt: stale ? snapshot.retrieved_at : undefined,
+    platformReport: steamPlatformReport(snapshot.metadata, assessment, snapshot.sources, { stale }),
     assessment, interactive, indexable: !isStagingBuild() && isIndexableReport(snapshot, assessment),
   } as const;
 });

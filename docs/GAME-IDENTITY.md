@@ -37,3 +37,10 @@ from public.v3_game_identity_links order by checked_at desc limit 20;
 select public.v3_resolve_igdb_identity(552100);
 ```
 On an isolated database, exercise missing, expired, ambiguous, duplicate and changed mappings. Confirm resolver returns conflicts for both sides of a duplicate and that UUIDs remain unchanged. Confirm anonymous/authenticated roles cannot access the table or RPCs. SQL execution and concurrency validation are not performed by the PR author.
+
+
+## V3.6c: platform-neutral report read model
+
+The versioned PlatformReport contract separates subject identity, provider reference, platform/edition, coverage, findings and supplementary evidence. Steam adapter projects existing findings without reassessing or changing severity. loadReport exposes the projection alongside legacy fields; current rendering, routing, comparisons and SEO still use the existing fields. No additional database lookups or provider requests. Internal UUIDs remain optional until a later identity-aware reader; no fabricated IDs. IGDB descriptors can be represented separately by the adapter but are not passed to the new projection by the existing loader yet. The existing public enrichment path remains unchanged.
+
+Unassessed non-Steam subjects have explicit unknown coverage and zero findings. This is a foundation, not a complete console assessment engine. Platform families require more granular release information before public console reports. No migration or feature flag needed. Validate regression tests and Steam parity before expanding search.
