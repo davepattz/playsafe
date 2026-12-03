@@ -52,3 +52,27 @@ test("conflicting regional ratings exclude candidates", () => {
   ] });
   assert.deepEqual(selectGameAlternatives(snapshot(1001), [candidate], now), []);
 });
+
+test("IGDB similarity changes ranking only among eligible candidates", () => {
+  const source = snapshot(1001);
+  const unsafe = snapshot(1004, { developerMatureDisclosure: "Strong violence" });
+  const unrelated = snapshot(1005, { shortDescription: "Race cars", tags: [{ id: 699, name: "Racing" }] });
+  const result = selectGameAlternatives(source, [snapshot(1002), snapshot(1003), unsafe, unrelated], now, new Set([1003,1004,1005]));
+  assert.deepEqual(result.map(item => item.appId), [1003,1002]);
+  assert.equal(result[0].relevanceEvidence.igdbSimilar, true);
+  assert.equal(result[1].relevanceEvidence.igdbSimilar, false);
+});
+test("recommendations explain actual regional rating differences", () => {
+  const source = snapshot(1001, { classifications: [{ authority: "esrb", rating: "M", descriptors: "Strong violence" }] });
+  const result = selectGameAlternatives(source, [snapshot(1002)], now);
+  assert.equal(result.length,1);
+  assert.match(result[0].explanation,/ESRB .*M → E/);
+  assert.match(result[0].explanation,/Fixture 1001/);
+  assert.equal(result[0].relevanceEvidence.ratingComparisons.length,1);
+});
+test("identical ratings do not imply a lower rating", () => {
+  const result = selectGameAlternatives(snapshot(1001),[snapshot(1002)],now);
+  assert.equal(result.length,1);
+  assert.deepEqual(result[0].relevanceEvidence.ratingComparisons,[]);
+  assert.match(result[0].explanation,/comparable concerns/);
+});
