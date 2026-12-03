@@ -2,7 +2,7 @@ import "server-only";
 import { searchGameCatalogue } from "./steamCatalogue";
 import { searchIgdbGames } from "./igdbSearch";
 import { combineSearchResults } from "./combinedSearchModel";
-import { listFreshReportSnapshots } from "./steamPersistentCache";
+import { readPublishedReport } from "./steamPersistentCache";
 import { v2Database, v2DatabaseConfigured } from "./v2Database";
 import { freshMappedIgdbId } from "./igdbAlternativeSimilarity";
 
@@ -20,9 +20,11 @@ export async function searchCombinedGames(query:string) {
   let mappings:unknown[]=[];
   if(v2DatabaseConfigured() && steam.length){
     try{
-      const snapshots=await listFreshReportSnapshots(new Date().toISOString(),{limit:500});
-      const ids=new Set(steam.map(item=>item.appId));
-      for(const snapshot of snapshots) if(ids.has(snapshot.metadata.appId) && !snapshot.metadata.comingSoon) assessed.add(snapshot.metadata.appId);
+      for(const item of steam.slice(0,8)){
+        const snapshot=await readPublishedReport(item.appId);
+        if(snapshot && snapshot.metadata.appId===item.appId && !snapshot.metadata.comingSoon &&
+          Date.parse(snapshot.expires_at)>Date.now() && Object.values(snapshot.sources).every(Boolean)) assessed.add(item.appId);
+      }
     }catch{/* No report availability claim if cache cannot be checked. */}
     if(enabled && igdb.length){
       try{
