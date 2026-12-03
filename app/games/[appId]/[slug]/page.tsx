@@ -1,4 +1,6 @@
-﻿import { loadAlternatives } from "@/lib/loadAlternatives";
+﻿import { headers } from "next/headers";
+import { discoverIgdbAlternatives } from "@/lib/discoverIgdbAlternatives";
+import { loadAlternatives } from "@/lib/loadAlternatives";
 import { loadIgdbReportContext } from "@/lib/loadIgdbReportRatings";
 import { refreshIgdbReportRatings } from "@/lib/refreshIgdbReportRatings";
 import { loadReport } from "@/lib/loadReport";
@@ -51,12 +53,19 @@ export default async function ReportPage({ params }: ReportProps) {
   const { game } = report;
   if (String(game.appId) !== appId || slug !== gameSlug(game.title)) permanentRedirect(gameReportPath(game.appId, game.title));
   if (report.interactive) after(() => recordReportView(game.appId));
-  if (report.interactive && !report.incomplete && !report.staleRetrievedAt) after(() => refreshIgdbReportRatings(game.appId));
+
   const { assessment } = report;
   const [alternatives, igdbContext] = await Promise.all([
     report.incomplete || report.staleRetrievedAt ? [] : loadAlternatives(game.appId),
     loadIgdbReportContext(game.appId),
   ]);
+  if (report.interactive && !report.incomplete && !report.staleRetrievedAt) {
+    const requestHeaders = await headers();
+    after(async () => {
+      await refreshIgdbReportRatings(game.appId);
+      if (alternatives.length < 3) await discoverIgdbAlternatives(game.appId, requestHeaders);
+    });
+  }
   return <SearchSiteLayout><GameReport game={game} assessment={assessment} incomplete={report.incomplete}
     sources={report.sources} alternatives={alternatives} igdbRatings={igdbContext.ratings} igdbGameplay={igdbContext.gameplay}
     classificationSourcesAvailable={report.classificationSourcesAvailable}
