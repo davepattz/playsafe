@@ -64,6 +64,7 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     const ratings = reportClassifications(other, true);
     if (ratings.conflicts.length || !ratings.official.length) continue;
     // Compare only the same official regional system; missing or unknown codes do not count as lower ratings.
+    const ratingImprovements: string[] = [];
     let lowerRating = false;
     let comparableRatings = 0;
     let worse = false;
@@ -74,7 +75,13 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
       for (const match of matches) {
         const rank = ratingRank(match.system, match.rating);
         if (rank < 0 || rank > originalRank) worse = true;
-        else { comparableRatings++; if (rank < originalRank) lowerRating = true; }
+        else {
+          comparableRatings++;
+          if (rank < originalRank) {
+            lowerRating = true;
+            ratingImprovements.push(`${original.system.toUpperCase()} (${original.region}): ${original.rating.toUpperCase()} → ${match.rating.toUpperCase()}`);
+          }
+        }
       }
     }
     if (worse || !comparableRatings) continue;
@@ -86,18 +93,30 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     const hasConcerns = sourceFindings.some(item => severity(item.state) > 0);
     // A missing finding alone cannot establish a safety improvement. Require a lower comparable official rating
     // or an explicit reduction from significant to potential supported by direct evidence.
-    const supportedReduction = reduction.some(item => item.state === "significant_concern" && otherFindings.some(other => other.category === item.category && other.state === "potential_concern" && other.dataCoverage === "direct_evidence"));
+    const supportedReductions = reduction.filter(item => item.state === "significant_concern" && otherFindings.some(other => other.category === item.category && other.state === "potential_concern" && other.dataCoverage === "direct_evidence"));
+    const supportedReduction = supportedReductions.length > 0;
     if (hasConcerns && !lowerRating && !supportedReduction) continue;
     const gameplay = sharedFeatures.map(({ label }) => label.toLowerCase()).slice(0, 3);
+    const similar = similarAppIds.has(other.appId);
+    const ratingComparisons = [...new Set(ratingImprovements)].slice(0, 2);
+    const concernComparisons = supportedReductions.map(item => item.label).slice(0, 2);
     const explanation = [
-      gameplay.length ? "Shared gameplay features: " + gameplay.join(", ") + "." : "Shared Steam gameplay tags: " + sharedTags.slice(0, 3).join(", ") + ".",
-      lowerRating ? "A lower official rating is reported in a comparable region." : supportedReduction ? "The available assessment flags a lower level of concern in a shared content category." : "Available assessments flag comparable concerns.",
+      gameplay.length ? `Like ${game.title}, this game offers ${gameplay.join(", ")}.` : `Shares Steam gameplay tags with ${game.title}: ${sharedTags.slice(0, 3).join(", ")}.`,
+      lowerRating ? `A lower official rating is reported: ${ratingComparisons.join("; ")}.` : supportedReduction ? `The available assessment flags a lower level of concern for ${concernComparisons.join(", ").toLowerCase()}.` : "Available assessments flag comparable concerns.",
     ].join(" ");
+    const relevanceEvidence = {
+      sharedGameplay: gameplay,
+      sharedTags: sharedTags.slice(0, 3),
+      sharedGenres: sharedGenres.slice(0, 3),
+      igdbSimilar: similar,
+      ratingComparisons,
+      concernComparisons,
+    };
     results.push({ appId: other.appId, title: other.title, artwork, href: gameReportPath(other.appId, other.title),
-      explanation, features: positiveGameplayFeatures(otherAssessment.categories).filter(({ evidence }) => evidence.some(item => !item.exclusionReason)).slice(0, 3),
-      relevance: sharedTags.length * 3 + sharedFeatures.length * 4 + sharedGenres.length + Math.min(sharedModes.length, 2) + (similarAppIds.has(other.appId) ? 3 : 0),
+      explanation, relevanceEvidence, features: positiveGameplayFeatures(otherAssessment.categories).filter(({ evidence }) => evidence.some(item => !item.exclusionReason)).slice(0, 3),
+      relevance: Math.min(sharedTags.length, 5) * 3 + Math.min(sharedFeatures.length, 5) * 5 + Math.min(sharedGenres.length, 3) + Math.min(sharedModes.length, 2) + (similar ? 3 : 0),
       expiresAt: Date.parse(candidate.expires_at) });
   }
   return results.sort((a, b) => b.relevance - a.relevance || a.appId - b.appId).slice(0, 3)
-    .map(item => ({ appId: item.appId, title: item.title, artwork: item.artwork, href: item.href, explanation: item.explanation, features: item.features, expiresAt: item.expiresAt }));
+    .map(item => ({ appId: item.appId, title: item.title, artwork: item.artwork, href: item.href, explanation: item.explanation, relevanceEvidence: item.relevanceEvidence, features: item.features, expiresAt: item.expiresAt }));
 }
