@@ -1,3 +1,4 @@
+import { searchIgdbGames } from "@/lib/igdbSearch";
 import { timingSafeEqual } from "node:crypto";
 import { inspectIgdbSteamGame } from "@/lib/igdbMetadata";
 import { parseSteamAppId } from "@/lib/gameSearch";
@@ -19,7 +20,12 @@ export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {
-    const raw = new URL(request.url).searchParams.get("appId");
+    const params = new URL(request.url).searchParams;
+    const search = params.get("search");
+    if (search !== null) {
+      return Response.json({ provider: "IGDB", suggestions: await searchIgdbGames(search) }, { headers });
+    }
+    const raw = params.get("appId");
     if (raw !== null) {
       const appId = parseSteamAppId(raw);
       if (appId === null) return Response.json({ error: "invalid_app_id" }, { status: 400, headers });
