@@ -2,7 +2,7 @@ import "server-only";
 import { v2Database } from "./v2Database";
 import { monetisationEnabled } from "./monetisation.ts";
 
-type Endpoint = "games" | "external_games" | "external_game_sources";
+type Endpoint = "games" | "external_games" | "external_game_sources" | "age_ratings";
 type Token = { value: string; expiresAt: number };
 export class IgdbError extends Error {
   constructor(public readonly code: "disabled" | "configuration" | "authentication" | "rate_limit" | "upstream" | "invalid_response" | "busy") {
@@ -62,7 +62,7 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
 
   async function query(endpoint: Endpoint, body: string): Promise<unknown[]> {
     credentials();
-    if (!["games", "external_games", "external_game_sources"].includes(endpoint)) throw new IgdbError("configuration");
+    if (!["games", "external_games", "external_game_sources", "age_ratings"].includes(endpoint)) throw new IgdbError("configuration");
     if (queued >= 4) throw new IgdbError("busy");
     queued++;
     const run = tail.then(async () => {

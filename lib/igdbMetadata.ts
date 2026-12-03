@@ -1,11 +1,12 @@
 import "server-only";
+import { normalizeIgdbRatings } from "./igdbRatings";
 import { igdb, IgdbError } from "./igdbClient";
 import { matchSteamExternalRows, positiveId } from "./igdbMapping";
 import { v2Database, v2DatabaseConfigured } from "./v2Database";
 
 type MappingRow = { app_id: number; status: "matched" | "not_found" | "ambiguous"; igdb_id: number | null; retrieved_at: string; expires_at: string };
 type MetadataRow = { igdb_id: number; metadata: Record<string, unknown>; retrieved_at: string; expires_at: string };
-const pending = new Map<number, Promise<unknown>>();
+const pending = new Map<string, ReturnType<typeof load>>();
 let steamSource: number | undefined;
 const day = 86400000;
 const fresh = (row: { expires_at: string } | undefined) => !!row && Date.parse(row.expires_at) > Date.now();
@@ -20,7 +21,7 @@ async function read<T>(table: string, key: string, id: number): Promise<T | unde
 async function save(table: string, key: string, body: unknown) {
   await v2Database(table + "?on_conflict=" + key, { body, prefer: "resolution=merge-duplicates,return=minimal" });
 }
-async function load(appId: number) {
+async function load(appId: number, includeRatings: boolean) {
   let mapping = await read<MappingRow>("v3_igdb_game_mapping", "app_id", appId);
   if (!fresh(mapping)) {
     if (!steamSource) {
@@ -45,16 +46,32 @@ async function load(appId: number) {
     row = { igdb_id: id, metadata, ...times(7) };
     await save("v3_igdb_game_metadata", "igdb_id", row);
   }
-  return { source: "IGDB", mapping, metadata: row?.metadata ?? null, retrievedAt: row?.retrieved_at, expiresAt: row?.expires_at, cacheHit };
+  let ratingCacheHit = false;
+  if (includeRatings && row) {
+    const metadata = row.metadata;
+    const rawIds = metadata.age_ratings ?? [];
+    if (!Array.isArray(rawIds) || rawIds.length > 100 || !rawIds.every(positiveId)) throw new IgdbError("invalid_response");
+    const ids = [...new Set(rawIds as number[])].sort((a,b) => a-b);
+    const existing = metadata.playsafe_rating_snapshot as { ids?: unknown; records?: unknown; expiresAt?: string } | undefined;
+    ratingCacheHit = !!existing && JSON.stringify(existing.ids) === JSON.stringify(ids) && Array.isArray(existing.records) && Date.parse(existing.expiresAt ?? "") > Date.now();
+    if (!ratingCacheHit) {
+      const records = ids.length ? await igdb.query("age_ratings", "fields id,organization.name,rating_category.rating,rating_category.organization,rating_content_descriptions.description,rating_content_descriptions.organization; where id = (" + ids.join(",") + "); limit 100;") : [];
+      const normalized = normalizeIgdbRatings(ids, records);
+      row = { ...row, metadata: { ...metadata, playsafe_rating_snapshot: { ids, records: normalized, retrievedAt: new Date().toISOString(), expiresAt: row.expires_at } } };
+      await save("v3_igdb_game_metadata", "igdb_id", row);
+    }
+  }
+  return { source: "IGDB", mapping, ratingCacheHit, metadata: row?.metadata ?? null, retrievedAt: row?.retrieved_at, expiresAt: row?.expires_at, cacheHit };
 }
-export async function inspectIgdbSteamGame(appId: number) {
+export async function inspectIgdbSteamGame(appId: number, includeRatings = false) {
   if (!positiveId(appId) || appId > 4294967295) throw new IgdbError("configuration");
   if (process.env.MONETISATION_ENABLED === "true") throw new IgdbError("disabled");
   if (!v2DatabaseConfigured()) throw new IgdbError("configuration");
-  const active = pending.get(appId);
+  const key = appId + ":" + includeRatings;
+  const active = pending.get(key);
   if (active) return active;
   if (pending.size >= 4) throw new IgdbError("busy");
-  const result = load(appId).finally(() => pending.delete(appId));
-  pending.set(appId, result);
+  const result = load(appId, includeRatings).finally(() => pending.delete(key));
+  pending.set(key, result);
   return result;
 }

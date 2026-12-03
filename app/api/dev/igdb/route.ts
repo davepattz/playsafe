@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     if (raw !== null) {
       const appId = parseSteamAppId(raw);
       if (appId === null) return Response.json({ error: "invalid_app_id" }, { status: 400, headers });
-      return Response.json(await inspectIgdbSteamGame(appId), { headers });
+      return Response.json(await inspectIgdbSteamGame(appId, new URL(request.url).searchParams.get("ratings") === "true"), { headers });
     }
     const rows = await igdb.query("games", "fields id,name; where id > 0; limit 1;");
     const row = rows[0] as { id?: unknown; name?: unknown } | undefined;
