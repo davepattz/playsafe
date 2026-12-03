@@ -1,4 +1,5 @@
 import "server-only";
+import { v2Database } from "./v2Database";
 import { monetisationEnabled } from "./monetisation.ts";
 
 type Endpoint = "games" | "external_games" | "external_game_sources";
@@ -9,7 +10,7 @@ export class IgdbError extends Error {
   }
 }
 
-export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch) {
+export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch, reserve?: () => Promise<boolean>) {
   let token: Token | undefined;
   let pending: Promise<Token> | undefined;
   let tail = Promise.resolve();
@@ -69,6 +70,15 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
         if (Date.now() < blockedUntil) throw new IgdbError("rate_limit");
         const auth = await accessToken();
         await pause(Math.max(0, nextRequest - Date.now()));
+        if (reserve) {
+          let allowed = false;
+          for (let i = 0; i < 5; i++) {
+            try { allowed = await reserve(); } catch { throw new IgdbError("configuration"); }
+            if (allowed) break;
+            if (i < 4) await pause(1500);
+          }
+          if (!allowed) throw new IgdbError("rate_limit");
+        }
         nextRequest = Date.now() + 350;
         const response = await post("https://api.igdb.com/v4/" + endpoint, {
           headers: { "Client-ID": credentials().id, Authorization: "Bearer " + auth.value, Accept: "application/json", "Content-Type": "text/plain" },
@@ -95,4 +105,4 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
   return { query };
 }
 
-export const igdb = createIgdbClient();
+export const igdb = createIgdbClient(process.env, fetch, () => v2Database<boolean>("rpc/v3_igdb_reserve_request", { body: {} }));

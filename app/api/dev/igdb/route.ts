@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { inspectIgdbSteamGame } from "@/lib/igdbMetadata";
+import { parseSteamAppId } from "@/lib/gameSearch";
 import { igdb, IgdbError } from "@/lib/igdbClient";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +19,12 @@ export async function POST(request: Request) {
   const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {
+    const raw = new URL(request.url).searchParams.get("appId");
+    if (raw !== null) {
+      const appId = parseSteamAppId(raw);
+      if (appId === null) return Response.json({ error: "invalid_app_id" }, { status: 400, headers });
+      return Response.json(await inspectIgdbSteamGame(appId), { headers });
+    }
     const rows = await igdb.query("games", "fields id,name; where id > 0; limit 1;");
     const row = rows[0] as { id?: unknown; name?: unknown } | undefined;
     if (!row || !Number.isSafeInteger(row.id) || typeof row.name !== "string") throw new IgdbError("invalid_response");
