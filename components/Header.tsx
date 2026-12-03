@@ -3,7 +3,8 @@ import Link from "next/link";
 import { monetisationEnabled } from "@/lib/monetisation";
 import ThemeControl from "./ThemeControl";
 
-export default function Header({ showMonetisation = monetisationEnabled() }: { showMonetisation?: boolean }) {
+export default function Header() {
+  const showMonetisation = monetisationEnabled();
   return (
     <header className="w-full border-b border-ps-chrome-border bg-ps-canvas text-ps-muted [font-family:var(--font-lato),sans-serif]">
       <div className="mx-auto grid min-h-16 w-full max-w-[1222px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-3 py-2 sm:px-8">
