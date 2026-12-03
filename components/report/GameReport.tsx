@@ -1,3 +1,4 @@
+import type { IgdbGameplayContext } from "@/lib/igdbGameplayContext";
 import type { IgdbReportRating } from "@/lib/igdbReportRatings";
 import GameAlternatives from "./GameAlternatives";
 import type { selectGameAlternatives } from "@/lib/gameAlternatives";
@@ -72,13 +73,14 @@ function Classifications({ game, sourcesAvailable, igdbRatings }: { game: SteamG
   </ReportSection>;
 }
 
-export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [], igdbRatings = [] }: {
+export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [], igdbRatings = [], igdbGameplay = null }: {
   game: SteamGameMetadata & { title: string }; assessment: SteamAssessment; incomplete: boolean;
   alternatives?: ReturnType<typeof selectGameAlternatives>;
   igdbRatings?: IgdbReportRating[];
+  igdbGameplay?: IgdbGameplayContext | null;
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
-  const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt) });
+  const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt), igdbGameplay });
   const coverage = reportCoverage(game, sources);
   const overview = reportOverviewStatus(assessment.categories, coverage);
   const features = positiveGameplayFeatures(assessment.categories);
@@ -124,6 +126,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           <ReportStatus state={overview.status} label={overview.label} />
         </div>
         <p className="mt-4 max-w-3xl text-lg font-bold">{summary.gameplay}</p>
+        {summary.igdbGameplayUsed && igdbGameplay && <p className="mt-2 text-xs text-[#f1e6f6]">Supplementary gameplay information: <a href={igdbGameplay.sourceUrl} className="underline underline-offset-2">IGDB</a>. Not independently verified for the Steam edition.</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#f1e6f6] sm:text-base">{summary.parental}</p>
         <div className={`flex flex-col gap-4 md:flex-row md:items-end ${overview.concerns.length > 0 ? "mt-5 border-t border-white/20 pt-4" : "mt-4"}`}>
           {overview.concerns.length > 0 && <div className="min-w-0">
