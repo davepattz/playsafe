@@ -20,9 +20,10 @@ export type PlatformEvidence = {
 export type PlatformFinding = {
   category: Category;
   label: string;
-  state: "potential_concern" | "significant_concern" | "no_concerns_identified" | "informational" | "insufficient_information" | "information_unavailable";
+  state: "potential_concern" | "significant_concern" | "no_concerns_identified" | "informational" | "insufficient_information" | "information_unavailable" | "not_mentioned";
   explanation: string;
   coverage: CoverageState;
+  evidence: PlatformEvidence[];
 };
 export type PlatformReport = {
   schemaVersion: 1;
