@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Local development works with live Steam search and on-demand reports without Supabase or a Steam Web API key. Use `/dev/steam` to inspect Steam evidence in development. The original catalogue is available at `/catalogue`.
+Open http://localhost:3000. Local development works with live Steam search and on-demand reports without Supabase or a Steam Web API key. Use `/dev/steam` to inspect Steam evidence in development. The retired V1 `/catalogue` route redirects permanently to the homepage.
 
 ```sh
 npm test
@@ -30,7 +30,7 @@ Optional Google Analytics is disabled until visitors opt in using the site conse
 
 ## Monetisation
 
-`MONETISATION_ENABLED` defaults to disabled and accepts only the exact value `true` to enable donation links and legacy sponsored banners. Preview/staging stays disabled. Keep it `false` while using IGDB under non-commercial terms; enable only after commercial approval and a fresh deploy. Standard retailer search links remain non-affiliate in both modes.
+`MONETISATION_ENABLED` defaults to disabled and accepts only the exact value `true` to enable donation links. Preview/staging stays disabled. Keep it `false` while using IGDB under non-commercial terms; enable only after commercial approval and a fresh deploy. Standard retailer search links remain non-affiliate in both modes.
 
 ## Appearance
 
@@ -40,7 +40,7 @@ PlaySafe supports Light, Dark and System appearance preferences in the shared he
 
 Production runs on Netlify and uses the existing PlaySafe Supabase project. V2 stores game evidence, catalogue titles, report view counts and rate-limit counters in dedicated tables. The shared-production connection uses a restricted database role with no access to the V1 cache. A separate Supabase project can optionally provide persistence for local development. Keep privileged credentials in server-side environment settings and out of Git.
 
-The legacy `/api/games` endpoint retains its optional `steam_results_cache` adapter. The original table, cache settings and curated popular-games entry are described in the [V1 archive](docs/V1-ARCHIVE.md).
+The legacy `/api/games` endpoint and V1 result-cache adapter have been retired. The original database table is retained untouched for backup; historical details are in the [V1 archive](docs/V1-ARCHIVE.md). V2 catalogue search and report caches are unchanged.
 
 - [Production deployment, shared database settings and rollback](docs/PRODUCTION-DEPLOYMENT.md)
 - [Database, caching and search](docs/DATABASE-AND-CACHING.md)
