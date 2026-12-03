@@ -13,7 +13,7 @@ const recommendations = unstable_cache(async (appId: number) => {
   const pool = await candidates();
   const hints = await loadIgdbAlternativeHints(appId, pool.map(item => item.metadata.appId));
   return selectGameAlternatives(source, pool, Date.now(), hints);
-}, ["game-alternatives-v2", ASSESSMENT_RULES.version], { revalidate: 300 });
+}, ["game-alternatives-v3", ASSESSMENT_RULES.version], { revalidate: 300 });
 
 export async function loadAlternatives(appId: number) {
   try {
