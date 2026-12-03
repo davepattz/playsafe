@@ -1,3 +1,4 @@
+import { supplementaryContentEvidence } from "@/lib/igdbContentEvidence";
 import { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { IgdbGameplayContext } from "@/lib/igdbGameplayContext";
 import type { IgdbReportRating } from "@/lib/igdbReportRatings";
@@ -44,7 +45,7 @@ function Classifications({ game, sourcesAvailable, igdbRatings }: { game: SteamG
       </summary>
       <p className="mt-2">A classification can come from a regional authority, an approved IARC questionnaire or Steam’s own rating process. PlaySafe gives verified classifications priority for the editions they cover and keeps other source evidence visible. Tile colours follow regional markings where verified. Read the rating and consumer advice for each region.</p>
     </details>
-    {igdbRatings.length > 0 && <p className="mt-3 text-sm text-ps-muted">Supplementary classification data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>. These ratings are not independently verified for this Steam edition and do not change the safety findings below.</p>}
+    {igdbRatings.length > 0 && <p className="mt-3 text-sm text-ps-muted">Supplementary classification data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>. These ratings are not independently verified for this Steam edition. Relevant descriptors are shown as supplementary evidence without changing the Steam safety findings.</p>}
     {conflicts.length > 0 && <ul className="mt-3 space-y-1 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted">
       {conflicts.map(({ region, explanation }) => <li key={region}><strong>{region}.</strong> {explanation}</li>)}
     </ul>}
@@ -91,7 +92,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const headerImage = steamArtworkUrl(game.headerImage);
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
     {assessment.categories.filter(({ category }) => categories.includes(category)).map((finding) =>
-      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} />)}
+      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} />)}
   </div>;
 
   return (
