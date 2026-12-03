@@ -1,3 +1,4 @@
+import type { IgdbContentEvidence } from "@/lib/igdbContentEvidence";
 import type { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { ReactNode } from "react";
 import { NONE_IDENTIFIED, REPORT_STATE_LABELS } from "@/lib/reportPresentation";
@@ -114,11 +115,23 @@ export function ReportExplanation({ explanation, explanationEvidence }: ReturnTy
   return <>{explanation.slice(0, start)}<strong>{label}</strong>{explanation.slice(start + label.length)}</>;
 }
 
-export function ReportFinding({ finding, presentation }: { finding: Category; presentation: ReturnType<typeof reportFinding> }) {
+export function ReportFinding({ finding, presentation, supplementary = [] }: { finding: Category; presentation: ReturnType<typeof reportFinding>; supplementary?: IgdbContentEvidence[] }) {
   return <article id={`finding-${finding.category}`} className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
     <h3 className="mb-2 text-lg font-bold leading-tight">{finding.label}</h3>
     <ReportStatus state={presentation.state} label={presentation.label} tooltip={presentation.tooltip} />
     <p className="mt-2 text-sm leading-relaxed text-ps-muted"><ReportExplanation {...presentation} /></p>
+    {supplementary.length > 0 && <div className="mt-3 rounded-lg border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted">
+      <p className="font-semibold">Related classification advice · IGDB</p>
+      <p className="mt-1">{[...new Map(supplementary.map(item => [item.descriptor.trim().toLowerCase(), item.descriptor])).values()].join(", ")}</p>
+      <p className="mt-1 text-xs">Steam edition applicability unconfirmed. Check this advice before play; it does not change the finding above.</p>
+      <details className="mt-2">
+        <summary className="cursor-pointer font-semibold text-ps-accent">IGDB sources</summary>
+        <ul className="mt-2 space-y-2">{supplementary.map(({descriptor, rating}) => <li key={JSON.stringify([rating.id, descriptor])}>
+          <p>{rating.authority} · {rating.rating.toUpperCase()} · {descriptor}</p>
+          <p><a className="underline" href={rating.sourceUrl}>IGDB source</a> · Retrieved <time dateTime={rating.retrievedAt}>{rating.retrievedAt.slice(0,10)} UTC</time></p>
+        </li>)}</ul>
+      </details>
+    </div>}
     <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} />
   </article>;
 }
