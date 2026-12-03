@@ -23,6 +23,7 @@ export function sharedDatabaseUrl(origin: URL, env: NodeJS.ProcessEnv) {
 }
 
 const functions = {
+  "rpc/v3_igdb_reserve_request": ["v3_igdb_reserve_request"],
   "rpc/v2_allow_request": ["v2_allow_request", "p_scope", "p_client", "p_global_limit", "p_client_limit"],
   "rpc/v2_save_metadata": ["v2_save_metadata", "p_app_id", "p_region", "p_language", "p_metadata", "p_sources",
     "p_coverage", "p_retrieved_at", "p_expires_at"],
@@ -33,6 +34,15 @@ export function sharedStatement(path: string, body?: unknown) {
   const [endpoint, query] = path.split("?", 2);
   const params = new URLSearchParams(query);
   const args = body as Record<string, unknown> | undefined;
+  if (endpoint === "v3_igdb_game_mapping" || endpoint === "v3_igdb_game_metadata") {
+    const mapping = endpoint === "v3_igdb_game_mapping";
+    const key = mapping ? "app_id" : "igdb_id";
+    const table = mapping ? "public.v3_igdb_game_mapping" : "public.v3_igdb_game_metadata";
+    const fields = mapping ? "app_id::double precision, status, igdb_id::double precision" : "igdb_id::double precision, metadata";
+    if (!args) return { text: `select ${fields}, retrieved_at, expires_at from ${table} where ${key}=$1 limit 1`, values: [params.get(key)?.slice(3)] };
+    const columns = mapping ? [key, "status", "igdb_id", "retrieved_at", "expires_at"] : [key, "metadata", "retrieved_at", "expires_at"];
+    return { text: `insert into ${table} (${columns.join(",")}) values (${columns.map((_, i) => "$" + (i+1)).join(",")}) on conflict (${key}) do update set ${columns.slice(1).map(col => col + "=excluded." + col).join(",")} where ${table}.retrieved_at <= excluded.retrieved_at`, values: columns.map(col => args[col]) };
+  }
   if (endpoint === "v2_game_metadata" && !args) {
     const locale = [params.get("region")?.slice(3), params.get("language")?.slice(3)];
     const appId = params.get("app_id");
