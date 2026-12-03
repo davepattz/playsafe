@@ -37,3 +37,10 @@ V3.4 uses fresh exact-match cached descriptions for supplementary gameplay summa
 - Establish platform-specific coverage and unknown states before enabling non-Steam reports.
 - Maintain non-commercial restrictions until written commercial approval and a corresponding implementation review.
 - Validate cross-platform editions, conflicting ratings, negative mappings, cache expiry, provider failures and regression fixtures before expanding public search.
+
+
+## V3.5b — opt-in candidate discovery pilot
+
+Apply supabase/migrations/20261204000200_v3_igdb_discovery_guard.sql to the intended database after backup and target verification, then set IGDB_ALTERNATIVE_DISCOVERY=true in the production runtime and redeploy. Leave unset until migration and preview validation are complete. Discovery is disabled by default; disabling the flag stops new discovery without removing cached reports.
+
+Complete, fresh interactive reports with fewer than three alternatives can attempt discovery after response delivery and ordinary rating refresh. A database claim shares the existing global one-start-per-minute refresh budget and limits each source App ID to one discovery attempt per 24 hours. The pilot queries up to ten cached IGDB similar game IDs, checks at most five reverse Steam candidates, validates the selected candidate by exact forward external ID lookup, and attempts at most one Steam metadata refresh through existing rate limits. Newly cached reports may enter the regular candidate pool; all existing recommendation eligibility rules remain unchanged. No guarantee of new recommendations, immediate appearance, or discovery coverage; no durable queue. Cache-only ranking continues if discovery is disabled or fails. Monitor API usage, server execution limits and candidate quality before widening the pilot.
