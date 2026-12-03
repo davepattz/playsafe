@@ -1,3 +1,4 @@
+import { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { IgdbGameplayContext } from "@/lib/igdbGameplayContext";
 import type { IgdbReportRating } from "@/lib/igdbReportRatings";
 import GameAlternatives from "./GameAlternatives";
@@ -10,7 +11,7 @@ import type { SteamAssessment } from "@/lib/assessmentEngine";
 import type { SteamGameMetadata } from "@/lib/steamMetadata";
 import type { Category } from "@/lib/assessmentRules";
 import { gameReportPath } from "@/lib/gameSearch";
-import { ONLINE_INTERACTION_EXPLANATION, positiveGameplayFeatures, reportCoverage, reportFinding, reportOverviewStatus, steamGameModes } from "@/lib/reportPresentation";
+import { ONLINE_INTERACTION_EXPLANATION, reportCoverage, reportFinding, reportOverviewStatus, steamGameModes } from "@/lib/reportPresentation";
 import type { AssessmentSources } from "@/lib/reportPresentation";
 import { reportClassifications } from "@/lib/reportClassifications";
 import { ClassificationDetails, RatingTile } from "./ClassificationDetails";
@@ -83,7 +84,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt), igdbGameplay });
   const coverage = reportCoverage(game, sources);
   const overview = reportOverviewStatus(assessment.categories, coverage);
-  const features = positiveGameplayFeatures(assessment.categories);
+  const features = enrichedPositiveGameplay(game, assessment, igdbGameplay, Boolean(staleRetrievedAt));
   const positiveFinding = assessment.categories.find(({ category }) => category === "positive");
   const modes = steamGameModes(game);
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
@@ -162,6 +163,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <ReportSection id="positive" title="Positive gameplay features">
         <p className="mb-4 text-sm text-ps-muted">Select a feature for a brief explanation.</p>
         <PositiveFeatureChips features={features} />
+        {features.some(feature => feature.supplementary) && <p className="mt-3 text-sm text-ps-muted">Features marked IGDB are supplementary gameplay information, not independently verified for this Steam edition. Positive gameplay features can coexist with content concerns.</p>}
         {!!positiveFinding?.evidence.length && <ReportEvidence evidence={positiveFinding.evidence}
           coverage={reportFinding(positiveFinding, coverage).evidenceCoverage} />}
       </ReportSection>
