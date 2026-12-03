@@ -1,5 +1,6 @@
 import Image from "next/image";
-export default function Sidebar() {
+export default function Sidebar({ enabled = false }: { enabled?: boolean }) {
+  if (!enabled) return null;
   return (
     <div className="flex flex-col items-center gap-6">
       <a
