@@ -1,3 +1,4 @@
+import type { IgdbReportRating } from "@/lib/igdbReportRatings";
 import GameAlternatives from "./GameAlternatives";
 import type { selectGameAlternatives } from "@/lib/gameAlternatives";
 import { parentalSummary } from "@/lib/parentalSummary";
@@ -25,13 +26,13 @@ const sections = [
   ["online", "Online safety"], ["spending", "Spending"], ["transparency", "How this report works"],
 ];
 
-function Classifications({ game, sourcesAvailable }: { game: SteamGameMetadata; sourcesAvailable: boolean }) {
-  const { official, generated, unverified, related, conflicts, state } = reportClassifications(game, sourcesAvailable);
+function Classifications({ game, sourcesAvailable, igdbRatings }: { game: SteamGameMetadata; sourcesAvailable: boolean; igdbRatings: IgdbReportRating[] }) {
+  const { official, generated, unverified, related, conflicts, state } = reportClassifications(game, sourcesAvailable, undefined, undefined, igdbRatings);
   const groups = [
     { title: "Official classifications", description: "Decisions from a classification authority or an approved IARC process. PlaySafe checks original records where verified evidence is available.", cards: official },
     { title: "Steam-generated ratings", description: "Steam produces these ratings for its store.", cards: generated },
     { title: "Ratings with unverified sources", description: "Steam supplied these ratings, but their origin could not be confirmed.", cards: unverified },
-    { title: "Related official records", description: "PlaySafe verified the source record. Applicability to the Steam edition is unconfirmed.", cards: related },
+    { title: "Related classifications", description: "These records may cover another platform or edition. Check each source and its applicability to the Steam edition.", cards: related },
   ];
   return <ReportSection id="classifications" title="Age classifications">
     <p className="text-sm text-ps-muted">Age classifications vary by country, region and edition.</p>
@@ -41,6 +42,7 @@ function Classifications({ game, sourcesAvailable }: { game: SteamGameMetadata; 
       </summary>
       <p className="mt-2">A classification can come from a regional authority, an approved IARC questionnaire or Steam’s own rating process. PlaySafe gives verified classifications priority for the editions they cover and keeps other source evidence visible. Tile colours follow regional markings where verified. Read the rating and consumer advice for each region.</p>
     </details>
+    {igdbRatings.length > 0 && <p className="mt-3 text-sm text-ps-muted">Supplementary classification data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>. These ratings are not independently verified for this Steam edition and do not change the safety findings below.</p>}
     {conflicts.length > 0 && <ul className="mt-3 space-y-1 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted">
       {conflicts.map(({ region, explanation }) => <li key={region}><strong>{region}.</strong> {explanation}</li>)}
     </ul>}
@@ -70,9 +72,10 @@ function Classifications({ game, sourcesAvailable }: { game: SteamGameMetadata; 
   </ReportSection>;
 }
 
-export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [] }: {
+export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [], igdbRatings = [] }: {
   game: SteamGameMetadata & { title: string }; assessment: SteamAssessment; incomplete: boolean;
   alternatives?: ReturnType<typeof selectGameAlternatives>;
+  igdbRatings?: IgdbReportRating[];
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
   const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt) });
@@ -138,7 +141,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <nav aria-label="In this report" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-ps-accent">
         {sections.flatMap(([id, title]) => id === "transparency" && alternatives.length ? [["alternatives", "Game alternatives"], [id, title]] : [[id, title]]).map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{title}</a>)}
       </nav>
-      <Classifications game={game} sourcesAvailable={classificationSourcesAvailable} />
+      <Classifications game={game} sourcesAvailable={classificationSourcesAvailable} igdbRatings={igdbRatings} />
       <ReportSection id="game-modes" title="Game modes">
         {modes.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {modes.map(({ id, label, description, onlineConcern }) => <li key={id} className="flex items-start gap-3 rounded-xl border border-ps-border bg-ps-canvas p-3">
