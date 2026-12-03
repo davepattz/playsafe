@@ -31,17 +31,18 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
       <p className="font-semibold">{summary.related && !summary.primary.length ? "IGDB descriptors" : "Additional IGDB descriptors"}</p>
       <p>{summary.additionalIgdb.join(", ")}</p>
     </div>}
-    {summary.sources.length > 0 && <p className="text-xs">{summary.sources.join(" · ")}</p>}
-    {(summary.hasIgdb || summary.related) && <p className="text-xs">{summary.related ? "Steam edition applicability unconfirmed." : "IGDB evidence: Steam edition applicability unconfirmed."}</p>}
+    {summary.related && <p className="text-xs">Steam edition applicability unconfirmed.</p>}
+    {!summary.related && summary.additionalIgdb.length > 0 && <p className="text-xs">Additional IGDB advice: Steam edition applicability unconfirmed.</p>}
     <details className="border-t border-ps-border pt-2">
       <summary className="cursor-pointer rounded-md font-semibold text-ps-accent focus-visible:outline-2 focus-visible:outline-offset-2">Evidence</summary>
-      <div className="mt-2 space-y-2 break-words">
+      <div className="mt-2 space-y-3 break-words">
+        {summary.sources.length > 0 && <p className="font-semibold">{summary.sources.join(" · ")}</p>}
     {steamPrimary && <>
-      <p className="mt-2"><a className="underline underline-offset-2" href={storeUrl}>{steamLabels[steamPrimary]}</a></p>
+      <p className="mt-2 font-semibold"><a className="underline underline-offset-2" href={storeUrl}>{steamLabels[steamPrimary]}</a></p>
       {card.sourceIdentifier && <p>Steam identifier {card.sourceIdentifier}</p>}
       {card.englishDescriptors && <p className="whitespace-pre-line">{card.englishDescriptors}</p>}
-      {card.descriptors && <p className="whitespace-pre-line">
-        {card.englishDescriptors && <span className="block font-semibold">Original Steam descriptors</span>}
+      {card.descriptors && card.descriptors !== card.englishDescriptors && <p className="whitespace-pre-line">
+        {card.englishDescriptors && <span className="font-semibold">Original descriptor: </span>}
         {card.descriptors}
       </p>}
     </>}
@@ -61,9 +62,10 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
           {applies ? " confirms applicability to this Steam edition." : " covers a specific platform or version. Applicability to this report is unconfirmed."}
         </p>}
     </div>)}
-    {card.igdb?.map(record => <div key={record.id} className="mt-2 space-y-1">
-      <p><a className="underline underline-offset-2" href={record.sourceUrl}>Rating reported by IGDB</a> ({record.authority})</p>
-      {record.descriptors.length ? <p className="whitespace-pre-line">{record.descriptors.join("\n")}</p> : <p>No content descriptors supplied by IGDB.</p>}
+    {card.igdb?.map(record => <div key={record.id} className="space-y-1 border-t border-ps-border pt-3">
+      <p className="font-semibold"><a className="underline underline-offset-2" href={record.sourceUrl}>IGDB classification</a></p>
+      <p>Rating: {record.rating.toUpperCase()} · {record.authority}</p>
+      {record.descriptors.length ? <p className="whitespace-pre-line">{record.descriptors.join("\n")}</p> : <p>No content descriptors supplied.</p>}
       <p>Applicability to this Steam edition is unconfirmed. Not independently verified by PlaySafe.</p>
       <p>Retrieved <time dateTime={record.retrievedAt}>{formatDate(record.retrievedAt)}</time>.</p>
     </div>)}
