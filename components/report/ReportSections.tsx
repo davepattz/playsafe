@@ -120,23 +120,14 @@ export function ReportFinding({ finding, presentation, supplementary = [] }: { f
     <h3 className="mb-2 text-lg font-bold leading-tight">{finding.label}</h3>
     <ReportStatus state={presentation.state} label={presentation.label} tooltip={presentation.tooltip} />
     <p className="mt-2 text-sm leading-relaxed text-ps-muted"><ReportExplanation {...presentation} /></p>
-    {supplementary.length > 0 && <div className="mt-3 rounded-lg border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted">
-      <p className="font-semibold">Related classification advice · IGDB</p>
-      <p className="mt-1">{[...new Map(supplementary.map(item => [item.descriptor.trim().toLowerCase(), item.descriptor])).values()].join(", ")}</p>
-      <p className="mt-1 text-xs">Steam edition applicability unconfirmed. Check this advice before play; it does not change the finding above.</p>
-      <details className="mt-2">
-        <summary className="cursor-pointer font-semibold text-ps-accent">IGDB sources</summary>
-        <ul className="mt-2 space-y-2">{supplementary.map(({descriptor, rating}) => <li key={JSON.stringify([rating.id, descriptor])}>
-          <p>{rating.authority} · {rating.rating.toUpperCase()} · {descriptor}</p>
-          <p><a className="underline" href={rating.sourceUrl}>IGDB source</a> · Retrieved <time dateTime={rating.retrievedAt}>{rating.retrievedAt.slice(0,10)} UTC</time></p>
-        </li>)}</ul>
-      </details>
-    </div>}
-    <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} />
+    {supplementary.length > 0 && !["potential_concern", "significant_concern"].includes(presentation.state) && <p className="mt-2 text-sm text-ps-muted">
+      Related IGDB advice: {[...new Map(supplementary.map(item => [item.descriptor.trim().toLowerCase(), item.descriptor])).values()].join(", ")}. Steam edition applicability unconfirmed.
+    </p>}
+    <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} supplementary={supplementary} />
   </article>;
 }
 
-export function ReportEvidence({ evidence, coverage }: { evidence: Category["evidence"]; coverage: string }) {
+export function ReportEvidence({ evidence, coverage, supplementary = [] }: { evidence: Category["evidence"]; coverage: string; supplementary?: IgdbContentEvidence[] }) {
   return <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
     <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
     <p className="mb-2 text-ps-muted">{coverage}</p>
@@ -149,5 +140,19 @@ export function ReportEvidence({ evidence, coverage }: { evidence: Category["evi
         {item.exclusionReason && <p className="mt-1 text-ps-muted">Excluded from this finding. {item.exclusionReason}</p>}
       </li>)}
     </ul>}
+    {supplementary.length > 0 && <div className="mt-3 space-y-2 border-t border-ps-border pt-3 text-ps-muted">
+      <p className="font-semibold">IGDB classification advice</p>
+      <p>Steam edition applicability unconfirmed. This supplementary evidence does not change the finding above.</p>
+      <ul className="space-y-2">
+        {[...new Map(supplementary.map(item => [item.rating.id, item.rating])).values()].map(rating => {
+          const descriptors = [...new Map(supplementary.filter(item => item.rating.id === rating.id).map(item => [item.descriptor.trim().toLowerCase(), item.descriptor])).values()];
+          return <li key={rating.id} className="break-words">
+            <p className="font-semibold">{rating.authority} · {rating.rating.toUpperCase()}</p>
+            <p>{descriptors.join(", ")}</p>
+            <p><a className="underline" href={rating.sourceUrl}>IGDB source</a> · Retrieved <time dateTime={rating.retrievedAt}>{rating.retrievedAt.slice(0,10)} UTC</time></p>
+          </li>;
+        })}
+      </ul>
+    </div>}
   </details>;
 }
