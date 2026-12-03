@@ -1,0 +1,27 @@
+import { timingSafeEqual } from "node:crypto";
+import { igdb, IgdbError } from "@/lib/igdbClient";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+function authorized(request: Request) {
+  if (process.env.NODE_ENV === "development") return true;
+  const key = process.env.IGDB_DIAGNOSTIC_KEY;
+  if (!key || key.length < 32) return false;
+  const expected = Buffer.from("Bearer " + key);
+  const actual = Buffer.from(request.headers.get("authorization") ?? "");
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+export async function POST(request: Request) {
+  const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
+  if (!authorized(request)) return new Response(null, { status: 404, headers });
+  try {
+    const rows = await igdb.query("games", "fields id,name; where id > 0; limit 1;");
+    const row = rows[0] as { id?: unknown; name?: unknown } | undefined;
+    if (!row || !Number.isSafeInteger(row.id) || typeof row.name !== "string") throw new IgdbError("invalid_response");
+    return Response.json({ connected: true, provider: "IGDB", sample: { id: row.id, name: row.name } }, { headers });
+  } catch (error) {
+    return Response.json({ connected: false, error: error instanceof IgdbError ? error.code : "upstream" }, { status: 503, headers });
+  }
+}
