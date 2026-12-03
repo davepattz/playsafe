@@ -1,6 +1,7 @@
+import type { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { ReactNode } from "react";
 import { NONE_IDENTIFIED, REPORT_STATE_LABELS } from "@/lib/reportPresentation";
-import type { ReportState, positiveGameplayFeatures, reportFinding } from "@/lib/reportPresentation";
+import type { ReportState, reportFinding } from "@/lib/reportPresentation";
 import type { SteamAssessment } from "@/lib/assessmentEngine";
 
 type Category = SteamAssessment["categories"][number];
@@ -91,17 +92,17 @@ export function ReportSection({ id, title, children }: { id: string; title: stri
   </section>;
 }
 
-export function PositiveFeatureChips({ features }: { features: ReturnType<typeof positiveGameplayFeatures> }) {
+export function PositiveFeatureChips({ features }: { features: ReturnType<typeof enrichedPositiveGameplay> }) {
   const empty = features.length === 0;
   return <ul aria-label="Gameplay feature explanations" className="flex flex-wrap items-start gap-2">
-    {(empty ? [NONE_IDENTIFIED] : features).map(({ label, description }) => <li key={label} className="max-w-full">
+    {(empty ? [{ ...NONE_IDENTIFIED, supplementary: undefined }] : features).map(({ label, description, supplementary }) => <li key={label} className="max-w-full">
       <details>
-        <summary className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent ${empty ? neutral : styles.no_concerns_identified}`}>
-          <StatusIcon path={empty ? informationIcon : icons.no_concerns_identified} />
-          {label}
+        <summary className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-3 py-1 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent ${empty || supplementary ? neutral : styles.no_concerns_identified}`}>
+          <StatusIcon path={empty || supplementary ? informationIcon : icons.no_concerns_identified} />
+          {label}{supplementary && <span className="text-xs font-medium">· IGDB</span>}
           <span className="sr-only">. Show feature explanation</span>
         </summary>
-        <p className="mt-1 max-w-72 rounded-lg border border-ps-border bg-ps-canvas px-3 py-2 text-sm text-ps-muted">{description}</p>
+        <div className="mt-1 max-w-72 rounded-lg border border-ps-border bg-ps-canvas px-3 py-2 text-sm text-ps-muted"><p>{description}</p>{supplementary && <div className="mt-2 space-y-1 border-t border-ps-border pt-2"><p>IGDB summary: {supplementary.excerpt}</p><p><a className="font-semibold underline" href={supplementary.sourceUrl}>IGDB source</a> · Retrieved <time dateTime={supplementary.retrievedAt}>{supplementary.retrievedAt.slice(0, 10)} UTC</time></p><p>Steam edition applicability unconfirmed.</p></div>}</div>
       </details>
     </li>)}
   </ul>;
