@@ -41,6 +41,13 @@ export function sharedStatement(path: string, body?: unknown) {
     const key = mapping ? "app_id" : "igdb_id";
     const table = mapping ? "public.v3_igdb_game_mapping" : "public.v3_igdb_game_metadata";
     const fields = mapping ? "app_id::double precision, status, igdb_id::double precision" : "igdb_id::double precision, metadata";
+    if (!args && mapping && params.get("app_id")?.startsWith("in.(")) {
+      const raw = params.get("app_id")!;
+      if (!/^in\.\([1-9]\d*(,[1-9]\d*)*\)$/.test(raw)) throw new Error("Invalid mapping batch");
+      const ids = raw.slice(4, -1).split(",").map(Number);
+      if (ids.length > 80 || ids.some(id => !Number.isSafeInteger(id) || id > 4294967295)) throw new Error("Invalid mapping batch");
+      return { text: "select app_id::double precision, status, igdb_id::double precision, retrieved_at, expires_at from public.v3_igdb_game_mapping where app_id = any($1::bigint[])", values: [ids] };
+    }
     if (!args) return { text: `select ${fields}, retrieved_at, expires_at from ${table} where ${key}=$1 limit 1`, values: [params.get(key)?.slice(3)] };
     const columns = mapping ? [key, "status", "igdb_id", "retrieved_at", "expires_at"] : [key, "metadata", "retrieved_at", "expires_at"];
     return { text: `insert into ${table} (${columns.join(",")}) values (${columns.map((_, i) => "$" + (i+1)).join(",")}) on conflict (${key}) do update set ${columns.slice(1).map(col => col + "=excluded." + col).join(",")} where ${table}.retrieved_at <= excluded.retrieved_at`, values: columns.map(col => args[col]) };
