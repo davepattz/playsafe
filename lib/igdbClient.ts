@@ -10,7 +10,7 @@ export class IgdbError extends Error {
   }
 }
 
-export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch, reserve?: () => Promise<boolean>) {
+export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: typeof fetch = fetch, reserve?: () => Promise<boolean>, cooldown?: () => Promise<unknown>) {
   let token: Token | undefined;
   let pending: Promise<Token> | undefined;
   let tail = Promise.resolve();
@@ -49,6 +49,10 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: new URLSearchParams({ client_id: id, client_secret: secret, grant_type: "client_credentials" }),
         });
+        if (response.status === 429) {
+          blockedUntil = Date.now() + 60000;
+          if (cooldown) await cooldown().catch(() => undefined);
+        }
         if (!response.ok) throw new IgdbError(response.status === 429 ? "rate_limit" : "authentication");
         const data = await json(response) as { access_token?: unknown; expires_in?: unknown } | null;
         if (!data || typeof data.access_token !== "string" || !data.access_token || typeof data.expires_in !== "number" || !Number.isFinite(data.expires_in) || data.expires_in <= 0) throw new IgdbError("invalid_response");
@@ -68,7 +72,6 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
     const run = tail.then(async () => {
       for (let attempt = 0; attempt < 2; attempt++) {
         if (Date.now() < blockedUntil) throw new IgdbError("rate_limit");
-        const auth = await accessToken();
         await pause(Math.max(0, nextRequest - Date.now()));
         if (reserve) {
           let allowed = false;
@@ -79,6 +82,7 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
           }
           if (!allowed) throw new IgdbError("rate_limit");
         }
+        const auth = await accessToken();
         nextRequest = Date.now() + 350;
         const response = await post("https://api.igdb.com/v4/" + endpoint, {
           headers: { "Client-ID": credentials().id, Authorization: "Bearer " + auth.value, Accept: "application/json", "Content-Type": "text/plain" },
@@ -90,6 +94,7 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
         }
         if (response.status === 429) {
           blockedUntil = Date.now() + 60000;
+          if (cooldown) await cooldown().catch(() => undefined);
           throw new IgdbError("rate_limit");
         }
         if (!response.ok) throw new IgdbError(response.status === 401 || response.status === 403 ? "authentication" : "upstream");
@@ -105,4 +110,4 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
   return { query };
 }
 
-export const igdb = createIgdbClient(process.env, fetch, () => v2Database<boolean>("rpc/v3_igdb_reserve_request", { body: {} }));
+export const igdb = createIgdbClient(process.env, fetch, () => v2Database<boolean>("rpc/v3_igdb_reserve_request", { body: {} }), () => v2Database<boolean>("rpc/v3_igdb_cooldown", { body: {} }));
