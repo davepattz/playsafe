@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { registerHooks } from "node:module";
 registerHooks({ resolve(specifier, context, next) {
+  if (specifier === "./v2Database" && context.parentURL?.endsWith("/igdbClient.ts")) return next("data:text/javascript,export%20async%20function%20v2Database()%7Bthrow%20new%20Error(%27unexpected%20database%27)%7D", context);
   return next(specifier === "server-only" ? "data:text/javascript,export%20%7B%7D" : specifier, context);
 }});
 const { createIgdbClient } = await import("../lib/igdbClient.ts");
@@ -47,4 +48,14 @@ test("401 renews once; 429 prevents immediate further calls", async () => {
 test("malformed response returns safe error", async () => {
   const client = createIgdbClient(env, async url => url.includes("id.twitch.tv") ? token() : Response.json({ error: "private detail" }));
   await assert.rejects(client.query("games", ""), { code: "invalid_response", message: "IGDB: invalid_response" });
+});
+
+test("shared reservation failure prevents upstream game queries", async () => {
+  let calls = 0;
+  const client = createIgdbClient(env, async url => {
+    if (url.includes("id.twitch.tv")) return token();
+    calls++; return Response.json([]);
+  }, async () => { throw new Error("Database unavailable"); });
+  await assert.rejects(client.query("games", ""), { code: "configuration" });
+  assert.equal(calls, 0);
 });
