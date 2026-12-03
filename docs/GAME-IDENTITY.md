@@ -22,3 +22,18 @@ After visiting a complete released Steam report twice, confirm exactly one ident
 - V3.6b: validate existing Steam identities and exact IGDB relationships, design explicit reconciliation; never merge solely on titles or game-level similarity. Preserve edition distinctions and resolve provider conflicts before assigning links.
 - V3.6c: platform-neutral read model and provider adapters, with release-specific evidence and explicit coverage; keep existing routes.
 - V3.7+: search other platforms only after identity resolution and evidence safeguards are tested. No non-Steam safety reports are enabled by this migration.
+
+
+## V3.6b: reconciliation observations
+
+Apply 20261204000400_v3_identity_reconciliation.sql after backup and target verification. Enable PLAYSAFE_IDENTITY_RECONCILIATION=true in runtime scope alongside PLAYSAFE_GAME_IDENTITY=true after preview validation. Default off. The registration hook reconciles existing cached exact mappings after response; it makes no provider API calls. A fresh mapping is a relationship observation only, not verified edition applicability or a permanent IGDB identifier assignment. No games or releases are merged. No safety findings or URLs change.
+
+States: matched (unique among currently cached fresh Steam mappings), ambiguous, not_found, conflict, expired, unavailable. Conflicts include another fresh Steam mapping to the same IGDB ID, an existing IGDB identifier assigned to another internal game, or a changed observed IGDB ID. The first observed ID is retained for review; current mapping details are available via the resolver. This is deliberately conservative and does not establish global uniqueness outside the cache. Stored observations can become stale; always call v3_resolve_igdb_identity before using one. No consumer uses these links for report routing or assessments yet.
+
+Verification after visiting complete fresh Steam reports:
+```sql
+select app_id, game_id, release_id, igdb_id, status, checked_at
+from public.v3_game_identity_links order by checked_at desc limit 20;
+select public.v3_resolve_igdb_identity(552100);
+```
+On an isolated database, exercise missing, expired, ambiguous, duplicate and changed mappings. Confirm resolver returns conflicts for both sides of a duplicate and that UUIDs remain unchanged. Confirm anonymous/authenticated roles cannot access the table or RPCs. SQL execution and concurrency validation are not performed by the PR author.
