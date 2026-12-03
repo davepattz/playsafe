@@ -1,5 +1,5 @@
 ﻿import { loadAlternatives } from "@/lib/loadAlternatives";
-import { loadIgdbReportRatings } from "@/lib/loadIgdbReportRatings";
+import { loadIgdbReportContext } from "@/lib/loadIgdbReportRatings";
 import { refreshIgdbReportRatings } from "@/lib/refreshIgdbReportRatings";
 import { loadReport } from "@/lib/loadReport";
 import type { Metadata } from "next";
@@ -53,12 +53,12 @@ export default async function ReportPage({ params }: ReportProps) {
   if (report.interactive) after(() => recordReportView(game.appId));
   if (report.interactive && !report.incomplete && !report.staleRetrievedAt) after(() => refreshIgdbReportRatings(game.appId));
   const { assessment } = report;
-  const [alternatives, igdbRatings] = await Promise.all([
+  const [alternatives, igdbContext] = await Promise.all([
     report.incomplete || report.staleRetrievedAt ? [] : loadAlternatives(game.appId),
-    loadIgdbReportRatings(game.appId),
+    loadIgdbReportContext(game.appId),
   ]);
   return <SearchSiteLayout><GameReport game={game} assessment={assessment} incomplete={report.incomplete}
-    sources={report.sources} alternatives={alternatives} igdbRatings={igdbRatings}
+    sources={report.sources} alternatives={alternatives} igdbRatings={igdbContext.ratings} igdbGameplay={igdbContext.gameplay}
     classificationSourcesAvailable={report.classificationSourcesAvailable}
     staleRetrievedAt={report.staleRetrievedAt} /></SearchSiteLayout>;
 }
