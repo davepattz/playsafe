@@ -33,7 +33,7 @@ function comparable(game: SteamGameMetadata, assessment: SteamAssessment, source
   return assessment.categories.filter(item => isSafetyCategory(item.category)).every(item =>
     !["insufficient_information", "information_unavailable"].includes(reportFinding(item, coverage).state));
 }
-export function selectGameAlternatives(source: MetadataSnapshot, candidates: MetadataSnapshot[], now: number) {
+export function selectGameAlternatives(source: MetadataSnapshot, candidates: MetadataSnapshot[], now: number, similarAppIds: ReadonlySet<number> = new Set()) {
   if (!complete(source, now)) return [];
   const game = source.metadata;
   const assessment = assessSteamGame(game, new Date(now).toISOString());
@@ -95,7 +95,7 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     ].join(" ");
     results.push({ appId: other.appId, title: other.title, artwork, href: gameReportPath(other.appId, other.title),
       explanation, features: positiveGameplayFeatures(otherAssessment.categories).filter(({ evidence }) => evidence.some(item => !item.exclusionReason)).slice(0, 3),
-      relevance: sharedTags.length * 3 + sharedFeatures.length * 4 + sharedGenres.length + Math.min(sharedModes.length, 2),
+      relevance: sharedTags.length * 3 + sharedFeatures.length * 4 + sharedGenres.length + Math.min(sharedModes.length, 2) + (similarAppIds.has(other.appId) ? 3 : 0),
       expiresAt: Date.parse(candidate.expires_at) });
   }
   return results.sort((a, b) => b.relevance - a.relevance || a.appId - b.appId).slice(0, 3)
