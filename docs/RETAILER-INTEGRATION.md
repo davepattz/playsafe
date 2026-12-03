@@ -12,6 +12,10 @@
 
 Maintain the approved HTTPS origins and retailer configuration in `lib/retailers.ts`. Recheck search behavior for punctuation, editions and titles that produce no results before enabling a retailer. Add only authorised retailers. Search links open in a separate tab. Report generation makes no requests to retailers.
 
+## Monetisation control
+
+The server-side `MONETISATION_ENABLED` flag defaults to false and disables the donation heart and legacy sponsored banners. Preview and staging always remain disabled. Standard retailer links are unaffected. Future affiliate link generation must also require this flag in addition to per-retailer approval and commercial data-provider permission.
+
 ## Enabling affiliate links in the future
 
 1. Obtain approval from each retailer’s affiliate programme and verify its documented search and deep-link formats, destinations, disclosure requirements and regional terms.
