@@ -20,3 +20,20 @@ The inspector accepts a Steam App ID, discovers the Steam external source via th
 All singleton client IGDB requests require a database reservation. Reservations are spaced 1500 ms apart across instances sharing the database; per-process queue and 5-second fetch timeouts remain. This conservative reservation mechanism is not an atomic concurrency lease and does not guarantee shared cooldown on 429; shared token reuse and stronger distributed concurrency/dispatch control remain prerequisites for public report integration. No public report path uses the new service. An unavailable database causes the IGDB diagnostic to fail closed, leaving Steam untouched.
 
 After migration, use /dev/igdb in development with an isolated configured database or temporarily enable the protected hosted diagnostic again. POST /api/dev/igdb?appId=1167630 with the private bearer key. Repeat to verify cacheHit. Test 552100, 1167630, 1623730, 2078350 and 3240220. Remove the hosted diagnostic key after testing. Check exact IDs, edition metadata, negative results and timestamps. Ratings are IDs only at this stage; no new safety conclusions. No live API, SQL migration or full tests have been executed by the PR author.
+
+
+## Current V3.4 behavior (supersedes earlier phase limitations)
+
+V3.3 resolves rating IDs, validates organization and descriptor associations, caches the resulting snapshots, and displays them alongside Steam and manually verified records. The 20261204000100_v3_igdb_refresh_guard.sql migration adds shared automatic refresh admission and cooldown. With IGDB_AUTO_REFRESH=true, complete, non-stale interactive reports may attempt one automatic enrichment start per minute across instances after response delivery. No durable queue or strict distributed concurrency lease exists, and OAuth tokens remain per-instance. Reports fall back to Steam when supplementary data is absent. Existing diagnostics remain protected; remove IGDB_DIAGNOSTIC_KEY and redeploy after testing.
+
+V3.4 uses fresh exact-match cached descriptions for supplementary gameplay summaries and chips and maps known rating descriptors to related content advice. Neither affects official rating priority, Steam safety severity, SEO or alternatives. The evidence policy version 1.0.0 defines provider, scope and purpose separately. Its eligibility helper is a future adapter boundary, not a replacement for the existing assessment engine. IGDB evidence remains unconfirmed for Steam editions.
+
+## Cross-platform design constraints
+
+- Preserve existing Steam URLs and cached reports; introduce an internal game identity with optional provider identifiers in a later migration.
+- Separate title identity from release/platform/edition identity. Do not infer rating applicability from a game-level match.
+- Use provider-specific adapters to normalize evidence with explicit provenance, scope, purpose and original wording.
+- Never manufacture Steam IDs or treat missing Steam data on a console game as evidence of safety.
+- Establish platform-specific coverage and unknown states before enabling non-Steam reports.
+- Maintain non-commercial restrictions until written commercial approval and a corresponding implementation review.
+- Validate cross-platform editions, conflicting ratings, negative mappings, cache expiry, provider failures and regression fixtures before expanding public search.
