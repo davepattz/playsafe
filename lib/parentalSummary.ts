@@ -1,3 +1,4 @@
+import { supplementaryGameplay, type IgdbGameplayContext } from "./igdbGameplayContext.ts";
 import type { SteamAssessment } from "./assessmentEngine";
 import type { SteamGameMetadata } from "./steamMetadata";
 import type { Category } from "./assessmentRules";
@@ -8,7 +9,7 @@ import type { AssessmentSources } from "./reportPresentation";
 import { formatSteamDescription } from "./steamDescription.ts";
 import { reportClassifications } from "./reportClassifications.ts";
 
-type SummaryOptions = { incomplete?: boolean; stale?: boolean };
+type SummaryOptions = { incomplete?: boolean; stale?: boolean; igdbGameplay?: IgdbGameplayContext | null };
 const join = (items: string[]) => items.length < 2 ? items.join("") : items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 const activities: Record<PositiveFeature, string> = {
   creativity: "creative design", observation: "spotting visual details",
@@ -95,6 +96,9 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
   if (extraTags.length && selected.length < 2 && !described.focus.length) gameplay += " Community tags suggest " + join(extraTags.slice(0, 2).map(({ id }) => activities[id])) + ".";
   if (!selected.length && !tagged.length && !described.focus.length && !localCoop) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
 
+  const igdbActivities = options.stale || game.appType !== "game" || game.comingSoon ? [] : supplementaryGameplay(options.igdbGameplay, gameplay, [game.shortDescription, game.aboutTheGame, game.detailedDescription]);
+  if (igdbActivities.length) gameplay += " IGDB also describes " + join(igdbActivities) + ".";
+
   const coverage = reportCoverage(game, sources);
   const safety = assessment.categories.filter(({ category }) => isSafetyCategory(category));
   const flagged = safety.filter(({ state }) => state === "significant_concern" || state === "potential_concern");
@@ -140,5 +144,5 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
     const addition = " Gameplay includes " + activities[selected[0].id] + ".";
     if (description.length + addition.length <= 160) description += addition;
   }
-  return { gameplay, parental, description };
+  return { gameplay, parental, description, igdbGameplayUsed: igdbActivities.length > 0 };
 }
