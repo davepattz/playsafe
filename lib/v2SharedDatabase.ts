@@ -23,6 +23,7 @@ export function sharedDatabaseUrl(origin: URL, env: NodeJS.ProcessEnv) {
 }
 
 const functions = {
+  "rpc/v3_ensure_steam_identity": ["v3_ensure_steam_identity", "p_app_id", "p_title"],
   "rpc/v3_igdb_claim_discovery": ["v3_igdb_claim_discovery", "p_app_id"],
   "rpc/v3_igdb_claim_refresh": ["v3_igdb_claim_refresh"],
   "rpc/v3_igdb_cooldown": ["v3_igdb_cooldown"],
