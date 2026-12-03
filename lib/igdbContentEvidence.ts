@@ -1,3 +1,4 @@
+import { igdbProvenance, type EvidenceProvenance } from "./reportEvidencePolicy.ts";
 import type { Category } from "./assessmentRules";
 import type { IgdbReportRating } from "./igdbReportRatings";
 
@@ -17,7 +18,7 @@ const groups: Partial<Record<Category, readonly string[]>> = {
   userContent: ["user-generated content"],
 };
 const normalize = (value: string) => value.normalize("NFKC").trim().toLowerCase().replace(/[‐‑–—]/g, "-").replace(/\s+/g, " ");
-export type IgdbContentEvidence = { descriptor: string; rating: IgdbReportRating };
+export type IgdbContentEvidence = { descriptor: string; rating: IgdbReportRating; provenance: EvidenceProvenance };
 export function supplementaryContentEvidence(ratings: readonly IgdbReportRating[], category: Category): IgdbContentEvidence[] {
   const allowed = new Set(groups[category] ?? []);
   const seen = new Set<string>();
@@ -28,7 +29,7 @@ export function supplementaryContentEvidence(ratings: readonly IgdbReportRating[
       const identity = JSON.stringify([rating.id, key]);
       if (!allowed.has(key) || seen.has(identity)) continue;
       seen.add(identity);
-      result.push({ descriptor, rating });
+      result.push({ descriptor, rating, provenance: igdbProvenance("content", rating.sourceUrl, rating.retrievedAt) });
     }
   }
   return result;
