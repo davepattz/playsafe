@@ -1,4 +1,5 @@
-﻿import { headers } from "next/headers";
+﻿import { ensureSteamIdentity } from "@/lib/ensureGameIdentity";
+import { headers } from "next/headers";
 import { discoverIgdbAlternatives } from "@/lib/discoverIgdbAlternatives";
 import { loadAlternatives } from "@/lib/loadAlternatives";
 import { loadIgdbReportContext } from "@/lib/loadIgdbReportRatings";
@@ -60,6 +61,7 @@ export default async function ReportPage({ params }: ReportProps) {
     loadIgdbReportContext(game.appId),
   ]);
   if (report.interactive && !report.incomplete && !report.staleRetrievedAt) {
+    if (!game.comingSoon) after(() => ensureSteamIdentity(game.appId, game.title).then(() => undefined));
     const requestHeaders = await headers();
     after(async () => {
       await refreshIgdbReportRatings(game.appId);
