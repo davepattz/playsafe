@@ -121,7 +121,6 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
               <ul className="flex flex-wrap gap-2">
                 {modes.map(({id,label}) => <li key={id}><a href={`#game-mode-${id.replaceAll("/", "-")}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ps-border bg-ps-chip px-2.5 py-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><GameModeIcon mode={id} compact />{label}</a></li>)}
               </ul>
-              <a href="#game-modes" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-ps-accent underline underline-offset-4">View game mode details ↓</a>
             </div>}
             {!!game.platforms?.length && <div>
               <h2 className="mb-2 text-sm font-bold">Steam platforms</h2>
@@ -143,7 +142,6 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           {!!headerPerspectives.length && <div><dt className="text-xs font-semibold text-ps-muted">Game perspective · IGDB</dt><dd>{headerPerspectives.join(", ")}</dd></div>}
           {headerGameType && <div><dt className="text-xs font-semibold text-ps-muted">Game type · IGDB</dt><dd>{headerGameType}</dd></div>}
           <div><dt className="text-xs font-semibold text-ps-muted">Data sources</dt><dd>Steam{headerIgdbUsed && <> · <a href="https://www.igdb.com/" className="underline">IGDB</a></>}</dd></div>
-          {(headerPerspectives.length > 0 || headerGameType) && <p className="text-xs text-ps-muted sm:col-span-3">IGDB game information is supplementary; Steam edition applicability is unconfirmed.</p>}
         </dl>
       </header>
       {staleRetrievedAt && <p role="status" className="rounded-xl border border-ps-warning-border bg-ps-warning-bg px-4 py-3 text-sm text-ps-warning-text">
