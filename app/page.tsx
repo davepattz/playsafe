@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import GameSearch from "@/components/GameSearch";
+import PlatformGameSearch from "@/components/PlatformGameSearch";
 import RecentlyAssessedGames from "@/components/RecentlyAssessedGames";
 import SearchSiteLayout from "@/components/SearchSiteLayout";
 import { popularSearches } from "@/lib/popularSearches";
@@ -34,6 +35,7 @@ export default function Home() {
           </p>
         </div>
         <GameSearch popularSearches={popularSearches} />
+        {process.env.IGDB_PUBLIC_SEARCH === "true" && process.env.IGDB_COMBINED_SEARCH === "true" && process.env.IGDB_SEARCH_ENABLED === "true" && process.env.MONETISATION_ENABLED !== "true" && <PlatformGameSearch />}
         <Suspense fallback={null}>
           <RecentlyAssessedGames />
         </Suspense>
