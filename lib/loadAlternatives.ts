@@ -7,17 +7,18 @@ import { ASSESSMENT_RULES } from "./assessmentRules";
 
 const candidates = unstable_cache(async () => listFreshReportSnapshots(new Date().toISOString(), { limit: 80 }),
   ["alternative-candidates-v1"], { revalidate: 300 });
-const recommendations = unstable_cache(async (appId: number) => {
+const recommendations = unstable_cache(async (appId: number, igdbEnabled: boolean) => {
   const source = await readPublishedReport(appId);
   if (!source) return [];
   const pool = await candidates();
-  const hints = await loadIgdbAlternativeHints(appId, pool.map(item => item.metadata.appId));
+  const hints = igdbEnabled ? await loadIgdbAlternativeHints(appId, pool.map(item => item.metadata.appId)) : new Set<number>();
   return selectGameAlternatives(source, pool, Date.now(), hints);
-}, ["game-alternatives-v3", ASSESSMENT_RULES.version], { revalidate: 300 });
+}, ["game-alternatives-v4", ASSESSMENT_RULES.version], { revalidate: 300 });
 
 export async function loadAlternatives(appId: number) {
   try {
-    return (await recommendations(appId)).filter(item => item.expiresAt > Date.now());
+    const igdbEnabled = process.env.IGDB_ENABLED !== "false" && process.env.MONETISATION_ENABLED !== "true";
+    return (await recommendations(appId, igdbEnabled)).filter(item => item.expiresAt > Date.now());
   } catch {
     return [];
   }
