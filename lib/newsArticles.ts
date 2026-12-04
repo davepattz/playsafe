@@ -39,6 +39,75 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-rayman-legends-retold-safe-for-kids",
+  "safetyReportUrl": "/games/4084710/rayman-legends-retold",
+  "title": "Is Rayman Legends Retold Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-12-04",
+  "image": {
+    "src": "/blog/rayman-legends-retold-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4084710/capsule_616x353.jpg",
+    "alt": "Rayman Legends Retold Steam main capsule artwork"
+  },
+  "imageAlt": "Rayman Legends Retold title artwork fallback",
+  "openingSentence": "Colourful worlds, energetic musical levels and chaotic family multiplayer make Rayman Legends Retold an appealing adventure for younger gamers. But is this reimagined platforming classic suitable for children?",
+  "seoDescription": "Is Rayman Legends Retold safe for kids? Explore age ratings, cartoon violence, four-player couch co-op, musical gameplay and PlaySafe's recommendation for families.",
+  "sections": [
+    {
+      "body": "Developed and published by Ubisoft, Rayman Legends Retold launched on 3 December 2026. This refreshed version of the platforming adventure introduces updated visuals, an expanded story and new levels while retaining the fast-paced side-scrolling gameplay.\n\nFor families looking for a game they can enjoy together on the same screen, its support for up to four local players is particularly appealing. Here's what parents should know before buying the Steam edition."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "",
+      "youtubeUrl": "https://www.youtube.com/watch?v=BMMjk0lLbKs"
+    },
+    {
+      "heading": "Exploring the World of Rayman Legends Retold",
+      "body": "Players guide Rayman and his friends through imaginative environments, jumping across obstacles, confronting enemies and collecting rewards. The adventure features returning stages, a new realm and four additional musical levels, according to [Ubisoft's launch coverage](https://news.ubisoft.com/en-au/article/3RmsDetFGZvW8JeVgsZ5aM/rayman-legends-retold-out-now-a-mysterious-new-villain-thrilling-dragon-rides-and-blending-the-new-with-the-familiar).\n\nThe musical stages combine platforming with rhythmic timing, while cooperative play allows family members to tackle the adventure together. Competitive activities also offer a change of pace.\n\nSee the [Steam listing](https://store.steampowered.com/app/4084710/) for current game features."
+    },
+    {
+      "heading": "Is Rayman Legends Retold Safe for Children?",
+      "body": "**Rayman Legends Retold may be a good choice for families with parental guidance, especially when playing together locally.**\n\nThe regional ratings displayed in the supplied PlaySafe report include:\n\n- **Australia — PG:** Mild threat and violence.\n- **Europe — PEGI 7:** Violence and Fear.\n- **North America — ESRB E10+:** Fantasy Violence, Crude Humor and Mild Language.\n- **Germany — USK 6:** Handlungsdruck (pressure to act).\n\nThe report also displays a German Steam-generated rating of 12 for violence. This differs from the USK rating and is not an equivalent official authority decision. The applicable region, edition and original source should be checked before relying on a rating.\n\nThe [PlaySafe safety report](/games/4084710/rayman-legends-retold), assessed on 4 December 2026 using rules 1.8.1, identifies potential concerns about violence and online interaction. No significant concern is identified in the supplied assessment."
+    },
+    {
+      "heading": "Cartoon Violence and Frightening Content",
+      "body": "Fantasy combat is part of the adventure. Players punch enemies and navigate hazards in a colourful, exaggerated setting. Parents should expect action and occasional threatening encounters rather than a purely peaceful platformer.\n\nPlaySafe identifies fantasy violence as a potential concern. Graphic violence and gore are not identified in the available assessment.\n\nAlthough the automated horror finding is marked Not identified, the PEGI advice explicitly includes Fear and the Australian advice includes mild threat. Younger or sensitive children may find some villains, threatening scenes or fast-paced sequences unsettling. The ESRB record also lists crude humour and mild language, which should not be confused with a finding of strong language.\n\nA Not identified finding does not establish that content is absent."
+    },
+    {
+      "heading": "Online Safety and Multiplayer",
+      "body": "The ability to play with up to four people on the same screen is one of the strongest family-friendly features. Parents, siblings and friends can cooperate through the adventure without needing to seek out unfamiliar players online.\n\nSteam also lists shared-screen competitive play, cross-platform multiplayer and Remote Play Together. PlaySafe identifies online interaction as a potential concern based on cross-platform multiplayer. A listed feature does not establish that public matchmaking, unrestricted chat or online campaign co-op is available.\n\nRemote Play Together allows invited friends to join a host's local session remotely. For younger players, local co-op with family or trusted friends is a sensible starting point. Steam also lists a required Ubisoft account, so parents should review account and privacy settings before playing."
+    },
+    {
+      "heading": "Difficulty and Playing Together",
+      "body": "Fast-moving obstacles and musical stages can require accurate timing and repeated attempts. Younger players may need help with more demanding sequences.\n\nFrom a parental perspective, playing together can make it easier to explain controls, encourage persistence and share the enjoyment of completing a challenging level. Competitive activities may also require children to manage frustration and take turns."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "The supplied PlaySafe assessment does not identify in-game purchases, but Steam lists downloadable add-ons. This does not establish that additional spending is absent.\n\nThe [current Steam listing](https://store.steampowered.com/app/4084710/) offers Standard and Deluxe editions and a paid Deluxe Upgrade. The Deluxe listing describes additional costumes and an art gallery, among other included content. Check the exact edition contents and current prices before purchasing.\n\nSteam Families can help parents manage game access and purchase requests."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "PlaySafe identifies three positive gameplay features:\n\n**Rhythm and coordination** — Musical stages encourage players to time movements to the beat and coordinate jumps with obstacles.\n\n**Cooperation and teamwork** — Local cooperative gameplay provides opportunities to work together toward shared objectives.\n\n**Exploration and discovery** — Players can investigate imaginative stages and seek out hidden collectibles and rewards.\n\nThese gameplay opportunities may appeal to children who enjoy music, movement and shared challenges. They are not evidence of guaranteed educational or developmental benefits."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "Rayman Legends Retold is particularly appealing for families who enjoy playing together rather than separately. Its cheerful presentation and musical challenges distinguish it from darker action games.\n\nParents should consider the child's age, sensitivity to mild threats, comfort with cartoon combat and ability to manage fast-paced challenges. The PEGI 7 and ESRB E10+ ratings reflect different regional standards and should not be treated as interchangeable.\n\nStart with local cooperative play, review any account requirements and check paid edition options. If introducing remote multiplayer, use trusted friends and review relevant privacy settings."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "parental-guidance",
+        "summary": "Rayman Legends Retold is a promising family platforming adventure, particularly for local cooperative play, with parental guidance around fantasy violence, mild threats and online features."
+      },
+      "body": "The combination of musical levels, imaginative worlds and four-player couch co-op makes Rayman Legends Retold a worthwhile option for families looking for a shared gaming experience.\n\nWe recommend checking the applicable regional classification and introducing the game through local play, especially for younger children. Its mild fantasy combat and occasional frightening elements deserve consideration, but families may find its cooperative and rhythm-based activities especially appealing.\n\n*About this review: This is an editorial parental safety guide based on the PlaySafe Steam assessment dated 4 December 2026, available Steam information and Ubisoft's published game information. It is not a hands-on gameplay review. Regional classifications quoted from the report have not been independently verified for this article. PlaySafe's recommendation is not an official classification.*",
+      "storeUrl": "https://store.steampowered.com/app/4084710/"
+    }
+  ]
+},
+  {
   "slug": "is-elden-ring-safe-for-kids",
   "safetyReportUrl": "/games/1245620/elden-ring",
   "title": "Is Elden Ring Safe for Kids? Our Parent's Guide and Review",
