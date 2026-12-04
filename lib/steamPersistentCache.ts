@@ -58,6 +58,8 @@ export async function listRecentReportCards() {
 }
 
 const cache = createMetadataCache({
+  // Older snapshots lack these properties; explicit null means Steam supplied no value.
+  needsRefresh: metadata => metadata.developers === undefined || metadata.publishers === undefined,
   ttlSeconds: positiveEnv(process.env.V2_METADATA_TTL_SECONDS, 7 * 24 * 60 * 60, 60 * 24 * 60 * 60),
   read: enabled ? readSnapshot : undefined,
   save: enabled ? (appId, record) => v2Database<boolean>("rpc/v2_save_metadata", {
