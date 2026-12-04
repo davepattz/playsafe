@@ -141,7 +141,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         <dl className="order-3 grid gap-3 border-t border-ps-border px-5 py-5 text-sm sm:grid-cols-3 md:col-span-2 sm:px-7">
           {!!headerPerspectives.length && <div><dt className="text-xs font-semibold text-ps-muted">Game perspective</dt><dd>{headerPerspectives.join(", ")}</dd></div>}
           {headerGameType && <div><dt className="text-xs font-semibold text-ps-muted">Game type</dt><dd>{headerGameType}</dd></div>}
-          <div><dt className="text-xs font-semibold text-ps-muted">Data sources</dt><dd>Steam{headerIgdbUsed && <> · <a href="https://www.igdb.com/" className="underline">IGDB</a></>}</dd></div>
+          <div><dt className="text-xs font-semibold text-ps-muted">Data sources</dt><dd><a href={game.storeUrl} className="underline">Steam</a>{headerIgdbUsed && <> · <a href="https://www.igdb.com/" className="underline">IGDB</a></>}</dd></div>
         </dl>
       </header>
       {staleRetrievedAt && <p role="status" className="rounded-xl border border-ps-warning-border bg-ps-warning-bg px-4 py-3 text-sm text-ps-warning-text">
