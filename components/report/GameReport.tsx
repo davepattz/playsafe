@@ -1,4 +1,5 @@
 import { REPORT_EVIDENCE_POLICY_VERSION, SUPPLEMENTARY_IGDB_NOTICE } from "@/lib/reportEvidencePolicy";
+import { steamContextEvidence } from "@/lib/igdbSteamContextEvidence";
 import { supplementaryContentEvidence } from "@/lib/igdbContentEvidence";
 import { enrichedPositiveGameplay } from "@/lib/igdbPositiveGameplay";
 import type { IgdbGameplayContext } from "@/lib/igdbGameplayContext";
@@ -89,6 +90,9 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const features = enrichedPositiveGameplay(game, assessment, igdbGameplay, Boolean(staleRetrievedAt));
   const positiveFinding = assessment.categories.find(({ category }) => category === "positive");
   const modes = steamGameModes(game);
+  const related=steamContextEvidence(igdbGameplay,[game.shortDescription,game.aboutTheGame,game.detailedDescription,game.developerMatureDisclosure],Boolean(staleRetrievedAt)||game.comingSoon||game.appType!=="game");
+  const relatedUsed=Object.values(related).some(items=>items.length>0);
+  const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
   const headerImage = steamArtworkUrl(game.headerImage);
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
@@ -161,6 +165,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
             </div>
           </li>)}
         </ul> : <p className="text-sm text-ps-muted">No game modes are listed in the available Steam data.</p>}
+        {relatedEvidence(related.modes,"Related Windows PC game modes")}
       </ReportSection>
       <ReportSection id="positive" title="Positive gameplay features">
         <p className="mb-4 text-sm text-ps-muted">Select a feature for a brief explanation.</p>
@@ -179,18 +184,21 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           ? <><strong>Steam Workshop</strong> is listed. Community content and modifications can differ from the base game.</>
           : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
         {findings(["onlineInteraction", "userContent"])}
+        {relatedEvidence(related.online,"Related online interaction evidence")}
+        {relatedEvidence(related.ugc,"Related community content evidence")}
       </ReportSection>
       <ReportSection id="spending" title="Spending considerations">
         <p className="mb-4 text-sm text-ps-muted">{game.downloadableContent
           ? "Steam lists downloadable add-ons. This report does not establish whether they are free, paid, or included in a particular edition."
           : "Additional paid content is unknown in the available data."}</p>
         {findings(["purchases"])}
+        {relatedEvidence(related.spending,"Related additional content and purchase evidence")}
       </ReportSection>
       <GameAlternatives appId={game.appId} alternatives={alternatives} />
       <ReportSection id="transparency" title="How this report works">
         <p className="mb-2 text-sm text-ps-muted">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
         <p className="mb-2 text-sm text-ps-muted">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
-        {(igdbRatings.length > 0 || summary.igdbGameplayUsed || features.some(feature => feature.supplementary)) && <p className="mb-2 text-sm text-ps-muted">{SUPPLEMENTARY_IGDB_NOTICE} Evidence policy {REPORT_EVIDENCE_POLICY_VERSION}. Data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>.</p>}
+        {(relatedUsed || igdbRatings.length > 0 || summary.igdbGameplayUsed || features.some(feature => feature.supplementary)) && <p className="mb-2 text-sm text-ps-muted">{SUPPLEMENTARY_IGDB_NOTICE} Evidence policy {REPORT_EVIDENCE_POLICY_VERSION}. Data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>.</p>}
         <p className="mb-3 text-sm text-ps-muted">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
         <Link href="/methodology" className="font-bold text-ps-accent underline underline-offset-4">Read the assessment methodology</Link>
       </ReportSection>
