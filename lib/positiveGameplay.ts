@@ -158,6 +158,19 @@ const negated = /\b(?:no|not(?! only\b)|never(?!-before-seen)|without|cannot|nei
 const nonGameplay = /\b(?:planned|coming soon|future updates?|would (?:like|love) to|will (?:add|include)|used to|imagine if|unlike other games|in (?:the )?(?:demo|sequel|trailer) only|(?:developers?|studio) (?:had to|can|could|wanted to)|(?:trailer|soundtrack) (?:shows?|features?|includes?))\b/i;
 const cosmeticBuild = /\b(?:cosmetic|visual|appearance[- ]only)\b[^.!?]{0,30}\b(?:builds?|loadouts?|configurations?|only)\b|\b(?:builds?|loadouts?|configurations?)\b[^.!?]{0,30}\b(?:purely cosmetic|cosmetic only)\b/i;
 
+export function positiveDescriptionSignals(descriptions: readonly string[]): {positiveFeature: PositiveFeature; label: string}[] {
+  const clauses = new Set(steamDescriptionText([...new Set(descriptions)].join("\n")).split(/\n|(?<=[.!?;])\s+|\s+(?:but|however)\s+/i).map(clause=>clause.replace(/\s+/g," ").trim()).filter(clause=>clause.length>0&&clause.length<=500&&!negated.test(clause)&&!nonGameplay.test(clause)&&!/\b(?:mods?|modifications?|dlc|expansion|trailer|demo|sequel|might|could|may|will)\b/i.test(clause)));
+  const result: {positiveFeature: PositiveFeature; label: string}[]=[];
+  for(const positiveFeature of Object.keys(patterns) as Array<keyof typeof patterns>){
+    const label=[...clauses].find(clause=>(positiveFeature!=="strategy"||!cosmeticBuild.test(clause))&&patterns[positiveFeature].some(pattern=>pattern.test(clause)));
+    if(label)result.push({positiveFeature,label});
+  }
+  for(const [positiveFeature,pattern] of [["building",/\b(?:build|construct) (?:your own |your |a |new )?(?:bases?|houses?|homes?|buildings?|structures?)\b/i],["crafting",/\bcraft(?:ing)? (?:your own |your |new )?(?:items?|tools?|equipment|materials?|weapons?)\b/i]] as const){
+    const label=[...clauses].find(clause=>pattern.test(clause));if(label)result.push({positiveFeature,label});
+  }
+  return result;
+}
+
 export function detectPositiveGameplay(game: SteamGameMetadata): PositiveEvidence[] {
   const evidence: PositiveEvidence[] = [];
   const descriptions = new Set([game.aboutTheGame, game.detailedDescription, game.shortDescription].filter(Boolean));
