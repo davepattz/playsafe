@@ -14,7 +14,7 @@ type Props={params:Promise<{igdbId:string;platformId:string}>};
 export default async function ConsolePreview({params}:Props){
  const requestHeaders=await headers();
  if(!previewAuthorized(requestHeaders.get("authorization"),(await cookies()).get(PREVIEW_COOKIE)?.value))notFound();
- if(process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true")notFound();
+ if(process.env.IGDB_ENABLED === "false" || process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true")notFound();
  const {igdbId,platformId}=await params;
  if(!/^[1-9]\d{0,14}$/.test(igdbId)||!/^[1-9]\d{0,14}$/.test(platformId))notFound();
  if(!await allowV2Request("report",requestHeaders))return <ReportMessage title="Too many report requests" retry>Try again in a moment.</ReportMessage>;
