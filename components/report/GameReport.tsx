@@ -158,7 +158,6 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           <ReportStatus state={overview.status} label={overview.label} />
         </div>
         <p className="mt-4 max-w-3xl text-lg font-bold">{summary.gameplay}</p>
-        {summary.igdbGameplayUsed && igdbGameplay && <p className="mt-2 text-xs text-[#f1e6f6]">Supplementary gameplay information: <a href={igdbGameplay.sourceUrl} className="underline underline-offset-2">IGDB</a>. Not independently verified for the Steam edition.</p>}
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#f1e6f6] sm:text-base">{summary.parental}</p>
         <div className={`flex flex-col gap-4 md:flex-row md:items-end ${overview.concerns.length > 0 ? "mt-5 border-t border-white/20 pt-4" : "mt-4"}`}>
           {overview.concerns.length > 0 && <div className="min-w-0">

@@ -90,7 +90,7 @@ test("related IGDB evidence enriches summary without altering Steam SEO",()=>{
  const game={appId:1,title:"Example",appType:"game",shortDescription:"An adventure game."};
  const context={summary:"Build your own bases. Online multiplayer servers host player-created maps. The game includes in-game purchases.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04"};
  const result=summary(game,{igdbGameplay:context});
- assert.match(result.gameplay,/IGDB also describes/);
+ assert.match(result.gameplay,/Related gameplay information also describes/);
  assert.doesNotMatch(result.gameplay,/could not be established/);
  assert.match(result.parental,/Related IGDB information.*online interaction.*player-created content/);
  assert.match(result.parental,/Check applicability to the Steam edition/);
@@ -133,7 +133,7 @@ test("cached IGDB perspectives remain attributed and do not change SEO or appear
   const game={appId:1,title:"Example",appType:"game",shortDescription:"An adventure game."};
   const context={summary:"An adventure game.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04",perspectives:["Third person","unrecognised perspective"]};
   const result=summary(game,{igdbGameplay:context});
-  assert.match(result.gameplay,/IGDB lists third-person gameplay perspectives/);
+  assert.match(result.gameplay,/Reported gameplay perspectives include third-person/);
   assert.doesNotMatch(result.gameplay,/unrecognised/);
   assert.equal(result.igdbGameplayUsed,true);
   assert.equal(result.description,summary(game).description);
@@ -142,4 +142,15 @@ test("cached IGDB perspectives remain attributed and do not change SEO or appear
 test("practical spending guidance follows a confirmed Steam purchase concern",()=>{
   const result=summary({appId:1,title:"Example",appType:"game",categories:[{id:35,name:"In-App Purchases"}]});
   assert.match(result.parental,/Review purchase controls/);
+});
+
+test("single reported perspective flows into opening sentence without provider names",()=>{
+ const game={appId:1245620,title:"ELDEN RING",appType:"game",shortDescription:"A fantasy adventure. Explore the world. Combat.",categories:[{id:2,name:"Single-player"}]};
+ const context={summary:"A fantasy adventure.",sourceUrl:"https://www.igdb.com/games/elden-ring",retrievedAt:"2026-12-04",perspectives:["Third person"]};
+ const result=summary(game,{igdbGameplay:context});
+ assert.match(result.gameplay,/ELDEN RING is a third-person fantasy adventure featuring exploration and combat/);
+ assert.doesNotMatch(result.gameplay,/IGDB|Steam|It also features/);
+ assert.equal(result.igdbGameplayUsed,true);
+ assert.equal(summary(game,{igdbGameplay:context,stale:true}).igdbGameplayUsed,false);
+ assert.equal(result.description,summary(game).description);
 });
