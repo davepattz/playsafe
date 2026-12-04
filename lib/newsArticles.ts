@@ -39,6 +39,75 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-enshrouded-safe-for-kids",
+  "safetyReportUrl": "/games/1203620/enshrouded",
+  "title": "Is Enshrouded Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-10-15",
+  "image": {
+    "src": "/blog/enshrouded-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1203620/60e46c05fe4ca9a8b930919d8c4f73b25df09c1f/capsule_616x353.jpg",
+    "alt": "Enshrouded Steam main capsule artwork"
+  },
+  "imageAlt": "Enshrouded title artwork fallback",
+  "openingSentence": "Building a mountain retreat, exploring forgotten ruins and embarking on adventures with friends are all part of the appeal of Enshrouded. But beneath its creative sandbox gameplay lies a dangerous fantasy world filled with hostile creatures and survival challenges. So, is Enshrouded suitable for children?",
+  "seoDescription": "Is Enshrouded safe for kids? Explore age ratings, fantasy violence, online co-op, crafting, building and PlaySafe's recommendation for parents.",
+  "sections": [
+    {
+      "body": "Developed and published by Keen Games, Enshrouded reached its full 1.0 release on Steam on 15 October 2026, following an Early Access period. The game combines survival, action role-playing and creative construction in the fantasy kingdom of Embervale.\n\nFor children who enjoy building and exploration in games such as Minecraft, Enshrouded may look particularly appealing. However, its combat, dangerous environments and online features deserve consideration. This guide uses the PlaySafe assessment dated 4 December 2026; the displayed article date corresponds to the game's full release."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "",
+      "youtubeUrl": "https://www.youtube.com/watch?v=gp7PZXkyxxY"
+    },
+    {
+      "heading": "Exploring the World of Embervale",
+      "body": "Players explore a fantasy kingdom threatened by the Shroud, a mysterious corrupting fog. The adventure combines searching for resources, developing a character, crafting equipment and building settlements with combat and exploration.\n\nThe deformable terrain and construction tools allow players to experiment with different designs, while the handcrafted world encourages discovery. Families can choose to play independently or cooperate with others.\n\nSee the [official Steam listing](https://store.steampowered.com/app/1203620/Enshrouded/) and [Keen Games' game page](https://www.keengames.com/enshrouded) for game details."
+    },
+    {
+      "heading": "Is Enshrouded Safe for Children?",
+      "body": "**Enshrouded is better suited to teenagers and older players than younger children, particularly for families comfortable with fantasy combat.**\n\nThe regional classifications displayed in the supplied PlaySafe report include:\n\n- **Europe — PEGI 12:** Violence.\n- **North America — ESRB T (Teen 13+):** Violence.\n- **Germany — USK 12:** Fantasy violence.\n- **South Korea — GRAC 15:** Violence.\n\nThe report also includes a Brazilian Steam-generated rating of 10 for violence. This is a store-generated rating rather than a verified decision by a classification authority. No Australian classification is displayed in the supplied report; parents should check the applicable local classification separately.\n\nThe [PlaySafe safety report](/games/1203620/enshrouded), assessed on 4 December 2026 using rules 1.8.1, identifies potential concerns around violence and online interaction. No significant concerns are identified in that assessment. Regional classifications are not interchangeable."
+    },
+    {
+      "heading": "Fantasy Violence and Survival Challenges",
+      "body": "Combat forms part of the survival adventure. Players encounter hostile creatures and use weapons and abilities to overcome dangers while exploring Embervale.\n\nPlaySafe identifies violence as a potential concern based on classification advice. Graphic violence and gore are not identified in the available assessment. This does not mean that every encounter is suitable for younger children.\n\nAlthough building and crafting are important parts of the experience, combat and survival challenges remain central to the wider game."
+    },
+    {
+      "heading": "Dark Fantasy and Frightening Content",
+      "body": "The Shroud creates an atmospheric setting that can include threatening creatures, dangerous locations and tense encounters.\n\nThe supplied PlaySafe report does not identify horror and frightening content, strong language, sexual content and nudity, drugs and alcohol, gambling or mature themes. These are findings about the available evidence, not guarantees that such content is absent.\n\nFrom an editorial perspective, parents of children who are sensitive to dark environments or threatening fantasy creatures may wish to preview the game before allowing independent play."
+    },
+    {
+      "heading": "Online Safety and Multiplayer",
+      "body": "Enshrouded supports single-player gameplay and online cooperative multiplayer. Players can work together to gather resources, construct settlements and explore the world.\n\nPlaySafe identifies online interaction as a potential concern because Steam lists Online Co-op. The available assessment does not establish the nature of communication or moderation in every multiplayer session.\n\nFor families, starting with independent play or a private session with trusted friends or relatives is a sensible option. Review the available server access, communication and privacy settings before introducing unfamiliar players.\n\nSteam Workshop availability and other ways to install modifications are unknown in the supplied report. Any external modifications should be considered separately."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "The supplied PlaySafe report does not identify in-game purchases, but Steam lists downloadable add-ons. The assessment does not establish whether these are free, paid or bundled with an edition.\n\nThe Steam catalogue also lists an optional Deluxe Upgrade Pack. Parents should review the current [Steam listing](https://store.steampowered.com/app/1203620/Enshrouded/) and edition contents before buying. Missing spending evidence is not a guarantee that additional costs are absent.\n\nSteam Families can help manage game access and purchase requests."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "PlaySafe identifies five positive gameplay features:\n\n**Exploration and discovery** — Players can investigate unfamiliar areas and discover resources and secrets.\n\n**Cooperation and teamwork** — Cooperative sessions allow players to work together toward shared objectives.\n\n**Crafting** — Gathering materials and creating useful items encourages experimentation and resource planning.\n\n**Building** — Construction tools allow players to design and develop their own structures.\n\n**Sandbox** — Players have freedom to choose activities and experiment with different approaches.\n\nThese features can provide opportunities for creative expression, planning and collaboration. They are not evidence of guaranteed educational or developmental benefits and do not override age classifications."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "Enshrouded may appeal to children who enjoy creative construction and open-world exploration, but its fantasy survival setting differs from lighter building games.\n\nConsider your child's age, comfort with combat and threatening environments, patience with resource gathering and ability to manage setbacks. For families introducing cooperative play, choose trusted participants and review online settings.\n\nYounger players who primarily enjoy construction may prefer to investigate games such as Minecraft in Creative mode or LEGO Worlds. Check their individual classifications and online features before deciding."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "parental-consideration",
+        "summary": "Enshrouded is best suited to teenagers and older players who enjoy creative building, exploration and fantasy survival adventures. Parents should consider combat and online interaction."
+      },
+      "body": "Enshrouded offers an appealing combination of creative freedom and cooperative adventure. Its building, crafting and exploration systems are particularly noteworthy for players who enjoy designing their own structures and discovering new environments.\n\nHowever, fantasy violence and online multiplayer warrant parental consideration. The PEGI 12 and ESRB Teen classifications provide useful regional guidance, and parents should also check the applicable local classification.\n\nFor appropriately aged players, solo gameplay or cooperation with trusted friends and family may offer an engaging experience. Younger children may benefit from a gentler creative sandbox instead.\n\n*About this review: This is an editorial parental safety guide based on the supplied PlaySafe Steam assessment dated 4 December 2026, Steam information and Keen Games' published game details. The displayed article date is the full release date, not the assessment date. Regional classifications are attributed to the report and have not been independently verified for this article. This is not a hands-on gameplay review or an official classification.*",
+      "storeUrl": "https://store.steampowered.com/app/1203620/Enshrouded/"
+    }
+  ]
+},
+  {
   "slug": "is-rayman-legends-retold-safe-for-kids",
   "safetyReportUrl": "/games/4084710/rayman-legends-retold",
   "title": "Is Rayman Legends Retold Safe for Kids? Our Parent's Guide and Review",
