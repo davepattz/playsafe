@@ -39,6 +39,79 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-elden-ring-safe-for-kids",
+  "safetyReportUrl": "/games/1245620/elden-ring",
+  "title": "Is Elden Ring Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-12-04",
+  "image": {
+    "src": "/blog/elden-ring-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_616x353.jpg",
+    "alt": "Elden Ring Steam main capsule artwork"
+  },
+  "imageAlt": "Elden Ring title artwork fallback",
+  "openingSentence": "Elden Ring offers a spectacular fantasy world filled with mysterious landscapes, powerful creatures and seemingly endless opportunities for exploration. But beneath its impressive environments lies a dark and often brutal adventure. So, is Elden Ring suitable for children?",
+  "seoDescription": "Is Elden Ring safe for kids? Our parent's guide explores age ratings, violence, horror, online multiplayer, difficulty and positive gameplay features.",
+  "sections": [
+    {
+      "body": "Developed by FromSoftware, Elden Ring has become one of the most celebrated open-world role-playing games of its generation. Its expansive environments, challenging combat and freedom to develop a unique character have attracted players around the world.\n\nFor younger gamers, the appeal is easy to understand. Exploring castles, discovering magical abilities, riding through vast landscapes and battling enormous mythical creatures can sound like an exciting adventure.\n\nHowever, Elden Ring is considerably darker and more demanding than many other fantasy games. Here's what parents should know before letting their children play."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "The trailer contains mature fantasy combat and disturbing imagery.",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lNmVhady58w"
+    },
+    {
+      "heading": "Exploring the Lands Between",
+      "body": "Elden Ring takes place in the Lands Between, a mysterious fantasy realm filled with ancient ruins, sprawling landscapes, underground caverns and imposing castles.\n\nPlayers assume the role of a character known as the Tarnished, embarking on a journey to restore the Elden Ring and become the Elden Lord.\n\nRather than following a strictly linear adventure, players have considerable freedom to explore, discover hidden locations, develop their abilities and decide how to approach different challenges.\n\nCharacter customisation is a major part of the experience. Players can experiment with weapons, armour, magic and different fighting styles. While this freedom encourages exploration and experimentation, danger and combat remain central to the experience."
+    },
+    {
+      "heading": "Is Elden Ring Safe for Children?",
+      "body": "**Elden Ring is not recommended for younger children.**\n\nIts dark fantasy setting features strong violence, blood, disturbing creatures and mature themes.\n\nOfficial age classifications include:\n\n- **Australia:** [MA 15+](https://www.classification.gov.au/titles/elden-ring-0) — strong fantasy themes and violence, online interactivity.\n- **Europe:** [PEGI 16](https://pegi.info/search-pegi?q=elden+ring) — strong violence and an in-game purchases notice for DLC; the record includes PC.\n- **North America:** [ESRB M (Mature 17+)](https://www.esrb.org/ratings/38263/elden-ring/) — Blood and Gore, Language, Suggestive Themes and Violence; the record includes Windows PC.\n\nThe [PlaySafe Steam safety report](/games/1245620/elden-ring), assessed on 4 December 2026 using rules 1.8.1, identifies significant concerns about graphic violence and gore, and potential concerns about violence, horror and frightening content, mature themes, online interaction and in-game purchases. The Australian classification is an additional editorial reference and was not displayed in that report. Regional ratings are not interchangeable. Check the applicable classification for your child's region and edition. Although Elden Ring takes place in a fictional fantasy world, its presentation is far removed from the light-hearted adventures found in many family-friendly role-playing games."
+    },
+    {
+      "heading": "Violence, Blood and Graphic Content",
+      "body": "Combat is one of the defining features of Elden Ring. Players regularly encounter hostile knights, monsters, supernatural creatures and powerful bosses. Defeating these enemies is central to progressing through the game.\n\nCombat can involve swords, axes, bows, magical attacks and other fantasy weapons. Encounters frequently feature blood effects, and some enemies and environments contain graphic or disturbing imagery.\n\nThe developer's mature content disclosure on [Steam](https://store.steampowered.com/app/1245620/) warns of frequent violence or gore and general mature content.\n\nParents should not assume that the fantasy setting makes the violence mild or suitable for children."
+    },
+    {
+      "heading": "Horror and Dark Fantasy Themes",
+      "body": "Elden Ring is not primarily a horror game, but many of its environments and creatures incorporate horror-inspired elements.\n\nPlayers can encounter grotesque monsters, unsettling character designs, dark underground locations and environments associated with death and decay.\n\nThe game's wider narrative explores themes of corruption, suffering, power, conflict and loss. Some encounters are deliberately intimidating, combining disturbing imagery with tense music and unpredictable enemy behaviour.\n\nFor children who are sensitive to frightening creatures or dark atmospheres, these elements may be particularly concerning."
+    },
+    {
+      "heading": "Online Multiplayer and Interaction",
+      "body": "Steam lists single-player, multiplayer, PvP, online PvP, co-op and online co-op. PlaySafe identifies online interaction as a potential concern. Players can summon friends or other community members to assist them with difficult encounters. They can also participate in competitive battles against other players.\n\nOne of the game's distinctive multiplayer features is its invasion system, which can allow hostile players to enter eligible multiplayer sessions.\n\nAlthough cooperative gameplay can encourage teamwork and shared problem-solving, online interaction introduces unpredictable encounters with other players.\n\nFamilies concerned about online interaction can consider playing offline, which removes direct encounters with other players but does not change the game's mature content."
+    },
+    {
+      "heading": "Difficulty and Frustration",
+      "body": "One of the most important considerations for parents is Elden Ring's difficulty. The game is designed around demanding encounters that require players to learn enemy behaviour, improve their timing and experiment with different approaches.\n\nRepeated failure is a normal part of the experience. For some players, overcoming a difficult challenge can be rewarding and satisfying. For others, repeated defeats and lost progress may become frustrating.\n\nParents should consider their child's patience, emotional maturity and ability to manage frustration, rather than focusing solely on the game's content."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "PlaySafe identifies in-game purchases as a potential concern based on classification advice. Elden Ring is a paid game with optional downloadable content. Its major expansion, Shadow of the Erdtree, introduces additional environments, enemies, equipment and story content.\n\nSteam also offers editions that bundle the base game with expansion content and additional digital extras. The Tarnished Pack is another optional DLC. Parents should check which edition they are purchasing and whether additional content is included.\n\nSteam Families provides parental controls that can help manage game access and purchase requests."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "Despite its mature content, Elden Ring offers several engaging gameplay features that may appeal to older players. The PlaySafe report identifies **Customisation** and **Cooperation and teamwork**. Additional editorial observations about possible gameplay experiences include the following; these are not additional automated findings:\n\n- **Exploration and discovery:** Investigating an expansive world filled with hidden locations and secrets.\n- **Strategic thinking:** Learning enemy behaviour and adapting combat approaches.\n- **Problem-solving:** Experimenting with different strategies to overcome challenging encounters.\n- **Customisation:** Developing characters through different equipment, abilities and appearances.\n- **Cooperation and teamwork:** Working with other players during cooperative encounters.\n- **Narrative-driven gameplay:** Discovering an intricate fantasy story through exploration and character interactions.\n\nThe game also encourages persistence and experimentation, as players gradually improve their understanding of its systems. These are opportunities within the gameplay rather than proven educational or developmental benefits. They do not outweigh the game's mature content or official age classifications."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "Elden Ring's popularity and impressive fantasy world can make it particularly appealing to younger gamers. However, parents should consider:\n\n- Strong fantasy violence and graphic imagery.\n- Frightening creatures and disturbing environments.\n- Dark and mature story themes.\n- Challenging gameplay that may cause frustration.\n- Online encounters with unfamiliar players.\n- Optional paid expansion content.\n\nFor families looking for fantasy exploration and role-playing experiences with less intense content, games such as LEGO The Lord of the Rings, Portal Knights or Minecraft Dungeons may be worth investigating.\n\nThese games offer elements of exploration, character progression or fantasy combat in generally less disturbing settings. Parents should still review their individual classifications and safety reports."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "not-recommended",
+        "summary": "Not recommended for younger children — consider for older teenagers in accordance with local age classifications."
+      },
+      "body": "Elden Ring is an impressive example of open-world fantasy game design, offering rewarding exploration, deep character customisation and challenging gameplay. However, its strong violence, graphic content, disturbing imagery and dark fantasy themes make it unsuitable for younger audiences.\n\nFor appropriately aged teenagers who enjoy challenging fantasy adventures, Elden Ring may offer a rewarding experience, provided parents understand its mature content and online features.\n\nThe Australian MA 15+, European PEGI 16 and North American ESRB Mature 17+ classifications all indicate that the game is intended for an older audience.\n\nElden Ring may be a remarkable fantasy adventure, but not every fantasy world is designed for children.\n\n*About this review: This is an evidence-based parental safety review using available Steam game information, official classification records and the PlaySafe assessment dated 4 December 2026. It is not a hands-on gameplay review. PlaySafe's recommendation is editorial guidance, not an official classification.*",
+      "storeUrl": "https://store.steampowered.com/app/1245620/"
+    }
+  ]
+},
+  {
   "slug": "is-brick-rigs-safe-for-kids",
   "safetyReportUrl": "/games/552100/brick-rigs",
   "title": "Is Brick Rigs Safe for Kids? Our Parent's Guide and Review",
