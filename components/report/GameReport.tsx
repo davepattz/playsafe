@@ -152,6 +152,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       {incomplete && <p role="status" className="rounded-xl border border-ps-soft-border bg-ps-tint px-4 py-3 text-sm">
         Some Steam sources did not return data. The report uses the evidence available, and missing information remains unknown.
       </p>}
+      <ReportActions key={game.appId} appId={game.appId} retailers={retailerSearchLinks(game)} />
       <section aria-labelledby="overall-heading" className="rounded-3xl bg-[#352145] p-5 text-white sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="overall-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">Overall assessment</h2>
@@ -171,7 +172,6 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
             url={SITE_URL + gameReportPath(game.appId, game.title)} />
         </div>
       </section>
-      <ReportActions key={game.appId} appId={game.appId} retailers={retailerSearchLinks(game)} />
       <nav aria-label="In this report" className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm font-bold text-ps-accent">
         {sections.flatMap(([id, title]) => id === "transparency" && alternatives.length ? [["alternatives", "Game alternatives"], [id, title]] : [[id, title]]).map(([id, title]) => <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{title}</a>)}
       </nav>
