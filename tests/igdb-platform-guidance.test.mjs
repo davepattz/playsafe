@@ -41,3 +41,19 @@ test("negated and hypothetical descriptions and genre alone do not establish pos
  assert.deepEqual(g.positiveGameplay,[]);
  assert.equal(g.categories.find(c=>c.category==="violence").state,"insufficient_information");
 });
+
+test("creator-made online games establish related signals without platform confirmation",()=>{
+ const projection=buildIgdbPlatformReport(123,130,row);
+ const g=buildIgdbParentalGuidance(projection.report,[],at,undefined,"Fortnite is a free-to-play online game where you and your friends can create, play and battle. Discover creator-made games.");
+ assert.equal(g.onlinePlayReported,null);
+ for(const key of ["onlineInteraction","userContent"])assert.equal(g.categories.find(c=>c.category===key).state,"reported_signal");
+ assert.match(g.gameplaySummary,/Related game information reports online interaction/);
+});
+test("platform co-op and online capabilities align with preliminary categories",()=>{
+ const projection=buildIgdbPlatformReport(123,48,row);
+ const g=buildIgdbParentalGuidance(projection.report,[],at,normalizePlatformContext(123,48,row),"Explore incredible places far from the kingdom.");
+ assert.equal(g.onlinePlayReported,true);
+ for(const key of ["onlineInteraction","positive"])assert.equal(g.categories.find(c=>c.category===key).state,"reported_signal");
+ assert.ok(g.positiveGameplay.some(f=>f.id==="cooperation"));
+ assert.ok(g.positiveGameplay.some(f=>f.id==="exploration"));
+});
