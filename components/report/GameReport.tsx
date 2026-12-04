@@ -109,13 +109,13 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 pb-14 pt-6 sm:space-y-6 sm:px-8 sm:pt-10">
       <Link href="/" className="inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4">← Search for another game</Link>
       <header className="grid overflow-hidden rounded-3xl border border-ps-border bg-ps-panel md:grid-cols-[1fr_0.85fr] md:items-start">
-        <div className="min-w-0 md:order-2 md:p-5">
-          <div className="overflow-hidden bg-ps-placeholder-art md:rounded-2xl">
+        <div className="order-2 min-w-0 p-5 pt-0 md:p-5">
+          <div className="overflow-hidden rounded-2xl bg-ps-placeholder-art">
             {headerImage ? <Image src={headerImage} alt="" width={460} height={215} unoptimized preload
               referrerPolicy="no-referrer" className="aspect-[460/215] h-auto w-full object-cover" />
               : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
           </div>
-          <div className="space-y-4 px-5 pt-5 md:px-0">
+          <div className="space-y-4 pt-4">
             {modes.length > 0 && <div>
               <h2 className="mb-2 text-sm font-bold">Game modes</h2>
               <ul className="flex flex-wrap gap-2">
@@ -129,7 +129,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
             </div>}
           </div>
         </div>
-        <div className="min-w-0 p-5 sm:p-7 md:order-1 md:pr-0">
+        <div className="order-1 min-w-0 p-5 sm:p-7 md:pr-0">
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
           {!!game.genres?.length && <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">{[...new Set(game.genres.map(({name})=>name))].map(name=><li key={name} className="rounded-full bg-ps-chip px-3 py-1 text-xs font-semibold text-ps-muted">{name}</li>)}</ul>}
           <p className="mt-3 text-base leading-relaxed text-ps-muted">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
@@ -139,7 +139,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
             {(game.releaseDate || game.comingSoon) && <div><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
           </dl>
         </div>
-        <dl className="grid gap-3 border-t border-ps-border px-5 py-4 text-sm sm:grid-cols-3 md:order-3 md:col-span-2 sm:px-7">
+        <dl className="order-3 grid gap-3 border-t border-ps-border px-5 py-4 text-sm sm:grid-cols-3 md:col-span-2 sm:px-7">
           {!!headerPerspectives.length && <div><dt className="text-xs font-semibold text-ps-muted">Game perspective · IGDB</dt><dd>{headerPerspectives.join(", ")}</dd></div>}
           {headerGameType && <div><dt className="text-xs font-semibold text-ps-muted">Game type · IGDB</dt><dd>{headerGameType}</dd></div>}
           <div><dt className="text-xs font-semibold text-ps-muted">Data sources</dt><dd>Steam{headerIgdbUsed && <> · <a href="https://www.igdb.com/" className="underline">IGDB</a></>}</dd></div>
