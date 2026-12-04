@@ -27,12 +27,7 @@ export function ClassificationDetails({ card, storeUrl }: { card: Classification
   const summary = classificationCardSummary(card);
   return <div className="mt-2 space-y-2 text-sm text-ps-muted">
     {summary.primary.length > 0 && <p>{summary.primary.join(", ")}</p>}
-    {summary.additionalIgdb.length > 0 && <div className="space-y-1 border-t border-ps-border pt-2">
-      <p className="font-semibold">{summary.related && !summary.primary.length ? "IGDB descriptors" : "Additional IGDB descriptors"}</p>
-      <p>{summary.additionalIgdb.join(", ")}</p>
-    </div>}
     {summary.related && <p className="text-xs">Steam edition applicability unconfirmed.</p>}
-    {!summary.related && summary.additionalIgdb.length > 0 && <p className="text-xs">Additional IGDB advice: Steam edition applicability unconfirmed.</p>}
     <details className="border-t border-ps-border pt-2">
       <summary className="cursor-pointer rounded-md font-semibold text-ps-accent focus-visible:outline-2 focus-visible:outline-offset-2">Evidence</summary>
       <div className="mt-2 space-y-3 break-words">

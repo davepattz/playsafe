@@ -120,9 +120,6 @@ export function ReportFinding({ finding, presentation, supplementary = [] }: { f
     <h3 className="mb-2 text-lg font-bold leading-tight">{finding.label}</h3>
     <ReportStatus state={presentation.state} label={presentation.label} tooltip={presentation.tooltip} />
     <p className="mt-2 text-sm leading-relaxed text-ps-muted"><ReportExplanation {...presentation} /></p>
-    {supplementary.length > 0 && !["potential_concern", "significant_concern"].includes(presentation.state) && <p className="mt-2 text-sm text-ps-muted">
-      Related IGDB advice: {[...new Map(supplementary.map(item => [item.descriptor.trim().toLowerCase(), item.descriptor])).values()].join(", ")}. Steam edition applicability unconfirmed.
-    </p>}
     <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} supplementary={supplementary} />
   </article>;
 }
