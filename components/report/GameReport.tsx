@@ -116,15 +116,6 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
               : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
           </div>
         </div>
-        {modes.length > 0 && <div className="order-3 min-w-0 px-5 pb-5 sm:px-7 sm:pb-7 md:col-start-2 md:row-start-2 md:pl-5 md:pt-5">
-            <div>
-              <h2 className="mb-2 text-sm font-bold">Game modes</h2>
-              <ul className="flex flex-wrap gap-2">
-                {modes.map(({id,label}) => <li key={id}><a href={`#game-mode-${id.replaceAll("/", "-")}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ps-chip-border bg-ps-chip px-2.5 py-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><GameModeIcon mode={id} compact />{label}</a></li>)}
-              </ul>
-            </div>
-        </div>}
-
         <div className="order-2 min-w-0 p-5 sm:p-7 md:col-start-1 md:row-start-1 md:row-span-2 md:pr-0">
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
           {!!game.genres?.length && <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">{[...new Set(game.genres.map(({name})=>name))].map(name=><li key={name} className="rounded-full bg-ps-chip px-3 py-1 text-xs font-semibold text-ps-muted">{name}</li>)}</ul>}
@@ -139,6 +130,14 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
             {(game.releaseDate || game.comingSoon) && <div><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
           </dl>
         </div>
+        {modes.length > 0 && <div className="order-3 min-w-0 px-5 pb-5 sm:px-7 sm:pb-7 md:col-start-2 md:row-start-2 md:pl-5 md:pt-5">
+            <div>
+              <h2 className="mb-2 text-sm font-bold">Game modes</h2>
+              <ul className="flex flex-wrap gap-2">
+                {modes.map(({id,label}) => <li key={id}><a href={`#game-mode-${id.replaceAll("/", "-")}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ps-chip-border bg-ps-chip px-2.5 py-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><GameModeIcon mode={id} compact />{label}</a></li>)}
+              </ul>
+            </div>
+        </div>}
         <dl className="order-4 grid gap-3 border-t border-ps-border px-5 py-5 text-sm sm:grid-cols-3 md:col-span-2 md:row-start-3 sm:px-7">
           {!!headerPerspectives.length && <div><dt className="text-xs font-semibold text-ps-muted">Game perspective</dt><dd>{headerPerspectives.join(", ")}</dd></div>}
           {headerGameType && <div><dt className="text-xs font-semibold text-ps-muted">Game type</dt><dd>{headerGameType}</dd></div>}
