@@ -31,7 +31,7 @@ const gameModeIcons = {
   remote: "M3 4h13v11H3zm5 15h4m-2-4v4m9-9h3v10h-6v-3",
 };
 
-export function GameModeIcon({ mode }: { mode: string }) {
+export function GameModeIcon({ mode, compact = false }: { mode: string; compact?: boolean }) {
   const path = mode === "singleplayer" ? gameModeIcons.solo
     : mode.startsWith("shared/") ? gameModeIcons.screen
     : mode.startsWith("lan") ? gameModeIcons.network
@@ -39,7 +39,7 @@ export function GameModeIcon({ mode }: { mode: string }) {
     : mode.endsWith("pvp") ? gameModeIcons.competition
     : mode.startsWith("online") || mode === "mmo" || mode === "massivelymultiplayer" ? gameModeIcons.online
     : gameModeIcons.group;
-  return <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-ps-chip text-ps-accent">
+  return <span className={compact ? "inline-flex shrink-0 text-ps-accent" : "grid size-10 shrink-0 place-items-center rounded-lg bg-ps-chip text-ps-accent"}>
     <StatusIcon path={path} />
   </span>;
 }
