@@ -2,7 +2,7 @@ import { positiveId } from "./igdbMapping.ts";
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | undefined => v && typeof v === "object" && !Array.isArray(v) ? v as Obj : undefined;
 const time = (v: unknown) => typeof v === "string" || v instanceof Date ? new Date(v).getTime() : NaN;
-export type IgdbGameplayContext = { summary: string; sourceUrl: string; retrievedAt: string };
+export type IgdbGameplayContext = { summary: string; sourceUrl: string; retrievedAt: string; additionalContent?: {dlcCount:number; expansionCount:number}; pcMultiplayer?: {onlineCoop:boolean; offlineCoop:boolean; splitScreen:boolean; onlinePlayers?:number} };
 export function cachedIgdbGameplay(appId: number, mappingValue: unknown, rowValue: unknown, now = Date.now()): IgdbGameplayContext | null {
   const mapping = obj(mappingValue), row = obj(rowValue), metadata = obj(row?.metadata);
   if (!mapping || mapping.app_id !== appId || mapping.status !== "matched" || !positiveId(mapping.igdb_id) ||
@@ -17,7 +17,18 @@ export function cachedIgdbGameplay(appId: number, mappingValue: unknown, rowValu
       if (url.origin === "https://www.igdb.com" && !url.username && !url.password && /^\/games\/[a-z0-9-]+\/?$/.test(url.pathname)) sourceUrl = url.origin + url.pathname;
     } catch { /* provider home */ }
   }
-  return { summary: metadata.summary.slice(0, 12000), sourceUrl, retrievedAt: new Date(retrieved).toISOString() };
+  const count=(value:unknown)=>Array.isArray(value)&&value.length<=100&&value.every(positiveId)?new Set(value).size:0;
+  const dlcCount=count(metadata.dlcs), expansionCount=count(metadata.expansions);
+  // IGDB platform 6 is Windows PC. Never borrow a console record or
+  // treat a Windows record as independently verified for Steam.
+  const windows=Array.isArray(metadata.platforms)&&metadata.platforms.some(v=>obj(v)?.id===6);
+  const matches=windows&&Array.isArray(metadata.multiplayer_modes)?metadata.multiplayer_modes.map(obj).filter(v=>v?.game===mapping.igdb_id&&v.platform===6):[];
+  const m=matches.length===1?matches[0]:undefined;
+  const onlinePlayers=m&&typeof m.onlinemax==="number"&&Number.isSafeInteger(m.onlinemax)&&m.onlinemax>1&&m.onlinemax<=100000?m.onlinemax:undefined;
+  const pcMultiplayer=m?{onlineCoop:m.onlinecoop===true,offlineCoop:m.offlinecoop===true,splitScreen:m.splitscreen===true,onlinePlayers}:undefined;
+  return { summary: metadata.summary.slice(0, 12000), sourceUrl, retrievedAt: new Date(retrieved).toISOString(),
+    ...(dlcCount+expansionCount>0?{additionalContent:{dlcCount,expansionCount}}:{}),
+    ...(pcMultiplayer?{pcMultiplayer}:{}) };
 }
 
 const rules = [
