@@ -1,3 +1,4 @@
+import { loadIgdbPlatformReport } from "@/lib/loadIgdbPlatformReport";
 import { searchCombinedGames } from "@/lib/combinedSearch";
 import { searchIgdbGames } from "@/lib/igdbSearch";
 import { timingSafeEqual } from "node:crypto";
@@ -22,6 +23,13 @@ export async function POST(request: Request) {
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {
     const params = new URL(request.url).searchParams;
+    const game = params.get("igdbId");
+    if(game!==null){
+      const platform=params.get("platformId")??"";
+      if(!/^[1-9]\d{0,14}$/.test(game)||!/^[1-9]\d{0,14}$/.test(platform))return Response.json({error:"invalid_identifier"},{status:400,headers});
+      const result=await loadIgdbPlatformReport(Number(game),Number(platform));
+      return result?Response.json(result,{headers}):Response.json({error:"platform_game_not_found"},{status:404,headers});
+    }
     const combined = params.get("combined");
     if (combined !== null) return Response.json(await searchCombinedGames(combined), { headers });
     const search = params.get("search");
