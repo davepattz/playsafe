@@ -6,7 +6,7 @@ import { v2DatabaseConfigured } from "./v2Database";
 const cache = new Map<string,{expires:number;items:IgdbSuggestion[]}>();
 const pending = new Map<string,Promise<IgdbSuggestion[]>>();
 export async function searchIgdbGames(input:string):Promise<IgdbSuggestion[]> {
-  if (process.env.IGDB_SEARCH_ENABLED !== "true" || process.env.MONETISATION_ENABLED === "true") throw new IgdbError("disabled");
+  if (process.env.IGDB_ENABLED === "false" || process.env.IGDB_SEARCH_ENABLED !== "true" || process.env.MONETISATION_ENABLED === "true") throw new IgdbError("disabled");
   if (!v2DatabaseConfigured()) throw new IgdbError("configuration");
   const term=igdbSearchTerm(input);
   const body=igdbSearchBody(term);

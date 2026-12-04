@@ -5,7 +5,7 @@ export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const headers={"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow"};
 export async function POST(request:Request){
- if(process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true")return new Response(null,{status:404,headers});
+ if(process.env.IGDB_ENABLED === "false" || process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true")return new Response(null,{status:404,headers});
  if(request.headers.get("origin")!==new URL(request.url).origin)return new Response(null,{status:403,headers});
  if(!await allowV2Request("report",request.headers))return new Response("Too many requests",{status:429,headers});
  if(!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return new Response(null,{status:415,headers});
@@ -21,6 +21,6 @@ export async function POST(request:Request){
  return response;
 }
 export function GET(){
- if(process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true"||!process.env.IGDB_DIAGNOSTIC_KEY||process.env.IGDB_DIAGNOSTIC_KEY.length<32)return new Response(null,{status:404,headers});
+ if(process.env.IGDB_ENABLED === "false" || process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true"||!process.env.IGDB_DIAGNOSTIC_KEY||process.env.IGDB_DIAGNOSTIC_KEY.length<32)return new Response(null,{status:404,headers});
  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Console preview</title><main><h1>PlaySafe console preview</h1><form method="post" action="/dev/console/login"><label>Diagnostic key <input type="password" name="password" required maxlength="256" autocomplete="current-password"></label><button type="submit">Open preview</button></form></main></html>',{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src \'none\'; form-action \'self\'; frame-ancestors \'none\'; base-uri \'none\'","Referrer-Policy":"no-referrer"}});
 }

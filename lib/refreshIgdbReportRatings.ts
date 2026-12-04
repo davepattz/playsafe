@@ -5,7 +5,7 @@ import { positiveId } from "./igdbMapping";
 import { needsIgdbRefresh } from "./igdbRefreshPolicy";
 
 export async function refreshIgdbReportRatings(appId: number): Promise<void> {
-  if (process.env.IGDB_AUTO_REFRESH !== "true" || process.env.MONETISATION_ENABLED === "true" ||
+  if (process.env.IGDB_ENABLED === "false" || process.env.IGDB_AUTO_REFRESH !== "true" || process.env.MONETISATION_ENABLED === "true" ||
       !process.env.IGDB_CLIENT_ID?.trim() || !process.env.IGDB_CLIENT_SECRET?.trim() ||
       !v2DatabaseConfigured() || !positiveId(appId) || appId > 4294967295) return;
   try {

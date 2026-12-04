@@ -18,3 +18,17 @@ test("interactive descriptors do not imply online mode or purchase severity",()=
  assert.equal(evidence[0].descriptor,"Users Interact");
  assert.equal(Object.hasOwn(evidence[0],"state"),false);
 });
+
+test("expanded exact descriptors retain original consumer advice without assigning severity",()=>{
+ const related={...rating,descriptors:["Mild Fantasy Violence","Violência (Violence)","Animated Blood","Crime","Mild Suggestive Themes","Tobacco Use","Frightening Content","Romantic Themes"]};
+ for(const [category,count] of [["violence",2],["graphicViolence",1],["matureThemes",2],["substances",1],["horror",1],["romance",1]]){
+  const evidence=supplementaryContentEvidence([related],category);
+  assert.equal(evidence.length,count,category);
+  assert.ok(evidence.every(e=>e.rating.id===rating.id&&e.provenance.scope==="unconfirmed"&&!Object.hasOwn(e,"state")));
+ }
+ assert.deepEqual(supplementaryContentEvidence([related],"sexualContent"),[]);
+});
+test("ambiguous or negated descriptions do not become classification signals",()=>{
+ const related={...rating,descriptors:["Comic Mischief","No frightening content","Possible crime","Not violent","No blood"]};
+ for(const category of ["violence","graphicViolence","matureThemes","horror"])assert.deepEqual(supplementaryContentEvidence([related],category),[]);
+});

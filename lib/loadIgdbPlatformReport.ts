@@ -16,7 +16,7 @@ type Result = NonNullable<ReturnType<typeof buildIgdbPlatformReport>> & {
 const cache=new Map<string,{value:Result;expires:number}>();
 const pending=new Map<string,Promise<Result|null>>();
 export async function loadIgdbPlatformReport(gameId:number,platformId:number):Promise<Result|null>{
-  if(process.env.IGDB_PLATFORM_REPORTS!=="true" || process.env.MONETISATION_ENABLED==="true")throw new IgdbError("disabled");
+  if (process.env.IGDB_ENABLED === "false" || process.env.IGDB_PLATFORM_REPORTS!=="true" || process.env.MONETISATION_ENABLED==="true")throw new IgdbError("disabled");
   if(!v2DatabaseConfigured() || !positiveId(gameId) || !positiveId(platformId))throw new IgdbError("configuration");
   const key=gameId+":"+platformId;
   const existing=cache.get(key);

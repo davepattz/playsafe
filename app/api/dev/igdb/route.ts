@@ -20,6 +20,7 @@ function authorized(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.IGDB_ENABLED === "false") return new Response(null, {status:404,headers:{"Cache-Control":"private, no-store","X-Robots-Tag":"noindex, nofollow"}});
   const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {

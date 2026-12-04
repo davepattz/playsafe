@@ -7,7 +7,7 @@ import { v2Database, v2DatabaseConfigured } from "./v2Database";
 import { freshMappedIgdbId } from "./igdbAlternativeSimilarity";
 
 export async function searchCombinedGames(query:string) {
-  const enabled=process.env.IGDB_SEARCH_ENABLED==="true" && process.env.IGDB_COMBINED_SEARCH==="true" &&
+  const enabled=process.env.IGDB_ENABLED!=="false" && process.env.IGDB_SEARCH_ENABLED==="true" && process.env.IGDB_COMBINED_SEARCH==="true" &&
     process.env.MONETISATION_ENABLED!=="true";
   const [steamResult,igdbResult]=await Promise.allSettled([
     searchGameCatalogue(query),

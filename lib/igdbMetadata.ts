@@ -65,7 +65,7 @@ async function load(appId: number, includeRatings: boolean) {
 }
 export async function inspectIgdbSteamGame(appId: number, includeRatings = false) {
   if (!positiveId(appId) || appId > 4294967295) throw new IgdbError("configuration");
-  if (process.env.MONETISATION_ENABLED === "true") throw new IgdbError("disabled");
+  if (process.env.IGDB_ENABLED === "false" || process.env.MONETISATION_ENABLED === "true") throw new IgdbError("disabled");
   if (!v2DatabaseConfigured()) throw new IgdbError("configuration");
   const key = appId + ":" + includeRatings;
   const active = pending.get(key);
