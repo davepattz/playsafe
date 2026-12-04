@@ -4,7 +4,7 @@ import { cachedSimilarIgdbIds, freshMappedIgdbId } from "./igdbAlternativeSimila
 export async function loadIgdbAlternativeHints(appId: number, candidateIds: number[]): Promise<Set<number>> {
   const empty = new Set<number>();
   const valid = (id: number) => Number.isSafeInteger(id) && id > 0 && id <= 4294967295;
-  if (process.env.MONETISATION_ENABLED === "true" || !v2DatabaseConfigured() || !valid(appId)) return empty;
+  if (process.env.IGDB_ENABLED === "false" || process.env.MONETISATION_ENABLED === "true" || !v2DatabaseConfigured() || !valid(appId)) return empty;
   const ids = [...new Set(candidateIds.filter(id => valid(id) && id !== appId))].slice(0, 80);
   if (!ids.length) return empty;
   try {
