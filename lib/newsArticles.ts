@@ -42,7 +42,7 @@ export const newsArticles: NewsArticle[] = [
   "slug": "is-elden-ring-safe-for-kids",
   "safetyReportUrl": "/games/1245620/elden-ring",
   "title": "Is Elden Ring Safe for Kids? Our Parent's Guide and Review",
-  "publishedAt": "2026-12-04",
+  "publishedAt": "2026-12-03",
   "image": {
     "src": "/blog/elden-ring-fallback.svg",
     "width": 1232,
