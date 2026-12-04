@@ -102,3 +102,44 @@ test("related DLC listings do not imply in-game purchases",()=>{
  const context={summary:"An adventure game.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04",additionalContent:{dlcCount:2,expansionCount:1}};
  assert.match(summary(game,{igdbGameplay:context}).parental,/IGDB lists additional content; check Steam for availability and cost/);
 });
+
+test("character builds do not become construction in the overall summary", () => {
+  const result = summary({appId:1245620,title:"ELDEN RING",appType:"game",genres:[{name:"RPG"}],
+    shortDescription:"An open-world fantasy RPG. Build your character and explore the world. Challenging combat."});
+  assert.match(result.gameplay,/open-world fantasy adventure/);
+  assert.match(result.gameplay,/combat/);
+  assert.doesNotMatch(result.gameplay,/\bbuilding\b/);
+});
+test("platforming and musical stages are described without inventing player counts", () => {
+  const result = summary({appId:4084710,title:"Rayman Legends Retold",appType:"game",
+    shortDescription:"A reimagining of the beloved platformer. Explore a mysterious new realm and enjoy musical stages.",
+    categories:[{id:39,name:"Shared/Split Screen Co-op"}]});
+  assert.match(result.gameplay,/platforming adventure/);
+  assert.match(result.gameplay,/musical or rhythm-based challenges/);
+  assert.match(result.gameplay,/Local cooperative play/);
+  assert.doesNotMatch(result.gameplay,/four players/);
+});
+test("survival construction and exploration retain distinct activities",()=>{
+  const result=summary({appId:1203620,title:"Enshrouded",appType:"game",
+    shortDescription:"A survival action RPG. Build your own settlements, explore the world and craft equipment.",
+    categories:[{id:2,name:"Single-player"},{id:38,name:"Online Co-op"}]});
+  assert.match(result.gameplay,/survival adventure/);
+  assert.match(result.gameplay,/building/);
+  assert.match(result.gameplay,/exploration/);
+  assert.match(result.gameplay,/crafting/);
+  assert.match(result.parental,/multiplayer access and communication settings/);
+});
+test("cached IGDB perspectives remain attributed and do not change SEO or appear on incomplete reports",()=>{
+  const game={appId:1,title:"Example",appType:"game",shortDescription:"An adventure game."};
+  const context={summary:"An adventure game.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04",perspectives:["Third person","unrecognised perspective"]};
+  const result=summary(game,{igdbGameplay:context});
+  assert.match(result.gameplay,/IGDB lists third-person gameplay perspectives/);
+  assert.doesNotMatch(result.gameplay,/unrecognised/);
+  assert.equal(result.igdbGameplayUsed,true);
+  assert.equal(result.description,summary(game).description);
+  assert.equal(summary(game,{igdbGameplay:context,incomplete:true}).igdbGameplayUsed,false);
+});
+test("practical spending guidance follows a confirmed Steam purchase concern",()=>{
+  const result=summary({appId:1,title:"Example",appType:"game",categories:[{id:35,name:"In-App Purchases"}]});
+  assert.match(result.parental,/Review purchase controls/);
+});
