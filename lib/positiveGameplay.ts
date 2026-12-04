@@ -188,6 +188,22 @@ export function detectPositiveGameplay(game: SteamGameMetadata): PositiveEvidenc
   for (const [id, label] of listedCoop) {
     if (ids.has(id)) evidence.push({ positiveFeature: "cooperation", source: "steam_feature", id, label });
   }
+  // Objective-focused competitive play plus corroborating community tags
+  // supports descriptive gameplay chips, not developmental benefits.
+  // Do not infer teamwork merely from multiplayer or team membership.
+  const objectivePlay = uniqueClauses.some(clause => /\b(?:objective[- ]focused|objective[- ]based) gameplay\b/i.test(clause) &&
+    !/\b(?:mods?|modifications?|dlc|expansion|trailer|demo|sequel|might|could|may|will)\b/i.test(clause));
+  const tagNames = new Set((game.tags ?? []).map(tag => tag.name?.trim().toLowerCase()));
+  if (objectivePlay && [1, 9, 27, 36, 38, 47].some(id => ids.has(id)) &&
+      tagNames.has("team-based") && tagNames.has("tactical") && tagNames.has("strategy")) {
+    for (const tag of game.tags ?? []) {
+      const name = tag.name?.trim().toLowerCase();
+      const feature = name === "team-based" ? "cooperation" : name === "tactical" || name === "strategy" ? "strategy" : undefined;
+      if (feature && !evidence.some(item => item.positiveFeature === feature && item.source === "community_tag" && item.label === tag.name)) {
+        evidence.push({positiveFeature: feature, source:"community_tag", label:tag.name!, id:tag.id, weight:tag.weight});
+      }
+    }
+  }
   const supported = new Set(evidence.map(({ positiveFeature }) => positiveFeature));
   const seenTags = new Set<string>();
   for (const { id, name, weight } of game.tags ?? []) {
@@ -197,7 +213,7 @@ export function detectPositiveGameplay(game: SteamGameMetadata): PositiveEvidenc
     const corroborated = corroboratingTags.get(label);
     const positiveFeature = standaloneTags.get(label) ??
       (corroborated && supported.has(corroborated) ? corroborated : undefined);
-    if (positiveFeature) evidence.push({ positiveFeature, source: "community_tag", label, id, weight });
+    if (positiveFeature && !evidence.some(item => item.positiveFeature === positiveFeature && item.source === "community_tag" && item.label === label)) evidence.push({ positiveFeature, source: "community_tag", label, id, weight });
   }
   return evidence;
 }

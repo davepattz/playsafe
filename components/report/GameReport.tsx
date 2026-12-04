@@ -217,7 +217,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
               const identified = item.status === "Identified" || item.status === "Verified";
               const controls = item.label === "Communication controls";
               const related = item.status === "Related information";
-              return <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+              return <div key={item.label} className="flex flex-col items-start gap-1 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3">
                 <dt className="min-w-0 text-sm font-semibold">{item.label}</dt>
                 <dd className="shrink-0"><ReportStatus
                   state={identified ? controls ? "no_concerns_identified" : "potential_concern" : related ? "informational" : "insufficient_information"}
