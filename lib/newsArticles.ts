@@ -62,7 +62,7 @@ export const newsArticles: NewsArticle[] = [
     {
       "heading": "Watch the Official Trailer",
       "body": "The trailer contains mature fantasy combat and disturbing imagery.",
-      "youtubeUrl": "https://www.youtube.com/watch?v=lNmVhady58w"
+      "youtubeUrl": "https://www.youtube.com/watch?v=E3Huy2cdih0"
     },
     {
       "heading": "Exploring the Lands Between",
