@@ -5,22 +5,9 @@ import type { normalizeIgdbRatings } from "./igdbRatings";
 import { POSITIVE_FEATURES } from "./positiveGameplay.ts";
 import type { IgdbPlatformContext } from "./igdbPlatformContext";
 import {igdbGameplaySignals,igdbContentSignals} from "./igdbGuidanceSignals.ts";
-export const IGDB_GUIDANCE_RULES_VERSION="1.3.0";
+export const IGDB_GUIDANCE_RULES_VERSION="1.4.0";
 type Rating=ReturnType<typeof normalizeIgdbRatings>[number];
-const vocabulary:Partial<Record<Category,readonly string[]>>={
- violence:["violence","fantasy violence","cartoon violence","mild violence","mild fantasy violence","intense violence","strong violence","graphic violence","violent references","violência (violence)"],
- graphicViolence:["blood and gore","gore","graphic violence","graphic blood"],
- strongLanguage:["language","mild language","strong language","bad language","profanity"],
- sexualContent:["sexual content","strong sexual content","sexual themes","nudity","partial nudity","sexual violence"],
- matureThemes:["mature themes","criminal acts","crime","suggestive themes","mild suggestive themes"],
- substances:["drug reference","drug references","use of drugs","alcohol reference","alcohol references","use of alcohol","use of tobacco","tobacco reference","drugs"],
- horror:["fear","horror","fear/horror"],
- gambling:["simulated gambling","real gambling","gambling"],
- onlineInteraction:["users interact","online interactivity","online interaction"],
- purchases:["in-game purchases","in-game purchases (includes random items)","in-game purchases (including random items)","in-app purchases"],
- userContent:["user-generated content"],
- romance:["romance","romantic themes","dating"],
-};
+import { IGDB_DESCRIPTOR_GROUPS } from "./igdbContentEvidence.ts";
 const normalize=(s:string)=>s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g," ").replace(/[‐‑–—]/g,"-");
 export type GuidanceCategory={
  category:Category;label:string;state:"reported_signal"|"insufficient_information";
@@ -30,7 +17,7 @@ export function buildIgdbParentalGuidance(report:PlatformReport,ratings:readonly
  const content=igdbContentSignals(description??"",context);
  const gameplay=igdbGameplaySignals(description??"",context);
  const categories:GuidanceCategory[]=(Object.entries(ASSESSMENT_CATEGORIES) as [Category,string][]).map(([category,label])=>{
-  const allowed=new Set(vocabulary[category]??[]);
+  const allowed=new Set(IGDB_DESCRIPTOR_GROUPS[category]??[]);
   const evidence:GuidanceCategory["evidence"]=[];
   const seen=new Set<string>();
   for(const rating of ratings){
