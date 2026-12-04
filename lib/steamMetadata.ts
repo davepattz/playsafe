@@ -27,6 +27,8 @@ export type SteamGameMetadata = {
   detailedDescription?: string | null;
   tags: Tag[] | null;
   genres: Feature[] | null;
+  developers?: string[] | null;
+  publishers?: string[] | null;
   platforms: string[] | null;
   downloadableContent: true | null;
   categories: Feature[] | null;
@@ -52,6 +54,12 @@ function object(value: unknown): JsonObject | undefined {
 
 function string(value: unknown) {
   return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function companyNames(value: unknown) {
+  if (!Array.isArray(value)) return null;
+  const names = [...new Set(value.map(string).filter((name): name is string => Boolean(name) && name!.length <= 200))].slice(0, 20);
+  return names.length ? names : null;
 }
 
 function steamPlatforms(value: unknown) {
@@ -286,6 +294,8 @@ export function normalizeSteamMetadata(appId: number, detailsRaw: unknown, brows
       return id === null ? null : { id, name: string(tag.name) ?? names.get(id) ?? null, weight: number(tag.weight) };
     }),
     genres: features(details?.genres),
+    developers: companyNames(details?.developers),
+    publishers: companyNames(details?.publishers),
     platforms: steamPlatforms(details?.platforms),
     downloadableContent: Array.isArray(details?.dlc) && details.dlc.some((id) => Number.isInteger(id)) ? true : null,
     categories,
