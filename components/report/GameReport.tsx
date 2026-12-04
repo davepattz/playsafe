@@ -84,7 +84,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   igdbGameplay?: IgdbGameplayContext | null;
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
-  const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt), igdbGameplay });
+  const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt), igdbGameplay, igdbRatings });
   const coverage = reportCoverage(game, sources);
   const overview = reportOverviewStatus(assessment.categories, coverage);
   const features = enrichedPositiveGameplay(game, assessment, igdbGameplay, Boolean(staleRetrievedAt));

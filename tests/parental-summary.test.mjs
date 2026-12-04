@@ -85,3 +85,20 @@ test("community content alone receives practical parental context", () => {
   const result = summary({ appId: 1, title: "Example", appType: "game", categories: [{ id: 30, name: "Steam Workshop" }] });
   assert.match(result.parental, /Player-created content is a potential concern. Community content may differ from the base game/);
 });
+
+test("related IGDB evidence enriches summary without altering Steam SEO",()=>{
+ const game={appId:1,title:"Example",appType:"game",shortDescription:"An adventure game."};
+ const context={summary:"Build your own bases. Online multiplayer servers host player-created maps. The game includes in-game purchases.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04"};
+ const result=summary(game,{igdbGameplay:context});
+ assert.match(result.gameplay,/IGDB also describes/);
+ assert.doesNotMatch(result.gameplay,/could not be established/);
+ assert.match(result.parental,/Related IGDB information.*online interaction.*player-created content/);
+ assert.match(result.parental,/Check applicability to the Steam edition/);
+ assert.equal(result.description,summary(game).description);
+ assert.equal(summary(game,{igdbGameplay:context,stale:true}).igdbGameplayUsed,false);
+});
+test("related DLC listings do not imply in-game purchases",()=>{
+ const game={appId:1,title:"Example",appType:"game",shortDescription:"An adventure game."};
+ const context={summary:"An adventure game.",sourceUrl:"https://www.igdb.com/games/example",retrievedAt:"2026-12-04",additionalContent:{dlcCount:2,expansionCount:1}};
+ assert.match(summary(game,{igdbGameplay:context}).parental,/IGDB lists additional content; check Steam for availability and cost/);
+});

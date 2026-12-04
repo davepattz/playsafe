@@ -76,3 +76,14 @@ test("identical ratings do not imply a lower rating", () => {
   assert.deepEqual(result[0].relevanceEvidence.ratingComparisons,[]);
   assert.match(result[0].explanation,/comparable concerns/);
 });
+
+test("IGDB similarity requires a shared specific Steam signal and comparable safety",()=>{
+ const source=snapshot(1001);
+ const candidate=snapshot(1002,{shortDescription:"A quiet puzzle game.",tags:[{id:1664,name:"Puzzle",weight:100}]});
+ const unrelated=snapshot(1003,{shortDescription:"Race cars.",tags:[{id:699,name:"Racing",weight:100}]});
+ const unsafe=snapshot(1004,{shortDescription:"A puzzle game.",tags:[{id:1664,name:"Puzzle",weight:100}],developerMatureDisclosure:"Strong violence"});
+ assert.deepEqual(selectGameAlternatives(source,[candidate],now),[]);
+ const result=selectGameAlternatives(source,[candidate,unrelated,unsafe],now,new Set([1002,1003,1004]));
+ assert.deepEqual(result.map(x=>x.appId),[1002]);
+ assert.match(result[0].explanation,/IGDB also lists/);
+});

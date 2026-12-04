@@ -59,7 +59,12 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     const features = directFeatures(otherAssessment);
     const sharedFeatures = features.filter(({ id }) => sourceFeatures.has(id));
     const sharedModes = intersection(sourceModes, new Set(steamGameModes(other).map(({ id }) => id)));
-    if (sharedTags.length < 2 && !(sharedTags.length && sharedFeatures.length) && sharedFeatures.length < 2) continue;
+    const similar = similarAppIds.has(other.appId);
+    // A confirmed IGDB similarity hint can supplement one specific shared Steam
+    // gameplay signal, but never replace Steam evidence or safety comparisons.
+    const steamRelevant = sharedTags.length >= 2 || (sharedTags.length > 0 && sharedFeatures.length > 0) || sharedFeatures.length >= 2;
+    const relatedRelevant = similar && (sharedTags.length > 0 || sharedFeatures.length > 0);
+    if (!steamRelevant && !relatedRelevant) continue;
     if (!comparable(other, otherAssessment, candidate.sources)) continue;
     const ratings = reportClassifications(other, true);
     if (ratings.conflicts.length || !ratings.official.length) continue;
@@ -97,13 +102,13 @@ export function selectGameAlternatives(source: MetadataSnapshot, candidates: Met
     const supportedReduction = supportedReductions.length > 0;
     if (hasConcerns && !lowerRating && !supportedReduction) continue;
     const gameplay = sharedFeatures.map(({ label }) => label.toLowerCase()).slice(0, 3);
-    const similar = similarAppIds.has(other.appId);
     const ratingComparisons = [...new Set(ratingImprovements)].slice(0, 2);
     const concernComparisons = supportedReductions.map(item => item.label).slice(0, 2);
     const explanation = [
       gameplay.length ? `Like ${game.title}, this game offers ${gameplay.join(", ")}.` : `Shares Steam gameplay tags with ${game.title}: ${sharedTags.slice(0, 3).join(", ")}.`,
+      similar ? "IGDB also lists this as a related game." : "",
       lowerRating ? `A lower official rating is reported: ${ratingComparisons.join("; ")}.` : supportedReduction ? `The available assessment flags a lower level of concern for ${concernComparisons.join(", ").toLowerCase()}.` : "Available assessments flag comparable concerns.",
-    ].join(" ");
+    ].filter(Boolean).join(" ");
     const relevanceEvidence = {
       sharedGameplay: gameplay,
       sharedTags: sharedTags.slice(0, 3),
