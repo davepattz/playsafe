@@ -21,7 +21,7 @@ export function createIgdbClient(env: NodeJS.ProcessEnv = process.env, request: 
 
   function credentials() {
     // Fail closed on the raw flag, including previews, while non-commercial.
-    if (env.MONETISATION_ENABLED === "true" || monetisationEnabled(env)) throw new IgdbError("disabled");
+    if (env.IGDB_ENABLED === "false" || env.MONETISATION_ENABLED === "true" || monetisationEnabled(env)) throw new IgdbError("disabled");
     const id = env.IGDB_CLIENT_ID?.trim();
     const secret = env.IGDB_CLIENT_SECRET?.trim();
     if (!id || !secret) throw new IgdbError("configuration");
