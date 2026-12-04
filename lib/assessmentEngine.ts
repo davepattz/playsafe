@@ -133,7 +133,20 @@ export function assessSteamGame(metadata: SteamGameMetadata, assessmentDate: str
     sourceName: record.authority, sourceUrl: record.sourceUrl,
   }));
   const officialClassifications = [...ratingAdvice.filter(({ group, authority }) => group === "official" && rules.officialAuthorities.includes(authority)), ...verifiedAdvice];
-  const steamGeneratedRatings = ratingAdvice.filter(({ group }) => group === "generated");
+  const generatedAdvice = ratingAdvice.filter(({ group }) => group === "generated");
+  // An endpoint may repeat a rating without consumer advice. Keep the richer
+  // record in the assessment, while classificationEvidence retains provenance
+  // for the display cards. Distinct advice and conflicting ratings remain.
+  const steamGeneratedRatings = generatedAdvice.flatMap((record, index) => {
+    const sameRating = (other: typeof record) => other.authority === record.authority &&
+      ratingCode(other.rating) === ratingCode(record.rating);
+    const matching = generatedAdvice.filter(sameRating);
+    const richer = matching.filter(other => Boolean(other.descriptors));
+    if (!richer.length) return [record];
+    // Emit at the first occurrence, preserving source order as well as advice.
+    if (generatedAdvice.findIndex(sameRating) !== index) return [];
+    return richer;
+  });
   const otherRatings = ratingAdvice.filter(({ group, authority }) => group === "unverified" || (group === "official" && !rules.officialAuthorities.includes(authority)));
   // Conflicting ratings within an authority cannot safely exclude tag evidence.
   const system = (authority: string) => /^(acb|oflc)$/.test(authority) ? "acb" : authority;

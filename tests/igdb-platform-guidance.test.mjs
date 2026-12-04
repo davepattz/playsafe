@@ -36,7 +36,7 @@ test("guidance preserves unassessed report and does not infer purchases from DLC
 });
 test("negated and hypothetical descriptions and genre alone do not establish positives",()=>{
  const projection=buildIgdbPlatformReport(123,130,row);
- const context=normalizePlatformContext(123,130,{...row,genres:[{name:"Puzzle"}]});
+ const context=normalizePlatformContext(123,130,{...row,genres:[{name:"Puzzle"}],multiplayer_modes:[]});
  const g=buildIgdbParentalGuidance(projection.report,[],at,context,"No puzzles to solve. You might build your own houses in a future expansion.");
  assert.deepEqual(g.positiveGameplay,[]);
  assert.equal(g.categories.find(c=>c.category==="violence").state,"insufficient_information");
