@@ -121,13 +121,13 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           {!!game.genres?.length && <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">{[...new Set(game.genres.map(({name})=>name))].map(name=><li key={name} className="rounded-full bg-ps-chip px-3 py-1 text-xs font-semibold text-ps-muted">{name}</li>)}</ul>}
           <p className="mt-5 text-base leading-relaxed text-ps-muted">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
           <dl className="mt-5 grid grid-cols-1 gap-x-5 gap-y-3 text-sm min-[360px]:grid-cols-2">
-            {!!game.developers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Developer</dt><dd className="break-words font-medium">{game.developers.join(", ")}</dd></div>}
-            {!!game.platforms?.length && <div className="min-w-0">
+            {!!game.developers?.length && <div className="md:order-1"><dt className="text-xs font-semibold text-ps-muted">Developer</dt><dd className="break-words font-medium">{game.developers.join(", ")}</dd></div>}
+            {!!game.publishers?.length && <div className="md:order-3"><dt className="text-xs font-semibold text-ps-muted">Publisher</dt><dd className="break-words font-medium">{game.publishers.join(", ")}</dd></div>}
+            {!!game.platforms?.length && <div className="min-w-0 md:order-2">
               <dt className="text-xs font-semibold text-ps-muted">Steam platforms</dt>
               <dd><ul className="flex flex-wrap gap-x-3 gap-y-1 font-medium">{game.platforms.map(platform => <li key={platform} className="inline-flex items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>{platform}</li>)}</ul></dd>
             </div>}
-            {!!game.publishers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Publisher</dt><dd className="break-words font-medium">{game.publishers.join(", ")}</dd></div>}
-            {(game.releaseDate || game.comingSoon) && <div><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
+            {(game.releaseDate || game.comingSoon) && <div className="md:order-4"><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
           </dl>
         </div>
         {modes.length > 0 && <div className="order-3 min-w-0 px-5 pb-5 sm:px-7 sm:pb-7 md:col-start-2 md:row-start-2 md:pl-5 md:pt-5">
