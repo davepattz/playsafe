@@ -22,3 +22,22 @@ test("IGDB evidence stays supplementary and is suppressed for stale or incomplet
  for(const options of [{stale:true},{incomplete:true}]) assert.equal(row(game(),"Text chat",context,options).status,"Unknown");
  assert.equal(row(game({comingSoon:true}),"Text chat",context).status,"Unknown");
 });
+
+test("classification chat descriptor does not imply voice or text",()=>{
+ const g=game({classifications:[{authority:"usk",rating:"16",descriptors:"Violence, In-game chat, Online interactivity"}]});
+ assert.equal(row(g,"In-game chat").status,"Identified");
+ assert.equal(row(g,"Voice chat").status,"Unknown");
+ assert.equal(row(g,"Text chat").status,"Unknown");
+ assert.equal(row(game({classifications:[{descriptors:"Users Interact"}]}),"In-game chat").status,"Unknown");
+});
+test("CS2 verified evidence is scoped to app 730 and does not infer proximity",()=>{
+ const g=game({appId:730});
+ for(const label of ["In-game chat","Voice chat","Text chat","Communication controls"]){
+  const result=row(g,label);
+  assert.equal(result.status,"Verified");
+  assert.match(result.sourceUrl,/help.steampowered.com/);
+ }
+ assert.equal(row(g,"Proximity voice chat").status,"Unknown");
+ assert.equal(row(game({appId:731}),"Voice chat").status,"Unknown");
+ assert.equal(row(game({appId:730,appType:"dlc"}),"Voice chat").status,"Unknown");
+});

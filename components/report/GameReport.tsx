@@ -220,7 +220,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           </dl>
           {communication.some(item => item.evidence) && <details className="mt-3 text-sm text-ps-muted">
             <summary className="cursor-pointer font-bold text-ps-accent">Evidence</summary>
-            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <a className="underline" href={game.storeUrl}>Steam</a>}</li>)}</ul>
+            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
           </details>}
         </div>
         {findings(["onlineInteraction", "userContent"])}
