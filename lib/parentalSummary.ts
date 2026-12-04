@@ -80,52 +80,8 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
     && !(id === "building" && !described.focus.includes("building"))).slice(0, 3);
   const genre = (game.genres ?? []).map(({ name }) => name.trim().toLowerCase()).filter(name => /^(action|adventure|casual|racing|simulation|sports|strategy|rpg)$/.test(name)).slice(0, 2);
   const genreName = genre.map(name => name === "rpg" ? "role-playing" : name).join(" and ");
-  const kind = described.kind ?? (genreName ? genreName + " game" : null);
-  const selectedLabels = selected.map(({ id }) => activities[id]);
-  let gameplay: string;
-  if (described.focus.length) {
-    const article = kind && /^[aeiou]/i.test(kind) ? "an" : "a";
-    gameplay = kind ? title + " is " + article + " " + kind + " featuring " + join(described.focus) + "."
-      : title + " features " + join(described.focus) + ".";
-    const extra = selected.filter(({ id }) =>
-      !((id === "building" || id === "creativity") && described.focus.includes("building")) &&
-      !(id === "sandbox" && described.kind?.includes("sandbox")) &&
-      !(id === "exploration" && described.focus.includes("exploration")) &&
-      !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
-      !(id === "rhythm" && described.focus.includes("musical or rhythm-based challenges")) &&
-      !(id === "narrative" && described.focus.includes("story-driven gameplay")) &&
-      !described.focus.includes(activities[id]) && id !== "cooperation").slice(0, 2);
-    if (extra.length) gameplay += " It also features " + join(extra.map(({ id }) => activities[id])) + ".";
-  } else if (selected.length) {
-    gameplay = title + " features " + join(selectedLabels) + ".";
-  } else if (kind) {
-    gameplay = title + " is " + (/^[aeiou]/i.test(kind) ? "an" : "a") + " " + kind + ".";
-  } else {
-    gameplay = "Available gameplay information for " + title + " is limited.";
-  }
-  const solo = modes.some(({ id }) => id === "singleplayer");
-  const multi = modes.some(({ id }) => ["multiplayer", "onlinepvp", "onlinecoop", "onlinemultiplayer", "pvp"].includes(id));
-  if (localCoop) gameplay += " Local cooperative play lets players work together.";
-  else if (solo && multi) gameplay += " Players can play independently or with others.";
-  else if (solo) gameplay += " Single-player play is supported.";
-  const extraTags = tagged.filter(({ id }) =>
-    !(id === "sandbox" && described.kind?.includes("sandbox")) &&
-    id !== "building" &&
-    !(id === "exploration" && described.focus.includes("exploration")) &&
-    !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
-    !(id === "cooperation" && localCoop));
-  if (extraTags.length && selected.length < 2 && !described.focus.length) gameplay += " Community tags suggest " + join(extraTags.slice(0, 2).map(({ id }) => activities[id])) + ".";
+  const baseKind = described.kind ?? (genreName ? genreName + " game" : null);
   const allowRelated = !options.stale && !options.incomplete && game.appType === "game" && !game.comingSoon;
-  const igdbActivities = allowRelated ? enrichedPositiveGameplay(game, assessment, options.igdbGameplay ?? null)
-    .filter(f => f.supplementary && !gameplay.toLowerCase().includes(activities[f.id].toLowerCase()))
-    .filter(f => !(f.id==="building" && described.focus.includes("building")) &&
-      !(f.id==="sandbox" && described.kind?.includes("sandbox")) &&
-      !(f.id==="exploration" && described.focus.includes("exploration")) &&
-      !(f.id==="cooperation" && (localCoop || multi)))
-    .slice(0,3).map(f => activities[f.id]) : [];
-  if (!selected.length && !tagged.length && !described.focus.length && !localCoop && !igdbActivities.length) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
-  if (igdbActivities.length) gameplay += " Related game information from IGDB also describes " + join(igdbActivities) + ".";
-  // Only recognised perspectives, never free-form provider text or another platform's modes.
   const perspectiveLabels: Record<string,string> = {
     "first person": "first-person", "third person": "third-person",
     "side view": "side-view", "bird view / isometric": "top-down or isometric",
@@ -133,7 +89,48 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
   const perspectives = allowRelated ? [...new Set((options.igdbGameplay?.perspectives ?? [])
     .map(value => perspectiveLabels[value.toLowerCase().trim()])
     .filter((value): value is string => Boolean(value)))].slice(0,2) : [];
-  if (perspectives.length) gameplay += " IGDB lists " + join(perspectives) + " gameplay perspectives.";
+  const kind = baseKind && perspectives.length === 1 ? perspectives[0] + " " + baseKind : baseKind;
+  const solo = modes.some(({ id }) => id === "singleplayer");
+  const multi = modes.some(({ id }) => ["multiplayer", "onlinepvp", "onlinecoop", "onlinemultiplayer", "pvp"].includes(id));
+  const extra = selected.filter(({ id }) =>
+    !((id === "building" || id === "creativity") && described.focus.includes("building")) &&
+    !(id === "sandbox" && described.kind?.includes("sandbox")) &&
+    !(id === "exploration" && described.focus.includes("exploration")) &&
+    !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
+    !(id === "rhythm" && described.focus.includes("musical or rhythm-based challenges")) &&
+    !(id === "narrative" && described.focus.includes("story-driven gameplay")) &&
+    !described.focus.includes(activities[id]) && !(id === "cooperation" && (localCoop || multi)));
+  const primaryActivities = [...new Set([...described.focus, ...extra.map(({ id }) => activities[id])])].slice(0,4);
+  const igdbActivities = allowRelated ? enrichedPositiveGameplay(game, assessment, options.igdbGameplay ?? null)
+    .filter(f => f.supplementary && !primaryActivities.includes(activities[f.id]))
+    .filter(f => !(f.id === "building" && described.focus.includes("building")) &&
+      !(f.id === "sandbox" && described.kind?.includes("sandbox")) &&
+      !(f.id === "exploration" && described.focus.includes("exploration")) &&
+      !(f.id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
+      !(f.id === "cooperation" && (localCoop || multi)))
+    .slice(0, Math.max(0, 4 - primaryActivities.length)).map(f => activities[f.id]) : [];
+  let gameplay: string;
+  if (kind) {
+    const article = /^[aeiou]/i.test(kind) ? "an" : "a";
+    gameplay = title + " is " + article + " " + kind + (primaryActivities.length ? " featuring " + join(primaryActivities) : "") + ".";
+  } else if (primaryActivities.length) {
+    gameplay = title + " features " + join(primaryActivities) + ".";
+  } else {
+    gameplay = "Available gameplay information for " + title + " is limited.";
+  }
+  if (igdbActivities.length) gameplay += " Related gameplay information also describes " + join(igdbActivities) + ".";
+  if (perspectives.length && (!baseKind || perspectives.length > 1)) gameplay += " Reported gameplay perspectives include " + join(perspectives) + ".";
+  if (localCoop) gameplay += " Local cooperative play lets players work together.";
+  else if (solo && multi) gameplay += " Players can play independently or with others.";
+  else if (solo) gameplay += " Single-player play is supported.";
+  const extraTags = tagged.filter(({ id }) =>
+    !(id === "sandbox" && described.kind?.includes("sandbox")) &&
+    id !== "building" &&
+    !primaryActivities.includes(activities[id]) &&
+    !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
+    !(id === "cooperation" && localCoop));
+  if (extraTags.length && selected.length < 2 && !described.focus.length && !igdbActivities.length) gameplay += " Community tags suggest " + join(extraTags.slice(0, 2).map(({ id }) => activities[id])) + ".";
+  if (!selected.length && !tagged.length && !described.focus.length && !localCoop && !igdbActivities.length) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
 
   const coverage = reportCoverage(game, sources);
   const safety = assessment.categories.filter(({ category }) => isSafetyCategory(category));
