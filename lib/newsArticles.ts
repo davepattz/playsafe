@@ -49,7 +49,7 @@ export const newsArticles: NewsArticle[] = [
     "height": 706
   },
   "capsule": {
-    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4084710/capsule_616x353.jpg",
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/4084710/77ebe6010474d0d7f06f472b90d6da793709c9ef/capsule_616x353.jpg",
     "alt": "Rayman Legends Retold Steam main capsule artwork"
   },
   "imageAlt": "Rayman Legends Retold title artwork fallback",
