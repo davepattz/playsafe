@@ -40,7 +40,7 @@ async function load(appId: number, includeRatings: boolean) {
   let row = await read<MetadataRow>("v3_igdb_game_metadata", "igdb_id", id);
   const cacheHit = fresh(row);
   if (!cacheHit) {
-    const records = await igdb.query("games", "fields id,name,url,summary,storyline,game_type,version_parent,version_title,parent_game,genres.name,themes.name,game_modes.name,platforms.name,player_perspectives.name,similar_games,age_ratings,updated_at; where id = " + id + "; limit 1;");
+    const records = await igdb.query("games", "fields id,name,url,summary,storyline,game_type,version_parent,version_title,parent_game,genres.name,themes.name,game_modes.name,platforms.id,platforms.name,multiplayer_modes.*,dlcs,expansions,player_perspectives.name,similar_games,age_ratings,updated_at; where id = " + id + "; limit 1;");
     const metadata = records[0] as Record<string, unknown> | undefined;
     if (records.length !== 1 || !metadata || metadata.id !== id || typeof metadata.name !== "string" || !metadata.name.trim()) throw new IgdbError("invalid_response");
     row = { igdb_id: id, metadata, ...times(7) };
