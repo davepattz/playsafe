@@ -18,15 +18,16 @@ const { verifiedClassifications } = await import("../lib/verifiedClassifications
 const { classificationTileStyle } = await import("../lib/classificationTiles.ts");
 
 const rating = (authority, value, descriptors = null, generated) => ({ authority, rating: value, descriptors, generated });
-const palworld = verifiedClassifications[0];
+const palworld = verifiedClassifications.find(record => record.appId === 1623730);
+assert.ok(palworld);
 const confirmed = { ...palworld, applicability: { status: "confirmed", evidenceUrl: "https://example.test/edition" } };
 
 test("classification tiles use authority palettes and keep Steam-generated or ambiguous ratings neutral", () => {
   const report = reportClassifications({ reportedClassifications: [
-    rating("pegi", "16"), rating("usk", "16"), rating("dejus", "16", null, false),
-    rating("nzoflc", "RP 16"), rating("esrb", "t"), rating("esrb", "e10+"),
+    rating("pegi", "16", null, false), rating("usk", "16", null, false), rating("dejus", "16", null, false),
+    rating("nzoflc", "RP 16", null, false), rating("esrb", "t", null, false), rating("esrb", "e10+", null, false),
     rating("steam_germany", "12"), rating("dejus", "14", null, true),
-    rating("dejus", "10"), rating("cero", "A"), rating("usk", "99"),
+    rating("dejus", "10"), rating("cero", "A", null, false), rating("usk", "99", null, false),
   ] }, true);
   const style = (authority, code) => classificationTileStyle(
     report.official.find(({ authorityId, rating }) => authorityId === authority && rating === code),
@@ -44,7 +45,7 @@ test("classification tiles use authority palettes and keep Steam-generated or am
 
 test("Australian board codes use official tile labels and deduplicate equivalent Steam ratings", () => {
   for (const [code, label] of [["r18", "R 18+"], ["ma15", "MA 15+"]]) {
-    const board = rating("acb", code, "Board advice");
+    const board = rating("acb", code, "Board advice", false);
     const steam = rating("steam_australia", label, "Steam advice", true);
     const report = reportClassifications({ reportedClassifications: [board, steam] }, true);
     assert.equal(report.official[0].rating, label);
