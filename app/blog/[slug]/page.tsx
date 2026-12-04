@@ -110,6 +110,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
       title,
       description,
       publishedTime: new Date(article.publishedAt).toISOString(),
+      ...(article.updatedAt ? { modifiedTime: new Date(article.updatedAt).toISOString() } : {}),
       images: [image],
     },
     twitter: {
@@ -140,6 +141,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
           <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} sizes="(min-width: 896px) 832px, 100vw" />
           <div className="p-5 sm:p-8">
             <time dateTime={article.publishedAt} className="text-sm font-bold text-ps-muted">{formatNewsDate(article.publishedAt)}</time>
+            {article.updatedAt && <span className="ml-3 text-sm text-ps-muted">Updated <time dateTime={article.updatedAt}>{formatNewsDate(article.updatedAt)}</time></span>}
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{article.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-ps-muted">{article.openingSentence}</p>
 
