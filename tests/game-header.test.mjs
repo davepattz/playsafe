@@ -37,5 +37,6 @@ test("header mode links and detailed mode cards use matching fragment identifier
   const source=readFileSync(new URL("../components/report/GameReport.tsx",import.meta.url),"utf8");
   assert.ok(source.includes('href={`#game-mode-${id.replaceAll("/", "-")}`}'));
   assert.ok(source.includes('id={`game-mode-${id.replaceAll("/", "-")}`}'));
-  assert.ok(source.includes('href="#game-modes"'));
+  assert.ok(!source.includes("View game mode details"));
+  assert.ok(!source.includes("IGDB game information is supplementary; Steam edition applicability is unconfirmed."));
 });
