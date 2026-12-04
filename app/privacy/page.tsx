@@ -13,7 +13,7 @@ export const metadata = {
 export default function PrivacyPage() {
   return <InformationPage title="Privacy policy">
     <ReportSection id="requests" title="Search and report requests">
-      <p>You can use PlaySafe without an account. Search terms are processed to find games and may be sent to Steam for matching. PlaySafe stores game metadata, catalogue titles and aggregate report view counts. Hosting and other service providers may process request and network information in operational logs.</p>
+      <p>You can use PlaySafe without an account. Search terms are processed to find games and may be sent to Steam for matching. PlaySafe may retrieve supplementary game metadata from IGDB using game identifiers. PlaySafe stores game metadata, catalogue titles and aggregate report view counts. Hosting and other service providers may process request and network information in operational logs.</p>
       <p className="mt-3">If per-client rate limits are enabled, PlaySafe uses a short-lived keyed digest of the connecting IP address for that limit. The rate-limit records do not store raw IP addresses.</p>
     </ReportSection>
     <ReportSection id="analytics" title="Optional analytics">
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       {isStagingBuild() ? <p>Analytics is disabled on staging.</p> : <AnalyticsSettings />}
     </ReportSection>
     <ReportSection id="third-parties" title="Third-party services and feedback">
-      <p>Steam artwork and embedded YouTube videos may connect your browser to their providers. Steam, GitHub and other linked services have their own privacy policies. Feedback sent by email may include your email address and the details you choose to provide. Please keep children’s details and other private information out of reports and public issues.</p>
+      <p>Steam artwork and embedded YouTube videos may connect your browser to their providers. Steam, IGDB, GitHub and other linked services have their own privacy policies. Feedback sent by email may include your email address and the details you choose to provide. Please keep children’s details and other private information out of reports and public issues.</p>
       <p className="mt-3">For privacy questions or requests about information you have shared, see <Link className="underline" href="/contact">Contact and feedback</Link>.</p>
     </ReportSection>
   </InformationPage>;
