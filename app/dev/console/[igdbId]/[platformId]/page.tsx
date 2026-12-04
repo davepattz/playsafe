@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
-import {headers} from "next/headers";
+import {headers,cookies} from "next/headers";
 import {notFound} from "next/navigation";
-import {timingSafeEqual} from "node:crypto";
+import {previewAuthorized,PREVIEW_COOKIE} from "@/lib/consolePreviewAuth";
 import {loadIgdbPlatformReport} from "@/lib/loadIgdbPlatformReport";
 import {allowV2Request} from "@/lib/v2RateLimit";
 import SearchSiteLayout from "@/components/SearchSiteLayout";
@@ -13,10 +13,7 @@ export const metadata:Metadata={title:"Console report preview | PlaySafe.games",
 type Props={params:Promise<{igdbId:string;platformId:string}>};
 export default async function ConsolePreview({params}:Props){
  const requestHeaders=await headers();
- const key=process.env.IGDB_DIAGNOSTIC_KEY;
- const expected=Buffer.from("Bearer "+(key??""));
- const actual=Buffer.from(requestHeaders.get("authorization")??"");
- if(process.env.NODE_ENV!=="development"&&(!key||key.length<32||actual.length!==expected.length||!timingSafeEqual(actual,expected)))notFound();
+ if(!previewAuthorized(requestHeaders.get("authorization"),(await cookies()).get(PREVIEW_COOKIE)?.value))notFound();
  if(process.env.IGDB_PLATFORM_REPORTS!=="true"||process.env.MONETISATION_ENABLED==="true")notFound();
  const {igdbId,platformId}=await params;
  if(!/^[1-9]\d{0,14}$/.test(igdbId)||!/^[1-9]\d{0,14}$/.test(platformId))notFound();
