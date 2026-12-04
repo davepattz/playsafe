@@ -1,3 +1,4 @@
+import { playerCommunication } from "@/lib/playerCommunication";
 import { REPORT_EVIDENCE_POLICY_VERSION, SUPPLEMENTARY_IGDB_NOTICE } from "@/lib/reportEvidencePolicy";
 import { steamContextEvidence } from "@/lib/igdbSteamContextEvidence";
 import { supplementaryContentEvidence } from "@/lib/igdbContentEvidence";
@@ -91,6 +92,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const positiveFinding = assessment.categories.find(({ category }) => category === "positive");
   const modes = steamGameModes(game);
   const related=steamContextEvidence(igdbGameplay,[game.shortDescription,game.aboutTheGame,game.detailedDescription,game.developerMatureDisclosure],Boolean(staleRetrievedAt)||game.comingSoon||game.appType!=="game");
+  const communication = playerCommunication(game, igdbGameplay, { incomplete, stale: Boolean(staleRetrievedAt) });
   const relatedUsed=Object.values(related).some(items=>items.length>0);
   const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
@@ -99,7 +101,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const headerPerspectives = headerContext?.perspectives ?? [];
   const gameTypes: Record<number, string> = {0:"Base game",4:"Standalone expansion",8:"Remake",9:"Remaster",10:"Expanded game",11:"Port"};
   const headerGameType = headerContext?.gameType === undefined ? undefined : gameTypes[headerContext.gameType];
-  const headerIgdbUsed = Boolean(headerPerspectives.length || headerGameType || igdbRatings.length || relatedUsed || summary.igdbGameplayUsed || features.some(feature => feature.supplementary));
+  const headerIgdbUsed = Boolean(headerPerspectives.length || headerGameType || igdbRatings.length || relatedUsed || communication.some(item => item.source === "IGDB") || summary.igdbGameplayUsed || features.some(feature => feature.supplementary));
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
     {assessment.categories.filter(({ category }) => categories.includes(category)).map((finding) =>
       <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} />)}
@@ -207,6 +209,20 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
         <p className="mb-4 text-sm text-ps-muted">{game.workshop
           ? <><strong>Steam Workshop</strong> is listed. Community content and modifications can differ from the base game.</>
           : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
+        <div className="mb-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
+          <h3 className="font-bold">Player communication</h3>
+          <p className="mt-1 text-sm text-ps-muted">Online multiplayer does not necessarily include chat. Unknown means available information does not establish the feature; check in-game settings.</p>
+          <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+            {communication.map(item => <div key={item.label} className="min-w-0 rounded-lg border border-ps-border p-3">
+              <dt className="font-semibold">{item.label}</dt>
+              <dd className="mt-1 text-sm text-ps-muted">{item.status}{item.source && <> · {item.source}</>}</dd>
+            </div>)}
+          </dl>
+          {communication.some(item => item.evidence) && <details className="mt-3 text-sm text-ps-muted">
+            <summary className="cursor-pointer font-bold text-ps-accent">Evidence</summary>
+            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <a className="underline" href={game.storeUrl}>Steam</a>}</li>)}</ul>
+          </details>}
+        </div>
         {findings(["onlineInteraction", "userContent"])}
         {relatedEvidence(related.online,"Related online interaction evidence")}
         {relatedEvidence(related.ugc,"Related community content evidence")}
