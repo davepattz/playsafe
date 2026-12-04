@@ -7,7 +7,7 @@ import { getCachedSteamGame, readPublishedReport } from "./steamPersistentCache"
 import { v2Database, v2DatabaseConfigured } from "./v2Database";
 
 export async function discoverIgdbAlternatives(appId: number, headers: Pick<Headers, "get">) {
-  if (process.env.IGDB_ALTERNATIVE_DISCOVERY !== "true" || process.env.IGDB_AUTO_REFRESH !== "true" ||
+  if (process.env.IGDB_ENABLED === "false" || process.env.IGDB_ALTERNATIVE_DISCOVERY !== "true" || process.env.IGDB_AUTO_REFRESH !== "true" ||
       process.env.MONETISATION_ENABLED === "true" || !v2DatabaseConfigured() ||
       !process.env.IGDB_CLIENT_ID?.trim() || !process.env.IGDB_CLIENT_SECRET?.trim() ||
       !positiveId(appId) || appId > 4294967295) return;
