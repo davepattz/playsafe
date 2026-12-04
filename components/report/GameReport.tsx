@@ -211,16 +211,25 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
         <div className="mb-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
           <h3 className="font-bold">Player communication</h3>
-          <p className="mt-1 text-sm text-ps-muted">Online multiplayer does not necessarily include chat. Unknown means available information does not establish the feature; check in-game settings.</p>
-          <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-            {communication.map(item => <div key={item.label} className="min-w-0 rounded-lg border border-ps-border p-3">
-              <dt className="font-semibold">{item.label}</dt>
-              <dd className="mt-1 text-sm text-ps-muted">{item.status}{item.source && <> · {item.source}</>}</dd>
-            </div>)}
+          <p className="mt-1 text-sm text-ps-muted">Communication features identified in available game information. Unknown does not mean unavailable.</p>
+          <dl className="mt-3 divide-y divide-ps-divider">
+            {communication.map(item => {
+              const identified = item.status === "Identified" || item.status === "Verified";
+              const controls = item.label === "Communication controls";
+              const related = item.status === "Related information";
+              return <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                <dt className="min-w-0 text-sm font-semibold">{item.label}</dt>
+                <dd className="shrink-0"><ReportStatus
+                  state={identified ? controls ? "no_concerns_identified" : "potential_concern" : related ? "informational" : "insufficient_information"}
+                  label={identified ? controls ? "Identified" : "Potential concern" : related ? "Related information" : "Unknown"} /></dd>
+              </div>;
+            })}
           </dl>
-          {communication.some(item => item.evidence) && <details className="mt-3 text-sm text-ps-muted">
-            <summary className="cursor-pointer font-bold text-ps-accent">Evidence</summary>
-            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
+          {communication.some(item => item.label === "Communication controls" && ["Identified", "Verified"].includes(item.status)) && <p className="mt-2 text-xs text-ps-muted">Identified controls do not guarantee safe communication.</p>}
+          {communication.some(item => item.status === "Related information") && <p className="mt-2 text-xs text-ps-muted">Related information is not independently verified for the Steam edition.</p>}
+          {communication.some(item => item.evidence) && <details className="mt-2 border-t border-ps-divider pt-1 text-sm text-ps-muted">
+            <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
+            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.status} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
           </details>}
         </div>
         {findings(["onlineInteraction", "userContent"])}
