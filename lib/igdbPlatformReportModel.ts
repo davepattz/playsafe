@@ -24,6 +24,10 @@ export function buildIgdbPlatformReport(gameId:number,platformId:number,value:un
     platform:igdbPlatformFamily(platformName),editionTitle:label(row.version_title)??title});
   const summary=label(row.summary,12000);
   const modes=Array.isArray(row.game_modes)?row.game_modes.slice(0,30).map(obj).map(m=>label(m?.name,150)).filter((v):v is string=>!!v):[];
-  return {report,platformId,platformName,summary,gameModes:[...new Set(modes)],source:"IGDB" as const,
+  const platforms=row.platforms.map(obj).filter(p=>p&&positiveId(p.id)&&label(p.name,150)).map(p=>({id:p!.id as number,name:label(p!.name,150)!})).filter((p,_,all)=>all.filter(q=>q.id===p.id).length===1);
+  const coverId=obj(row.cover)?.image_id;
+  const coverImage=typeof coverId==="string"&&/^[a-zA-Z0-9_]{1,80}$/.test(coverId)?"https://images.igdb.com/igdb/image/upload/t_cover_big/"+coverId+".jpg":undefined;
+  const sourceUrl=typeof row.url==="string"&&/^https:\/\/www\.igdb\.com\/games\/[a-zA-Z0-9-]+\/?$/.test(row.url)?row.url:undefined;
+  return {report,platformId,platformName,platforms,coverImage,sourceUrl,summary,gameModes:[...new Set(modes)],source:"IGDB" as const,
     notice:"Game-level information is provided by IGDB. It may not describe this particular platform edition. No release-specific safety assessment has been made."};
 }

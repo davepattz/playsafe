@@ -4,7 +4,7 @@ const names=(v:unknown)=>Array.isArray(v)?[...new Set(v.slice(0,100).map(obj).ma
 const ids=(v:unknown)=>Array.isArray(v)?[...new Set(v.filter(positiveId))].slice(0,100):[];
 const flags=["campaigncoop","dropin","lancoop","offlinecoop","onlinecoop","splitscreen","splitscreenonline"] as const;
 const counts=["offlinecoopmax","offlinemax","onlinecoopmax","onlinemax"] as const;
-export const PLATFORM_CONTEXT_VERSION=2;
+export const PLATFORM_CONTEXT_VERSION=3;
 export function normalizePlatformContext(gameId:number,platformId:number,value:unknown){
  const row=obj(value);
  if(!row||row.id!==gameId||!positiveId(gameId)||!positiveId(platformId))return null;

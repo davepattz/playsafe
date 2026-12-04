@@ -38,7 +38,7 @@ export async function loadIgdbPlatformReport(gameId:number,platformId:number):Pr
       return {...projection,context,ratings,retrievedAt,guidance:buildIgdbParentalGuidance(projection.report,ratings,retrievedAt,context,projection.summary)};
     }
 
-    const rows=await igdb.query("games","fields id,name,summary,version_title,platforms.id,platforms.name,game_modes.name,age_ratings,genres.name,themes.name,keywords.name,storyline,multiplayer_modes.*,dlcs,expansions,similar_games; where id = "+gameId+"; limit 1;");
+    const rows=await igdb.query("games","fields id,name,summary,version_title,url,cover.image_id,platforms.id,platforms.name,game_modes.name,age_ratings,genres.name,themes.name,keywords.name,storyline,multiplayer_modes.*,dlcs,expansions,similar_games; where id = "+gameId+"; limit 1;");
     if(!rows.length)return null;
     if(rows.length!==1)throw new IgdbError("invalid_response");
     const projection=buildIgdbPlatformReport(gameId,platformId,rows[0]);
