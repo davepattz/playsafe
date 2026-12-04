@@ -19,8 +19,9 @@ export default function AboutPage() {
       </ul>
     </ReportSection>
     <ReportSection id="assessments" title="How we assess games">
-      <p>Our reports apply published rules to the available Steam information, including classification advice, developer disclosures, store features and community tags. Each report shows the evidence behind its findings and indicates where the information is limited.</p>
+      <p>Our reports apply published rules primarily to available Steam information, including classification advice, developer disclosures, store features and community tags. Each report shows the evidence behind its findings and indicates where the information is limited.</p>
       <p className="mt-3">We supplement Steam ratings with selected official classification records checked against their original sources. Verified decisions take priority when they apply to the Steam edition; differing ratings and related records with uncertain applicability remain visible. Not every game has a manually verified record.</p>
+      <p className="mt-3">The <a className="underline" href="https://www.igdb.com/">Internet Games Database (IGDB)</a> supplies supplementary classifications, gameplay and content information where available. It does not change Steam safety findings, and applicability to the Steam edition may be unconfirmed.</p>
       <p className="mt-3">Use the report alongside the official age rating for your country or region and what you know about your child. Ratings and available information can vary by game, edition and region.</p>
       <Link className="mt-3 inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4" href="/methodology">Read the assessment methodology</Link>
     </ReportSection>
