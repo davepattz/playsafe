@@ -40,6 +40,12 @@ export function sharedStatement(path: string, body?: unknown) {
   const [endpoint, query] = path.split("?", 2);
   const params = new URLSearchParams(query);
   const args = body as Record<string, unknown> | undefined;
+  if (endpoint === "v3_igdb_platform_cache") {
+    const raw = args ? String(args.igdb_id) : params.get("igdb_id")?.slice(3) ?? "";
+    if (!/^[1-9]\d{0,15}$/.test(raw) || !Number.isSafeInteger(Number(raw))) throw new Error("Invalid platform cache ID");
+    if (!args) return {text:"select igdb_id::double precision, metadata, ratings, retrieved_at, expires_at from public.v3_igdb_platform_cache where igdb_id=$1 limit 1",values:[raw]};
+    return {text:"insert into public.v3_igdb_platform_cache (igdb_id,metadata,ratings,retrieved_at,expires_at) values ($1,$2::jsonb,$3::jsonb,$4,$5) on conflict (igdb_id) do update set metadata=excluded.metadata, ratings=excluded.ratings, retrieved_at=excluded.retrieved_at, expires_at=excluded.expires_at where public.v3_igdb_platform_cache.retrieved_at <= excluded.retrieved_at",values:[raw,JSON.stringify(args.metadata),JSON.stringify(args.ratings),args.retrieved_at,args.expires_at]};
+  }
   if (endpoint === "v3_igdb_game_mapping" || endpoint === "v3_igdb_game_metadata") {
     const mapping = endpoint === "v3_igdb_game_mapping";
     const key = mapping ? "app_id" : "igdb_id";
