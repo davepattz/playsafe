@@ -6,7 +6,7 @@ import { positiveId } from "./igdbMapping";
 
 export async function loadIgdbReportContext(appId: number): Promise<{ ratings: IgdbReportRating[]; gameplay: IgdbGameplayContext | null }> {
   const empty = { ratings: [], gameplay: null };
-  if (process.env.MONETISATION_ENABLED === "true" || !v2DatabaseConfigured() || !positiveId(appId) || appId > 4294967295) return empty;
+  if (process.env.IGDB_ENABLED === "false" || process.env.MONETISATION_ENABLED === "true" || !v2DatabaseConfigured() || !positiveId(appId) || appId > 4294967295) return empty;
   try {
     const [mapping] = await v2Database<{ igdb_id: number | null; status: string; expires_at: string }[]>("v3_igdb_game_mapping?app_id=eq." + appId + "&limit=1");
     if (!mapping || mapping.status !== "matched" || !positiveId(mapping.igdb_id) || !(Date.parse(mapping.expires_at) > Date.now())) return empty;
