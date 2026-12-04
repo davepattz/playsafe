@@ -39,6 +39,75 @@ export interface NewsArticle {
 
 export const newsArticles: NewsArticle[] = [
   {
+  "slug": "is-marvels-spider-man-remastered-safe-for-kids",
+  "safetyReportUrl": "/games/1817070/marvels-spider-man-remastered",
+  "title": "Is Marvel’s Spider-Man Remastered Safe for Kids? Our Parent's Guide and Review",
+  "publishedAt": "2026-12-04",
+  "image": {
+    "src": "/blog/spider-man-remastered-fallback.svg",
+    "width": 1232,
+    "height": 706
+  },
+  "capsule": {
+    "src": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1817070/capsule_616x353.jpg",
+    "alt": "Marvel’s Spider-Man Remastered Steam main capsule artwork"
+  },
+  "imageAlt": "Marvel’s Spider-Man Remastered title artwork fallback",
+  "openingSentence": "Swinging between skyscrapers, exploring New York and becoming one of Marvel's most recognisable superheroes may sound like a dream for young Spider-Man fans. However, this adventure also explores crime, violence and more mature storylines. So, is Marvel’s Spider-Man Remastered suitable for children?",
+  "seoDescription": "Is Marvel’s Spider-Man Remastered safe for kids? Explore age ratings, superhero violence, drug references, mature themes, single-player gameplay and PlaySafe's parental recommendation.",
+  "sections": [
+    {
+      "body": "Developed by Insomniac Games and Nixxes Software and published on Steam by PlayStation Publishing LLC, Marvel’s Spider-Man Remastered arrived on PC on 12 August 2022.\n\nThis action-adventure game follows an experienced Peter Parker as he balances his responsibilities as Spider-Man with his personal life. While the superhero is familiar to children through cartoons, toys and family entertainment, this particular adaptation is aimed at an older audience."
+    },
+    {
+      "heading": "Watch the Official Trailer",
+      "body": "The trailer includes superhero combat.",
+      "youtubeUrl": "https://www.youtube.com/watch?v=1E051WtpyWg"
+    },
+    {
+      "heading": "Exploring Marvel’s New York",
+      "body": "One of the game's biggest attractions is the freedom to swing through a detailed recreation of New York. Players can explore neighbourhoods, discover landmarks and take part in activities across the city.\n\nThe story also involves confronting villains and investigating criminal activity. Web-swinging and exploration offer a different experience from the more intense action sequences, but combat is central to progressing through the adventure.\n\nSee the [Steam listing](https://store.steampowered.com/app/1817070/) for the current game information."
+    },
+    {
+      "heading": "Is Marvel’s Spider-Man Remastered Safe for Children?",
+      "body": "**Marvel’s Spider-Man Remastered is better suited to teenagers and older players than younger children.**\n\nThe available regional classifications in the PlaySafe report include:\n\n- **Australia — M:** Mature themes and violence. This is an advisory mature rating, generally recommended for ages 15 and over.\n- **Europe — PEGI 16:** Violence.\n- **North America — [ESRB T (Teen 13+)](https://www.esrb.org/ratings/37307/marvels-spider-man-remastered/):** Blood, Drug Reference, Language, Mild Suggestive Themes and Violence. The ESRB record includes Windows PC.\n- **Germany — USK 12.**\n\nThe report also shows a conflicting German Steam-generated rating of 0. This is not equivalent to an official USK decision and should not be taken as evidence that the game is suitable for all ages.\n\nThe [PlaySafe safety report](/games/1817070/marvels-spider-man-remastered), assessed on 4 December 2026 using rules 1.8.1, identifies potential concerns around violence, drugs and alcohol, and mature themes. No significant concerns are identified in the supplied assessment.\n\nRegional ratings reflect different standards. Check the applicable classification and edition before making a decision."
+    },
+    {
+      "heading": "Superhero Violence and Combat",
+      "body": "Spider-Man fights criminals and supervillains using acrobatic attacks, web-based abilities and gadgets. Combat is a recurring part of the game rather than an optional feature that can always be avoided.\n\nThe action includes physical confrontations and dangerous situations. PlaySafe identifies violence as a potential concern, while the ESRB classification also explicitly identifies blood.\n\nGraphic violence and gore are not identified in the available PlaySafe assessment. That does not establish that the game contains no blood or disturbing moments. Parents should distinguish the game's stylised superhero action from the more graphic violence found in some mature-rated action games."
+    },
+    {
+      "heading": "Drug References, Language and Mature Themes",
+      "body": "The game's criminal storylines and Peter Parker's personal struggles introduce more mature subject matter than younger fans may expect from a Spider-Man adventure.\n\nPlaySafe identifies a potential concern for drugs and alcohol based on classification advice listing a drug reference. This does not establish that players consume drugs or that alcohol use is a defining gameplay feature.\n\nThe ESRB also identifies language and mild suggestive themes. These descriptors should not be confused with evidence of strong language or explicit sexual content. The supplied PlaySafe assessment does not identify those more specific concerns.\n\nFrom an editorial perspective, the story provides opportunities to discuss responsibility, loss, difficult choices and the consequences of crime. Some story moments may nevertheless be emotionally intense for younger children."
+    },
+    {
+      "heading": "Online Safety and Multiplayer",
+      "body": "A reassuring aspect for families concerned about interactions with unfamiliar players is that Steam lists Marvel’s Spider-Man Remastered as a single-player game.\n\nPlaySafe does not identify online interaction as a concern in the available assessment. Players do not need to participate in public multiplayer matches to experience the adventure.\n\nExternal platform features, optional account linking and community discussions remain separate considerations. Steam Workshop availability and other ways to install modifications are unknown in the supplied report. Parents should review any third-party modifications separately rather than assuming they share the base game's classification."
+    },
+    {
+      "heading": "In-Game Purchases and Spending",
+      "body": "The available PlaySafe assessment does not identify in-game purchases, and the availability of additional paid content remains unknown in the assessed data.\n\nThe Steam product description states that the remastered edition includes the three story chapters of The City That Never Sleeps. Families should check the current listing and edition contents before buying. Missing spending evidence does not guarantee that additional costs are absent.\n\nSteam Families can help manage game access and purchase requests."
+    },
+    {
+      "heading": "Are There Positive Gameplay Features?",
+      "body": "The PlaySafe report identifies **Exploration and discovery** as a positive gameplay feature, supported by available game information.\n\nTravelling across the city can appeal to players who enjoy discovering unfamiliar locations and completing optional activities.\n\nFrom an editorial perspective, the gameplay may also offer opportunities to practise coordination, timing, navigation, problem-solving and adapting strategies during encounters. These are observations about possible ways to play, not additional automated findings or proven educational benefits.\n\nPositive gameplay features can coexist with mature content and do not override the applicable age classification."
+    },
+    {
+      "heading": "What Should Parents Consider?",
+      "body": "A child's enthusiasm for Spider-Man does not necessarily mean that every game featuring the character is appropriate for them.\n\nParents should consider their child's comfort with repeated combat, crime-related themes, blood, drug references and emotionally intense story sequences. The single-player format may reduce concerns about unfamiliar online players, but it does not make the story suitable for all ages.\n\nFor younger Marvel fans, a more light-hearted superhero adventure such as LEGO Marvel Super Heroes may be worth investigating. Check its own applicable classification and content before choosing."
+    },
+    {
+      "heading": "PlaySafe's Recommendation",
+      "recommendation": {
+        "status": "parental-consideration",
+        "summary": "Marvel’s Spider-Man Remastered is best suited to teenagers and older players. Parents should consider its recurring combat, drug references and mature story themes."
+      },
+      "body": "Marvel’s Spider-Man Remastered offers an engaging superhero adventure, with an expansive city to explore and an action-packed original story. Its single-player design is a positive consideration for families concerned about online interactions.\n\nHowever, the familiar superhero setting should not obscure the game's mature subject matter. The Australian M, PEGI 16 and ESRB Teen ratings provide useful regional guidance, and families should consider the applicable classification alongside their child's maturity.\n\nFor appropriately aged Spider-Man fans, it may offer a rewarding adventure. Younger fans may benefit from a lighter superhero game instead.\n\n*About this review: This is an editorial parental safety guide based on the supplied PlaySafe assessment dated 4 December 2026, available Steam information and the ESRB classification record. It is not a hands-on gameplay review. Other regional classifications are quoted from the PlaySafe report and have not been independently verified for this article. PlaySafe's recommendation is not an official classification.*",
+      "storeUrl": "https://store.steampowered.com/app/1817070/"
+    }
+  ]
+},
+  {
   "slug": "is-elden-ring-safe-for-kids",
   "safetyReportUrl": "/games/1245620/elden-ring",
   "title": "Is Elden Ring Safe for Kids? Our Parent's Guide and Review",
