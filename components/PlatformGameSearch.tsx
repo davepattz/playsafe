@@ -32,6 +32,10 @@ export default function PlatformGameSearch(){
     finally{pending.current=false;setLoading(false);setSearched(true);}
   }
   const visible=results.filter(game=>matchesPlatform(game,filter));
+  const parentId=(game:CombinedSuggestion)=>game.provider==="steam"?game.relatedIgdbId:game.igdbId;
+  const rootParent=(game:CombinedSuggestion)=>game.provider==="steam" || !game.versionParent;
+  const editions=(game:CombinedSuggestion)=>rootParent(game)?visible.filter(other=>other.provider==="igdb" && !!other.versionParent && other.versionParent===parentId(game) && other!==game):[];
+  const roots=visible.filter(game=>game.provider==="steam" || !game.versionParent || !visible.some(parent=>parent!==game && rootParent(parent) && parentId(parent)===game.versionParent));
   return <section aria-label="Cross-platform game discovery" className="mt-5 rounded-2xl border border-ps-soft-border bg-ps-panel p-4 sm:p-5">
     <h2 className="font-bold">Search other platforms</h2>
     <p className="mt-1 text-sm text-ps-muted">Discover games on PlayStation, Xbox and Nintendo. Safety reports currently cover Steam editions only.</p>
@@ -46,7 +50,7 @@ export default function PlatformGameSearch(){
     <p role="status" className="mt-3 text-sm text-ps-muted">{loading?"Searching game catalogues…":notice || (searched?`${visible.length} results for “${submitted}”`:"")}</p>
     {searched && !loading && !visible.length && !notice && <p className="mt-2 text-sm text-ps-muted">No matching returned games. Try another title or platform filter.</p>}
     <ul className="divide-y divide-ps-subtle-border">
-      {visible.map(game=>{
+      {roots.map(game=>{
         const steam=game.provider==="steam";
         const image=steam?game.capsuleImage:game.coverImage;
         return <li key={steam?`steam-${game.appId}`:`igdb-${game.igdbId}`} className="flex gap-3 py-4">
@@ -55,6 +59,13 @@ export default function PlatformGameSearch(){
             <h3 className="font-bold [overflow-wrap:anywhere]">{game.title}</h3>
             <p className="text-xs text-ps-muted">{[game.releaseYear,...platformNames(game)].filter(Boolean).join(" · ")}</p>
             {steam?<><a href={game.href} className="mt-2 inline-block font-bold text-ps-accent underline">{game.assessmentStatus==="report_available"?"View Steam safety report":"Generate Steam safety report"}</a>{!!game.relatedPlatforms?.length && <p className="mt-1 text-xs text-ps-muted">Related platforms are not assessed by the Steam report.</p>}</>:<p className="mt-2 text-sm text-ps-muted">Not yet assessed · IGDB</p>}
+            {!!editions(game).length && <details className="mt-2 text-sm text-ps-muted">
+              <summary className="cursor-pointer font-bold">{editions(game).length} related editions</summary>
+              <ul className="mt-2 space-y-2">{editions(game).map(edition=><li key={parentId(edition)}>
+                <span className="font-bold">{edition.title}</span>
+                <span className="block text-xs">{platformNames(edition).join(" · ")} · Not yet assessed</span>
+              </li>)}</ul>
+            </details>}
           </div>
         </li>;
       })}
