@@ -173,11 +173,20 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                       </ul>
                     </div>
                   )}
-                  {section.storeUrl && (
-                    <a href={section.storeUrl} target="_blank" rel="noopener noreferrer"
-                      className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#4c2b66] px-4 font-bold text-white hover:bg-[#3a204e]">
-                      View on Steam
-                    </a>
+                  {(section.safetyReportUrl || section.storeUrl) && (
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {section.safetyReportUrl && (
+                        <Link href={section.safetyReportUrl} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4c2b66] px-4 py-2 font-bold text-white hover:bg-[#3a204e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent">
+                          View safety report <span aria-hidden="true">&rarr;</span>
+                        </Link>
+                      )}
+                      {section.storeUrl && (
+                        <a href={section.storeUrl} target="_blank" rel="noopener noreferrer"
+                          className={section.safetyReportUrl ? "inline-flex min-h-11 items-center rounded-xl border border-ps-border bg-ps-panel px-4 py-2 font-bold text-ps-accent hover:bg-ps-chip" : "inline-flex min-h-11 items-center rounded-xl bg-[#4c2b66] px-4 font-bold text-white hover:bg-[#3a204e]"}>
+                          View on Steam
+                        </a>
+                      )}
+                    </div>
                   )}
                 </section>
               ))}
