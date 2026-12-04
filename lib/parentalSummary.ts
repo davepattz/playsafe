@@ -1,4 +1,8 @@
-import { supplementaryGameplay, type IgdbGameplayContext } from "./igdbGameplayContext.ts";
+import { enrichedPositiveGameplay } from "./igdbPositiveGameplay.ts";
+import { steamContextEvidence } from "./igdbSteamContextEvidence.ts";
+import { supplementaryContentEvidence } from "./igdbContentEvidence.ts";
+import type { IgdbReportRating } from "./igdbReportRatings";
+import { type IgdbGameplayContext } from "./igdbGameplayContext.ts";
 import type { SteamAssessment } from "./assessmentEngine";
 import type { SteamGameMetadata } from "./steamMetadata";
 import type { Category } from "./assessmentRules";
@@ -9,7 +13,7 @@ import type { AssessmentSources } from "./reportPresentation";
 import { formatSteamDescription } from "./steamDescription.ts";
 import { reportClassifications } from "./reportClassifications.ts";
 
-type SummaryOptions = { incomplete?: boolean; stale?: boolean; igdbGameplay?: IgdbGameplayContext | null };
+type SummaryOptions = { incomplete?: boolean; stale?: boolean; igdbGameplay?: IgdbGameplayContext | null; igdbRatings?: IgdbReportRating[] };
 const join = (items: string[]) => items.length < 2 ? items.join("") : items.length === 2 ? items.join(" and ") : items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
 const activities: Record<PositiveFeature, string> = {
   creativity: "creative design", observation: "spotting visual details",
@@ -94,9 +98,15 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
     !(id === "problemSolving" && described.focus.includes("puzzle-solving")) &&
     !(id === "cooperation" && localCoop));
   if (extraTags.length && selected.length < 2 && !described.focus.length) gameplay += " Community tags suggest " + join(extraTags.slice(0, 2).map(({ id }) => activities[id])) + ".";
-  if (!selected.length && !tagged.length && !described.focus.length && !localCoop) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
-
-  const igdbActivities = options.stale || game.appType !== "game" || game.comingSoon ? [] : supplementaryGameplay(options.igdbGameplay, gameplay, [game.shortDescription, game.aboutTheGame, game.detailedDescription]);
+  const allowRelated = !options.stale && game.appType === "game" && !game.comingSoon;
+  const igdbActivities = allowRelated ? enrichedPositiveGameplay(game, assessment, options.igdbGameplay ?? null)
+    .filter(f => f.supplementary && !gameplay.toLowerCase().includes(activities[f.id].toLowerCase()))
+    .filter(f => !(f.id==="building" && described.focus.includes("building")) &&
+      !(f.id==="sandbox" && described.kind?.includes("sandbox")) &&
+      !(f.id==="exploration" && described.focus.includes("exploration")) &&
+      !(f.id==="cooperation" && (localCoop || multi)))
+    .slice(0,3).map(f => activities[f.id]) : [];
+  if (!selected.length && !tagged.length && !described.focus.length && !localCoop && !igdbActivities.length) gameplay += " Specific positive gameplay features could not be established from the available evidence.";
   if (igdbActivities.length) gameplay += " IGDB also describes " + join(igdbActivities) + ".";
 
   const coverage = reportCoverage(game, sources);
@@ -124,6 +134,18 @@ export function parentalSummary(game: SteamGameMetadata, assessment: SteamAssess
   else if (flagged.some(item => item.dataCoverage === "community_tags_only")) sentences.push("Some findings rely on community tags.");
   else if (!flagged.length && !limited) sentences.push("This does not confirm that concerns are absent.");
   if (options.stale) sentences.push("Cached information may be outdated.");
+  const related = allowRelated ? steamContextEvidence(options.igdbGameplay ?? null,
+    [game.shortDescription,game.aboutTheGame,game.detailedDescription,game.developerMatureDisclosure]) : null;
+  const flaggedIds = new Set(flagged.map(f => f.category));
+  const relatedTopics = (Object.keys(concerns) as Category[]).filter(category => !flaggedIds.has(category) &&
+    allowRelated && supplementaryContentEvidence(options.igdbRatings ?? [],category).length>0);
+  if (related?.online.length && !flaggedIds.has("onlineInteraction") && !relatedTopics.includes("onlineInteraction")) relatedTopics.push("onlineInteraction");
+  if (related?.ugc.length && !flaggedIds.has("userContent") && !relatedTopics.includes("userContent")) relatedTopics.push("userContent");
+  // DLC references alone never imply paid purchases.
+  if (related?.spending.some(s=>!s.startsWith("IGDB lists ")) && !flaggedIds.has("purchases") && !relatedTopics.includes("purchases")) relatedTopics.push("purchases");
+  if (relatedTopics.length) sentences.push("Related IGDB information also mentions "+join(relatedTopics.slice(0,3).map(label))+". Check applicability to the Steam edition.");
+  if (related?.online.length && !flaggedIds.has("onlineInteraction")) sentences.push("Check multiplayer and communication settings before play.");
+  if (related?.spending.length && !game.downloadableContent && !flaggedIds.has("purchases") && !relatedTopics.includes("purchases")) sentences.push("IGDB lists additional content; check Steam for availability and cost.");
   const parental = sentences.join(" ");
 
   // Use whole clauses and preserve the uncertainty qualifier; never truncate a concern mid-word.
