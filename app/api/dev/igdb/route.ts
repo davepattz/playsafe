@@ -1,3 +1,4 @@
+import { auditNintendoCoverage } from "@/lib/igdbCoverageAudit";
 import { loadIgdbPlatformReport } from "@/lib/loadIgdbPlatformReport";
 import { searchCombinedGames } from "@/lib/combinedSearch";
 import { searchIgdbGames } from "@/lib/igdbSearch";
@@ -23,6 +24,11 @@ export async function POST(request: Request) {
   if (!authorized(request)) return new Response(null, { status: 404, headers });
   try {
     const params = new URL(request.url).searchParams;
+    const audit=params.get("nintendoAudit");
+    if(audit!==null){
+      if(!/^[0-9]$/.test(audit))return Response.json({error:"invalid_audit_index"},{status:400,headers});
+      return Response.json(await auditNintendoCoverage(Number(audit)),{headers});
+    }
     const game = params.get("igdbId");
     if(game!==null){
       const platform=params.get("platformId")??"";
