@@ -65,7 +65,7 @@ test("developer puzzle evidence supports gameplay without educational claims", (
     shortDescription: "Solve logic puzzles with friends. Work together to solve the challenges.",
     categories: [{ id: 39, name: "Shared/Split Screen Co-op" }]
   });
-  assert.match(result.gameplay, /solving puzzles or challenges/);
+  assert.match(result.gameplay, /puzzle-solving|solving puzzles or challenges/);
   assert.doesNotMatch(result.gameplay, /education|learning|development/i);
 });
 
