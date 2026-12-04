@@ -28,6 +28,8 @@ jobs:
         run: npm test
       - name: Lint
         run: npm run lint
+      - name: Generate Next.js types
+        run: npx next typegen
       - name: TypeScript
         run: npx tsc --noEmit
       - name: Production build
