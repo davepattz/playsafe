@@ -22,6 +22,7 @@ export interface NewsArticle {
   safetyReportUrl?: string;
   title: string;
   publishedAt: string;
+  updatedAt?: string;
   image: StaticImageData;
   capsule?: { src: string; alt: string };
   imageAlt: string;
@@ -34,6 +35,7 @@ export interface NewsArticle {
     youtubeUrl?: string;
     playStyles?: string[];
     storeUrl?: string;
+    safetyReportUrl?: string;
   }>;
 }
 
@@ -709,17 +711,21 @@ export const newsArticles: NewsArticle[] = [
   },
   {
     slug: "top-10-video-games-for-kids-under-5-on-steam",
-    title: "Top 10 Video Games for Kids Under 5 on Steam",
+    title: "10 Best Steam Games for Kids Under 5 – A Parent’s Guide",
     publishedAt: "2026-05-09",
+    updatedAt: "2026-12-04",
+    seoDescription: "Explore ten Steam games that may appeal to kids under five, with preschool suitability advice, local co-op, content considerations and individual PlaySafe safety reports.",
     image: gamesForKidsUnderFive,
     imageAlt: "Top 10 Video Games for Kids Under 5 on Steam",
     openingSentence:
-      "A great starter list for younger players, focused on simple controls, friendly themes and easy to pick up and play.",
+      "Finding suitable Steam games for children under five can be challenging. Colourful graphics and familiar characters do not necessarily mean a game is appropriate for preschoolers. This guide distinguishes promising first games from titles that may be better saved for older children.",
     sections: [
+      {"heading":"Choosing a first game","body":"For preschoolers, start with short, supervised sessions, simple controls and local play. Check the applicable age classification, content advice, reading demands and online features. The suggestions below are editorial guidance, not official age ratings. Some of these ten games are better suited to older children and are included for comparison."},
+      {"heading":"Quick comparison","body":"- [Wobbly Life](/games/1211020/wobbly-life) — Parent-assisted sandbox; local co-op\n- [Lil Gator Game](/games/1586800/lil-gator-game) — Gentle exploration; solo\n- [Bluey: The Videogame](/games/2078350/bluey-the-videogame) — Promising first game; local co-op\n- [Little Kitty, Big City](/games/1177980/little-kitty-big-city) — Animal adventure; solo\n- [Portal Knights](/games/374040/portal-knights) — Older-child consideration; local co-op\n- [Ben 10: Power Trip](/games/1063040/ben-10-power-trip) — Older-child consideration; local co-op\n- [PowerWash Simulator 2](/games/2968420/powerwash-simulator-2) — Relaxed play with help; local co-op\n- [Sonic Frontiers](/games/1237320/sonic-frontiers) — Older-child consideration; solo\n- [Ninja Kidz: Time Masters](/games/2287000/ninja-kidz-time-masters) — Older-child consideration; local co-op\n- [Disney Dreamlight Valley](/games/1401590/disney-dreamlight-valley) — Parent-assisted creativity; spending controls"},
       {
         heading: "1. Wobbly Life",
-        body:
-          "Wobbly Life is a bright and playful open-world sandbox that feels perfectly designed for young kids and families. With silly physics, gentle exploring, simple activities, and hundreds of fun interactions across its surprisingly massive world, children can play completely at their own pace without pressure or difficulty spikes. Most objectives are easy to understand with picture-based guidance and very little reading required, making it especially accessible for younger players. Local split-screen co-op is a huge highlight, creating hilarious moments for parents, siblings, and friends, while regular updates continue to add even more charm, activities, vehicles, and places to discover together.",
+        body: "A colourful physics sandbox with silly jobs, vehicles and free exploration. Local split-screen makes it a useful option for shared family play.\n\n**For parents:** Young children may need help with navigation and objectives. Start in local co-op; online co-op is a separate consideration.",
+        safetyReportUrl: "/games/1211020/wobbly-life",
         youtubeUrl: "https://www.youtube.com/watch?v=2invlS5ks04",
         playStyles: [
           "Single-player",
@@ -731,16 +737,16 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "2. Lil Gator Game",
-        body:
-          "Lil Gator Game is a charming and relaxing open-world adventure that's a wonderful pick for younger kids who simply want to explore, play, and discover at their own pace. With no health bars, fail states, or stressful combat, children can freely climb, swim, glide, and slide across a colourful island filled with friendly characters, simple quests, and imaginative playground-style fun. The gentle gameplay encourages curiosity and creativity, while the cardboard baddies and arts-and-crafts crafting system keep everything lighthearted and playful. Its cheerful world, easygoing design, and focus on friendship and exploration make it feel like stepping into a child's imagination brought to life.",
+        body: "A gentle island adventure with climbing, swimming, imaginative quests and playful cardboard enemies.\n\n**For parents:** A parent may need to read dialogue and help with camera controls. The pretend combat and quests should still be reviewed.",
+        safetyReportUrl: "/games/1586800/lil-gator-game",
         youtubeUrl: "https://www.youtube.com/watch?v=WB02q9IJCi4",
         playStyles: ["Single-player"],
         storeUrl: "https://store.steampowered.com/app/1586800/Lil_Gator_Game/",
       },
       {
         heading: "3. Bluey: The Videogame",
-        body:
-          "Perfect for preschoolers and young families, Bluey: The Videogame captures the warmth, humour, and imagination of the beloved TV show in a gentle and easy-to-play adventure. Kids can explore familiar locations like the Heeler House, playgrounds, and the creek while playing favourite games from the series such as Keepy Uppy and Chattermax Chase. Designed to be fun rather than challenging, the game encourages creativity, exploration, and family play with local multiplayer that lets parents and kids enjoy the adventure together. With colourful visuals, simple gameplay, and plenty of charming references to the show, it feels like stepping directly into an interactive episode of Bluey.",
+        body: "Familiar locations and activities from Bluey, with local family multiplayer and a gentle presentation.\n\n**For parents:** A promising first choice for preschoolers, with adult help for controls and objectives. Check the current classification and report.",
+        safetyReportUrl: "/games/2078350/bluey-the-videogame",
         youtubeUrl: "https://www.youtube.com/watch?v=nC7dKKQ7ZqQ",
         playStyles: [
           "Single-player",
@@ -751,24 +757,24 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "4. Little Kitty, Big City",
-        body:
-          "Little Kitty, Big City is a delightful open-world adventure that's perfect for younger kids who love animals, exploration, and silly playful moments. Players take control of a curious cat exploring a bright and peaceful city at their own pace, meeting friendly animal characters, completing simple quests, collecting adorable hats, and causing harmless chaos along the way. The relaxed gameplay has no pressure or difficulty spikes, making it ideal for children who simply want to wander, experiment, and discover new surprises. Its charming humour, gentle tone, and creative cat customisation options make it feel like an interactive cartoon full of personality and imagination.",
+        body: "Explore a city as a curious cat, meet animals and collect hats while completing playful tasks.\n\n**For parents:** Camera controls, navigation and reading may require help; preview the city hazards and encounters.",
+        safetyReportUrl: "/games/1177980/little-kitty-big-city",
         youtubeUrl: "https://www.youtube.com/watch?v=gQMQxAS7a0E",
         playStyles: ["Single-player"],
         storeUrl: "https://store.steampowered.com/app/1177980/Little_Kitty_Big_City/",
       },
       {
         heading: "5. Portal Knights",
-        body:
-          "Portal Knights is a fantastic family-friendly alternative to Minecraft, blending colourful sandbox building with a lighter and more guided RPG adventure that can feel easier for younger players to understand. Kids can explore smaller bite-sized worlds, gather resources, build creative homes and castles, level up their character, and battle cartoon-style enemies without the harsher survival pressure found in some sandbox games. Its structured progression helps children feel consistently rewarded and rarely overwhelmed, while split-screen and online co-op make it a great game for parents, siblings, and friends to play together. With simple crafting, playful exploration, and a more directed adventure style, Portal Knights offers a gentler and more approachable take on the block-building genre.",
+        body: "A block-building adventure combining crafting, exploration and fantasy role-playing.\n\n**For parents:** Better considered for older children: combat, equipment management and crafting can be demanding for preschoolers. Local co-op does not remove content concerns.",
+        safetyReportUrl: "/games/374040/portal-knights",
         youtubeUrl: "https://www.youtube.com/watch?v=kiyceY4UIVw",
         playStyles: ["Single-player", "Shared/Split Screen Co-op"],
         storeUrl: "https://store.steampowered.com/app/374040/Portal_Knights/",
       },
       {
         heading: "6. Ben 10: Power Trip",
-        body:
-          "Ben 10: Power Trip is a fun and approachable action adventure that's great for younger kids who enjoy superheroes, exploration, and simple combat. Missions are generally forgiving and not overly challenging, making it easy for children to enjoy the adventure while transforming into a wide variety of powerful aliens like Heatblast, Four Arms, and Diamondhead. The colourful open environments, light puzzles, and cartoon-style action capture the feel of the TV show while keeping the gameplay accessible for families. Local split-screen co-op is also included, although it unlocks shortly after the opening tutorial, allowing parents, siblings, or friends to jump in together for an enjoyable shared adventure.",
+        body: "A superhero adventure involving alien transformations, puzzles, exploration and cartoon combat.\n\n**For parents:** Better considered for older children or reviewed by a parent first. Familiar television characters do not establish preschool suitability.",
+        safetyReportUrl: "/games/1063040/ben-10-power-trip",
         youtubeUrl: "https://www.youtube.com/watch?v=XhnOTF3xAp8",
         playStyles: [
           "Single-player",
@@ -779,8 +785,8 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "7. PowerWash Simulator 2",
-        body:
-          "PowerWash Simulator 2 is a wonderfully relaxing and family-friendly game that turns cleaning into a surprisingly satisfying and rewarding activity for kids and parents alike. Players use power washers to spray away dirt, mud, and grime across colourful locations, creating a calm and enjoyable gameplay loop that can even help younger children understand the value of chores and tidying up. There's no pressure, time limits, or intense action, just the simple joy of transforming messy environments into sparkling clean spaces. With bright visuals, fun tools, split-screen co-op, adorable cats at your home base, and easy pick-up-and-play mechanics, it's an excellent game for winding down together while still feeling productive and engaging.",
+        body: "Clean environments using virtual power washers, with relaxed tasks and local co-op.\n\n**For parents:** A parent may need to help with first-person controls and menus. Check online features and optional content before use.",
+        safetyReportUrl: "/games/2968420/powerwash-simulator-2",
         youtubeUrl: "https://www.youtube.com/watch?v=xt6Lkfk_Sg8",
         playStyles: [
           "Single-player",
@@ -793,27 +799,28 @@ export const newsArticles: NewsArticle[] = [
       },
       {
         heading: "8. Sonic Frontiers",
-        body:
-          "Sonic Frontiers is a fantastic open-world adventure for kids who love speed, exploration, and freedom to play their own way. The game's massive islands are packed with colourful environments, simple puzzles, platforming challenges, and rewarding collectibles that encourage curiosity and experimentation. While easy enough for younger players to jump in and enjoy, the fast movement and platforming mechanics become incredibly satisfying to master over time, giving the game strong long-term appeal. Its open-zone design lets players freely explore at Sonic's pace, making it feel less restrictive than traditional platformers, while the bright visuals, familiar characters, and exciting sense of momentum create a fun and accessible single-player adventure for families and younger gamers.",
+        body: "Fast-paced exploration, platforming, puzzles and combat in open zones.\n\n**For parents:** Better suited to older or experienced players; speed, boss encounters and precision controls can be challenging. Check the applicable age rating.",
+        safetyReportUrl: "/games/1237320/sonic-frontiers",
         youtubeUrl: "https://www.youtube.com/watch?v=hv_zibBXjlg",
         playStyles: ["Single-player"],
         storeUrl: "https://store.steampowered.com/app/1237320/Sonic_Frontiers/",
       },
       {
         heading: "9. Ninja Kidz: Time Masters",
-        body:
-          "Perfect for younger kids and families, NINJA KIDZ: TIME MASTERS combines colourful cartoon visuals, simple side-scrolling beat 'em up gameplay, and familiar characters from the hugely popular Ninja Kidz YouTube channel. Kids can choose their favourite Ninja Kid and enjoy forgiving combat that isn't too difficult, making it approachable for children under 5 when playing together with a parent or older sibling. With local co-op for up to four players and lighthearted action, it's an easy pick for families looking for a fun and accessible first action game.",
+        body: "Colourful side-scrolling action with local cooperative play and cartoon fighting.\n\n**For parents:** Better considered for older children; repeated combat and timing demands make it a less obvious preschool choice.",
+        safetyReportUrl: "/games/2287000/ninja-kidz-time-masters",
         youtubeUrl: "https://www.youtube.com/watch?v=oZXjr1__e2A",
         storeUrl: "https://store.steampowered.com/app/2287000/NINJA_KIDZ_TIME_MASTERS/",
       },
       {
         heading: "10. Disney Dreamlight Valley",
-        body:
-          "Disney Dreamlight Valley is a relaxing and magical life-sim adventure that's perfect for Disney-loving families and younger players who enjoy creativity, exploration, and gentle gameplay. Players can build their own dream neighbourhood alongside beloved Disney and Pixar characters, decorate homes, garden, fish, cook, complete simple quests, and slowly restore the Valley at their own pace. The game offers hundreds of hours of calm and rewarding content with no real pressure, making it an easy world to simply unwind in and explore however you like. Regular updates continue adding new characters and activities, while the sandbox-style freedom makes it especially appealing for creative kids. There are optional microtransactions and premium cosmetics, but the game remains highly enjoyable without spending extra money, especially for players happy to simply explore and enjoy the Disney atmosphere.",
+        body: "Decorate, garden, cook and explore alongside Disney and Pixar characters.\n\n**For parents:** Reading, quests and menus may require adult help. Review online features, premium currency and optional purchases before play.",
+        safetyReportUrl: "/games/1401590/disney-dreamlight-valley",
         youtubeUrl: "https://www.youtube.com/watch?v=KUl5sWbOinY",
         playStyles: ["Single-player", "Multi-player"],
         storeUrl: "https://store.steampowered.com/app/1401590/Disney_Dreamlight_Valley/",
       },
+      {"heading":"PlaySafe's recommendations for families","body":"- Best first game to investigate: Bluey: The Videogame.\n- Best for gentle exploration: Lil Gator Game.\n- Best for shared sandbox play: Wobbly Life.\n- Best for relaxed play with help: PowerWash Simulator 2.\n- Best for animal lovers: Little Kitty, Big City.\n\nThese are editorial suggestions, not verified preschool age classifications or hands-on reviews. Check each linked report and official classification before buying. Choose age-appropriate games, supervise young children and keep sessions short."},
     ],
   },
   {
