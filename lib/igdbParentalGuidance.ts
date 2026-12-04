@@ -2,8 +2,9 @@ import { ASSESSMENT_CATEGORIES, type Category } from "./assessmentRules.ts";
 import { igdbProvenance } from "./reportEvidencePolicy.ts";
 import type { PlatformReport, PlatformEvidence } from "./platformReport";
 import type { normalizeIgdbRatings } from "./igdbRatings";
+import { POSITIVE_FEATURES, positiveDescriptionSignals } from "./positiveGameplay.ts";
 import type { IgdbPlatformContext } from "./igdbPlatformContext";
-export const IGDB_GUIDANCE_RULES_VERSION="1.1.0";
+export const IGDB_GUIDANCE_RULES_VERSION="1.2.0";
 type Rating=ReturnType<typeof normalizeIgdbRatings>[number];
 const vocabulary:Partial<Record<Category,readonly string[]>>={
  violence:["violence","fantasy violence","cartoon violence","mild violence","mild fantasy violence","intense violence","strong violence","graphic violence","violent references","violência (violence)"],
@@ -24,7 +25,7 @@ export type GuidanceCategory={
  category:Category;label:string;state:"reported_signal"|"insufficient_information";
  explanation:string;evidence:(PlatformEvidence & {ratingId:number;authority:string;rating:string;descriptor:string})[];
 };
-export function buildIgdbParentalGuidance(report:PlatformReport,ratings:readonly Rating[],retrievedAt:string,context?:IgdbPlatformContext){
+export function buildIgdbParentalGuidance(report:PlatformReport,ratings:readonly Rating[],retrievedAt:string,context?:IgdbPlatformContext,description?:string){
  const categories:GuidanceCategory[]=(Object.entries(ASSESSMENT_CATEGORIES) as [Category,string][]).map(([category,label])=>{
   const allowed=new Set(vocabulary[category]??[]);
   const evidence:GuidanceCategory["evidence"]=[];
@@ -46,11 +47,15 @@ export function buildIgdbParentalGuidance(report:PlatformReport,ratings:readonly
  });
  const online=context?.multiplayer.status==="reported" && (context.multiplayer.capabilities.onlinecoop===true || (context.multiplayer.playerLimits.onlinemax??0)>1 || (context.multiplayer.playerLimits.onlinecoopmax??0)>1 || context.multiplayer.capabilities.splitscreenonline===true);
  const concerns=categories.filter(c=>c.state==="reported_signal"&&c.category!=="positive"&&c.category!=="romance").map(c=>c.label);
+ const positiveGameplay=positiveDescriptionSignals([description??"",context?.storyline??""]).map(signal=>({id:signal.positiveFeature,label:POSITIVE_FEATURES[signal.positiveFeature][0],description:POSITIVE_FEATURES[signal.positiveFeature][1],excerpt:signal.label,source:"IGDB" as const,applicability:"unconfirmed" as const,provenance:igdbProvenance("gameplay","https://www.igdb.com/",retrievedAt)}));
+ const positiveLabels=positiveGameplay.map(f=>f.label.toLowerCase());
+ const gameplaySummary=report.subject.title+(context?.genres.length?" is listed by IGDB under "+context.genres.slice(0,4).join(", ")+".": " has game-level information supplied by IGDB.")+(positiveLabels.length?" Its descriptions suggest opportunities for "+positiveLabels.join(", ")+".":" Specific positive gameplay features could not be established from the available descriptions.")+(online?" IGDB reports online play for the selected platform.":" Online play has not been established by the available platform record.")+" Gameplay information has not been independently verified for this edition.";
+ const parentalConsiderations=(concerns.length?"Related classification descriptors identify "+concerns.map(c=>c.toLowerCase()).join(", ")+".":" Available classification descriptors do not establish specific concerns; this is not evidence of suitability.")+(online?" Review communication and multiplayer settings before play.":" Check online functionality separately.")+((context?.dlcIds.length??0)+(context?.expansionIds.length??0)>0?" IGDB lists additional content; check the selected edition for availability and cost.":" Purchase and additional content availability remain unconfirmed.")+" Confirm the applicable age classification and content advice before play.";
  return {rulesVersion:IGDB_GUIDANCE_RULES_VERSION,status:"preliminary" as const,
   summary:concerns.length?report.subject.title+" has game-level classification information that identifies topics parents may wish to check: "+concerns.join(", ")+". Confirm the ratings and content advice for your specific edition before play.":"Available game-level information does not establish specific content concerns. This does not establish that the game is suitable for children.",
-  categories,
+  categories,positiveGameplay,gameplaySummary,parentalConsiderations,
   platformMultiplayer: context?.multiplayer,
-  onlinePlayReported: online===true,
+  onlinePlayReported: online===true ? true : null,
   additionalContent: {dlcCount:context?.dlcIds.length??0,expansionCount:context?.expansionIds.length??0,notice:"Additional content references do not establish price, availability on this platform, or in-game purchases."},
   contextNotice:context?.note,
   notice:"Preliminary guidance based on related IGDB records, not a verified platform-specific safety assessment."};
