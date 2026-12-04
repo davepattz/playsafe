@@ -115,16 +115,12 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
               referrerPolicy="no-referrer" className="aspect-[460/215] h-auto w-full object-cover" />
               : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
           </div>
-          <div className="space-y-4 pt-5">
+          <div className={modes.length ? "pt-5" : undefined}>
             {modes.length > 0 && <div>
               <h2 className="mb-2 text-sm font-bold">Game modes</h2>
               <ul className="flex flex-wrap gap-2">
                 {modes.map(({id,label}) => <li key={id}><a href={`#game-mode-${id.replaceAll("/", "-")}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ps-chip-border bg-ps-chip px-2.5 py-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><GameModeIcon mode={id} compact />{label}</a></li>)}
               </ul>
-            </div>}
-            {!!game.platforms?.length && <div>
-              <h2 className="mb-2 text-sm font-bold">Steam platforms</h2>
-              <ul className="flex flex-wrap gap-3 text-sm text-ps-muted">{game.platforms.map(platform => <li key={platform} className="inline-flex items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>{platform}</li>)}</ul>
             </div>}
           </div>
         </div>
@@ -132,9 +128,13 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
           {!!game.genres?.length && <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">{[...new Set(game.genres.map(({name})=>name))].map(name=><li key={name} className="rounded-full bg-ps-chip px-3 py-1 text-xs font-semibold text-ps-muted">{name}</li>)}</ul>}
           <p className="mt-5 text-base leading-relaxed text-ps-muted">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
-          <dl className="mt-5 grid gap-3 text-sm">
-            {!!game.developers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Developer</dt><dd className="font-medium">{game.developers.join(", ")}</dd></div>}
-            {!!game.publishers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Publisher</dt><dd className="font-medium">{game.publishers.join(", ")}</dd></div>}
+          <dl className="mt-5 grid grid-cols-1 gap-x-5 gap-y-3 text-sm min-[360px]:grid-cols-2">
+            {!!game.developers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Developer</dt><dd className="break-words font-medium">{game.developers.join(", ")}</dd></div>}
+            {!!game.platforms?.length && <div className="min-w-0">
+              <dt className="text-xs font-semibold text-ps-muted">Steam platforms</dt>
+              <dd><ul className="flex flex-wrap gap-x-3 gap-y-1 font-medium">{game.platforms.map(platform => <li key={platform} className="inline-flex items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>{platform}</li>)}</ul></dd>
+            </div>}
+            {!!game.publishers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Publisher</dt><dd className="break-words font-medium">{game.publishers.join(", ")}</dd></div>}
             {(game.releaseDate || game.comingSoon) && <div><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
           </dl>
         </div>
