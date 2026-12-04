@@ -110,6 +110,7 @@ export async function generateMetadata({ params }: NewsArticlePageProps): Promis
       title,
       description,
       publishedTime: new Date(article.publishedAt).toISOString(),
+      ...(article.updatedAt ? { modifiedTime: new Date(article.updatedAt).toISOString() } : {}),
       images: [image],
     },
     twitter: {
@@ -140,6 +141,7 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
           <BlogArticleImage fallback={article.image} fallbackAlt={article.imageAlt} capsule={article.capsule} sizes="(min-width: 896px) 832px, 100vw" />
           <div className="p-5 sm:p-8">
             <time dateTime={article.publishedAt} className="text-sm font-bold text-ps-muted">{formatNewsDate(article.publishedAt)}</time>
+            {article.updatedAt && <span className="ml-3 text-sm text-ps-muted">Updated <time dateTime={article.updatedAt}>{formatNewsDate(article.updatedAt)}</time></span>}
             <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{article.title}</h1>
             <p className="mt-4 text-lg leading-relaxed text-ps-muted">{article.openingSentence}</p>
 
@@ -173,11 +175,20 @@ export default async function NewsArticlePage({ params }: NewsArticlePageProps) 
                       </ul>
                     </div>
                   )}
-                  {section.storeUrl && (
-                    <a href={section.storeUrl} target="_blank" rel="noopener noreferrer"
-                      className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#4c2b66] px-4 font-bold text-white hover:bg-[#3a204e]">
-                      View on Steam
-                    </a>
+                  {(section.safetyReportUrl || section.storeUrl) && (
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {section.safetyReportUrl && (
+                        <Link href={section.safetyReportUrl} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#4c2b66] px-4 py-2 font-bold text-white hover:bg-[#3a204e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ps-accent">
+                          View safety report <span aria-hidden="true">&rarr;</span>
+                        </Link>
+                      )}
+                      {section.storeUrl && (
+                        <a href={section.storeUrl} target="_blank" rel="noopener noreferrer"
+                          className={section.safetyReportUrl ? "inline-flex min-h-11 items-center rounded-xl border border-ps-border bg-ps-panel px-4 py-2 font-bold text-ps-accent hover:bg-ps-chip" : "inline-flex min-h-11 items-center rounded-xl bg-[#4c2b66] px-4 font-bold text-white hover:bg-[#3a204e]"}>
+                          View on Steam
+                        </a>
+                      )}
+                    </div>
                   )}
                 </section>
               ))}
