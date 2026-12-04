@@ -2,7 +2,7 @@
 
 [PlaySafe.games](https://playsafe.games/) helps parents and caregivers worldwide check what is known about a Steam game before deciding whether it suits their child. PlaySafe is independent of Valve and Steam.
 
-PlaySafe V2 applies versioned rules to available Steam data to highlight content concerns, online interaction, purchases and gameplay features. Reports combine Steam-supplied international age ratings with selected official records checked manually against their original sources. Official authority and IARC decisions, Steam-generated ratings, ratings of uncertain origin and related records with unconfirmed edition applicability are distinguished. Verified decisions take priority in their region where they apply to the Steam edition; matching ratings share a card and conflicting ratings remain visible. Rules 1.8.0 share classification evidence between rating cards and safety findings, including selected translated descriptors and applicable verified records. Unconfirmed related records are display-only. PlaySafe reports do not provide official classifications, comprehensive content reviews or guarantees of suitability.
+PlaySafe applies versioned rules to available Steam data to highlight content concerns, online interaction, purchases and gameplay features. Reports combine Steam-supplied international age ratings with selected official records checked manually against their original sources. Official authority and IARC decisions, Steam-generated ratings, ratings of uncertain origin and related records with unconfirmed edition applicability are distinguished. Verified decisions take priority in their region where they apply to the Steam edition; matching ratings share a card and conflicting ratings remain visible. The assessment engine shares classification evidence between rating cards and safety findings, including selected translated descriptors and applicable verified records. Unconfirmed related records do not change Steam safety findings. IGDB supplies supplementary classifications, descriptors, gameplay, multiplayer, additional content and alternative recommendation context. PlaySafe reports do not provide official classifications, comprehensive content reviews or guarantees of suitability.
 
 PlaySafe serves families internationally and requests English-language Steam data using the Australian storefront as its retrieval context. Regional ratings are displayed where available; the storefront context does not restrict the intended audience to Australia. Steam’s data can vary by game, edition and storefront. Manual verification is selective, not universal. The [verified classification registry](lib/verifiedClassifications.ts) is keyed by Steam App ID with edition scope and source evidence, and is maintained independently of the Steam cache. See the [assessment engine documentation](docs/ASSESSMENT-ENGINE.md#verified-classification-records).
 
@@ -22,11 +22,16 @@ Open http://localhost:3000. Local development works with live Steam search and o
 ```sh
 npm test
 npm run lint
+npx next typegen
 npx tsc --noEmit
 npm run build
 ```
 
 Optional Google Analytics is disabled until visitors opt in using the site consent banner or Privacy Policy. Preferences are browser-local and reversible; staging does not load analytics.
+
+## IGDB enrichment
+
+Steam remains the public search and primary assessment source. IGDB enrichment uses exact Steam App ID mappings and separately cached metadata. Related ratings and features are attributed to IGDB and their Steam edition applicability is unconfirmed. IGDB does not override applicable verified classifications or change rule-based safety severity. Set `IGDB_ENABLED=false` to suppress supplementary data and isolate Steam-only recommendation caches. Server-only `IGDB_CLIENT_ID` and `IGDB_CLIENT_SECRET` configure API access; `IGDB_AUTO_REFRESH=true` enables eligible background refreshes. Keep public platform discovery disabled for the Steam-first deployment. Metadata is cached for seven days, matched identifiers for 30 days and unresolved matches for one day. See [IGDB integration](docs/IGDB-INTEGRATION.md). GitHub CI runs tests, lint, type generation, TypeScript and production build without live provider credentials. The live cached comparison audit is available via `node scripts/audit-igdb-enrichment.mjs` in an authorised configured environment.
 
 ## Monetisation
 
