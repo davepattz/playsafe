@@ -50,6 +50,7 @@ export function createMetadataCache(dependencies: {
   load: (appId: number) => Promise<Observation>;
   ttlSeconds: number;
   now?: () => number;
+  needsRefresh?: (metadata: SteamGameMetadata) => boolean;
 }) {
   const now = dependencies.now ?? Date.now;
   const pending = new Map<number, Promise<MetadataLookup>>();
@@ -72,7 +73,7 @@ export function createMetadataCache(dependencies: {
     const memory = remembered.get(id);
     let snapshot = memory?.snapshot ?? null;
     let cache: MetadataLookup["diagnostics"]["cache"] = dependencies.read ? "miss" : "disabled";
-    if (memory && memory.checked + 30_000 > now() && Date.parse(memory.snapshot.expires_at) > now()) {
+    if (memory && memory.checked + 30_000 > now() && Date.parse(memory.snapshot.expires_at) > now() && (!dependencies.needsRefresh?.(memory.snapshot.metadata) || memory.retryAfter > now())) {
       return result(memory.snapshot, "hit", "not_needed");
     }
     if (dependencies.read) {
@@ -83,14 +84,14 @@ export function createMetadataCache(dependencies: {
         cache = "database_error";
       }
     }
-    if (snapshot && Date.parse(snapshot.expires_at) > now()) {
+    if (snapshot && Date.parse(snapshot.expires_at) > now() && !dependencies.needsRefresh?.(snapshot.metadata)) {
       remember(id, snapshot);
       return result(snapshot, "hit", "not_needed");
     }
     if (snapshot && memory?.snapshot.retrieved_at === snapshot.retrieved_at && memory.retryAfter > now()) {
-      return result(snapshot, "stale", "deferred");
+      return result(snapshot, Date.parse(snapshot.expires_at) > now() ? "hit" : "stale", "deferred");
     }
-    if (!await allowRefresh()) return result(snapshot, snapshot ? "stale" : cache, "rate_limited");
+    if (!await allowRefresh()) return result(snapshot, snapshot ? (Date.parse(snapshot.expires_at) > now() ? "hit" : "stale") : cache, "rate_limited");
     const fetchedAt = now();
     const loaded = await dependencies.load(id).catch(() => null);
     const metadata = loaded?.metadata;
@@ -105,7 +106,7 @@ export function createMetadataCache(dependencies: {
     const downgrade = snapshot && !Object.keys(snapshot.coverage).every((key) => coverage[key]);
     if (snapshot && (!complete || downgrade)) {
       remember(id, snapshot, now() + 60_000);
-      return result(snapshot, "stale", usable ? "incomplete" : "failed");
+      return result(snapshot, Date.parse(snapshot.expires_at) > now() ? "hit" : "stale", usable ? "incomplete" : "failed");
     }
     if (!usable) {
       return result(null, cache, loaded && !loaded.failed ? "unavailable" : "failed");
