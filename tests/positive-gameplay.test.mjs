@@ -70,8 +70,9 @@ const catalogue = [
     title: "Counter-Strike 2", appId: 730,
     aboutTheGame: "A free upgrade to CS:GO. Classic objective-focused gameplay, with upgraded maps and game-changing dynamic smoke grenades.",
     categories: ids(1, 27, 35, 30),
-    tags: [{ name: "Tactical" }, { name: "Co-op" }, { name: "Strategy" }],
+    tags: tags("Tactical", "Team-Based", "Strategy"),
     expected: [],
+    restored: ["Strategic thinking", "Cooperation and teamwork"],
   },
   {
     title: "Absolute Drift", appId: 320140,
@@ -276,4 +277,14 @@ test("preset cosmetics, hand-painted scenery, generic searching and team members
     tags: tags("Hidden Object", "Party Game", "Team-Based", "Co-op"),
     categories: ids(1, 36, 49),
   }), []);
+});
+
+test("objective gameplay alone or team tags alone do not establish tactical teamwork",()=>{
+ const metadata={categories:ids(1,36),tags:tags("Tactical","Team-Based","Strategy")};
+ assert.deepEqual(chips(metadata),[]);
+ assert.deepEqual(chips({...metadata,shortDescription:"No objective-focused gameplay."}),[]);
+ assert.deepEqual(chips({...metadata,shortDescription:"Objective-focused gameplay.",tags:tags("Team-Based")}),[]);
+ const actual=chips({...metadata,shortDescription:"Objective-focused gameplay."});
+ assert.deepEqual(actual.map(f=>f.label),["Strategic thinking","Cooperation and teamwork"]);
+ assert.ok(actual.every(f=>f.evidence.every(e=>e.source==="community_tag")));
 });
