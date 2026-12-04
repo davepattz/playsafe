@@ -2,7 +2,7 @@ import { positiveId } from "./igdbMapping.ts";
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj | undefined => v && typeof v === "object" && !Array.isArray(v) ? v as Obj : undefined;
 const time = (v: unknown) => typeof v === "string" || v instanceof Date ? new Date(v).getTime() : NaN;
-export type IgdbGameplayContext = { summary: string; sourceUrl: string; retrievedAt: string; additionalContent?: {dlcCount:number; expansionCount:number}; pcMultiplayer?: {onlineCoop:boolean; offlineCoop:boolean; splitScreen:boolean; onlinePlayers?:number} };
+export type IgdbGameplayContext = { summary: string; sourceUrl: string; retrievedAt: string; perspectives?: string[]; gameType?: number; additionalContent?: {dlcCount:number; expansionCount:number}; pcMultiplayer?: {onlineCoop:boolean; offlineCoop:boolean; splitScreen:boolean; onlinePlayers?:number} };
 export function cachedIgdbGameplay(appId: number, mappingValue: unknown, rowValue: unknown, now = Date.now()): IgdbGameplayContext | null {
   const mapping = obj(mappingValue), row = obj(rowValue), metadata = obj(row?.metadata);
   if (!mapping || mapping.app_id !== appId || mapping.status !== "matched" || !positiveId(mapping.igdb_id) ||
@@ -27,7 +27,12 @@ export function cachedIgdbGameplay(appId: number, mappingValue: unknown, rowValu
   const m=matches.length===1?matches[0]:undefined;
   const onlinePlayers=m&&typeof m.onlinemax==="number"&&Number.isSafeInteger(m.onlinemax)&&m.onlinemax>1&&m.onlinemax<=100000?m.onlinemax:undefined;
   const pcMultiplayer=m?{onlineCoop:m.onlinecoop===true,offlineCoop:m.offlinecoop===true,splitScreen:m.splitscreen===true,onlinePlayers}:undefined;
-  return { summary: metadata.summary.slice(0, 12000), sourceUrl, retrievedAt: new Date(retrieved).toISOString(),
+  const perspectives = [...new Set((Array.isArray(metadata.player_perspectives) ? metadata.player_perspectives : []).flatMap(value => {
+    const name = obj(value)?.name;
+    return typeof name === "string" && name.trim() && name.length <= 100 ? [name.trim()] : [];
+  }))].slice(0, 8);
+  const gameType = typeof metadata.game_type === "number" && Number.isSafeInteger(metadata.game_type) ? metadata.game_type : undefined;
+  return { ...(perspectives.length ? { perspectives } : {}), ...(gameType !== undefined ? { gameType } : {}), summary: metadata.summary.slice(0, 12000), sourceUrl, retrievedAt: new Date(retrieved).toISOString(),
     ...(dlcCount+expansionCount>0?{additionalContent:{dlcCount,expansionCount}}:{}),
     ...(pcMultiplayer?{pcMultiplayer}:{}) };
 }
