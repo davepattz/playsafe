@@ -35,7 +35,7 @@ export default function Home() {
           </p>
         </div>
         <GameSearch popularSearches={popularSearches} />
-        {process.env.IGDB_PUBLIC_SEARCH === "true" && process.env.IGDB_COMBINED_SEARCH === "true" && process.env.IGDB_SEARCH_ENABLED === "true" && process.env.MONETISATION_ENABLED !== "true" && <PlatformGameSearch />}
+        {process.env.IGDB_ENABLED !== "false" && process.env.IGDB_PUBLIC_SEARCH === "true" && process.env.IGDB_COMBINED_SEARCH === "true" && process.env.IGDB_SEARCH_ENABLED === "true" && process.env.MONETISATION_ENABLED !== "true" && <PlatformGameSearch />}
         <Suspense fallback={null}>
           <RecentlyAssessedGames />
         </Suspense>
