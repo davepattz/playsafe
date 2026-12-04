@@ -2,6 +2,7 @@ import "server-only";
 import { igdb, IgdbError } from "./igdbClient";
 import { positiveId } from "./igdbMapping";
 import { buildIgdbPlatformReport } from "./igdbPlatformReportModel";
+import { buildIgdbParentalGuidance } from "./igdbParentalGuidance";
 import { normalizePlatformContext, PLATFORM_CONTEXT_VERSION, type IgdbPlatformContext } from "./igdbPlatformContext";
 import { normalizeIgdbRatings } from "./igdbRatings";
 import { v2Database, v2DatabaseConfigured } from "./v2Database";
@@ -10,6 +11,7 @@ type Result = NonNullable<ReturnType<typeof buildIgdbPlatformReport>> & {
   ratings: ReturnType<typeof normalizeIgdbRatings>;
   retrievedAt: string;
   context: IgdbPlatformContext;
+  guidance: ReturnType<typeof buildIgdbParentalGuidance>;
 };
 const cache=new Map<string,{value:Result;expires:number}>();
 const pending=new Map<string,Promise<Result|null>>();
@@ -32,7 +34,8 @@ export async function loadIgdbPlatformReport(gameId:number,platformId:number):Pr
       const ratings=normalizeIgdbRatings([...new Set(raw)].sort((a,b)=>a-b),stored.ratings);
       const context=normalizePlatformContext(gameId,platformId,stored.metadata);
       if(!context)throw new IgdbError("invalid_response");
-      return {...projection,context,ratings,retrievedAt:new Date(stored.retrieved_at).toISOString()};
+      const retrievedAt=new Date(stored.retrieved_at).toISOString();
+      return {...projection,context,ratings,retrievedAt,guidance:buildIgdbParentalGuidance(projection.report,ratings,retrievedAt,context)};
     }
 
     const rows=await igdb.query("games","fields id,name,summary,version_title,platforms.id,platforms.name,game_modes.name,age_ratings,genres.name,themes.name,keywords.name,storyline,multiplayer_modes.*,dlcs,expansions,similar_games; where id = "+gameId+"; limit 1;");
@@ -47,7 +50,8 @@ export async function loadIgdbPlatformReport(gameId:number,platformId:number):Pr
     const ratings=normalizeIgdbRatings(ids,records);
     const context=normalizePlatformContext(gameId,platformId,rows[0]);
     if(!context)throw new IgdbError("invalid_response");
-    const value:Result={...projection,context,ratings,retrievedAt:new Date().toISOString()};
+    const retrievedAt=new Date().toISOString();
+    const value:Result={...projection,context,ratings,retrievedAt,guidance:buildIgdbParentalGuidance(projection.report,ratings,retrievedAt,context)};
     await v2Database("v3_igdb_platform_cache?on_conflict=igdb_id",{body:{igdb_id:gameId,metadata:{...(rows[0] as Record<string,unknown>),playsafe_context_version:PLATFORM_CONTEXT_VERSION},ratings:records,retrieved_at:value.retrievedAt,expires_at:new Date(Date.now()+7*86400000).toISOString()},prefer:"resolution=merge-duplicates,return=minimal"});
     cache.delete(key);
     if(cache.size>=64){const oldest=cache.keys().next().value;if(oldest!==undefined)cache.delete(oldest);}
