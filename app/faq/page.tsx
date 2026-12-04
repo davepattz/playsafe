@@ -21,7 +21,6 @@ const faqs = [
   ["How does Where to buy work?", "On supported game reports, Where to buy opens searches at Fanatical, Green Man Gaming and Humble Store. Check each retailer for price, stock, edition, activation platform and regional restrictions. View on Steam opens the game’s Steam page. Steam-confirmed free-to-play games hide the retailer panel."],
   ["How can I share a game report?", "Select Share report to open your device’s sharing options. If those options are unavailable, PlaySafe tries to copy the report link and shows Copied! on the button when it succeeds."],
   ["Is PlaySafe affiliated with Valve or Steam?", "Valve operates Steam. PlaySafe is independently operated and has no affiliation with or endorsement from Valve or Steam."],
-  ["How do catalogue filters and prices work?", "The legacy catalogue filters using available Steam tags, listed categories and selected text checks. Prices reflect the Australian Steam storefront used as a data source and may differ in your region. Check your local Steam store for current prices before purchasing."],
   ["Why might a game be unavailable?", "PlaySafe serves an international audience but uses Steam’s Australian storefront as its English-language data source. Regional availability may differ. A title or edition may be missing from that listing, the App ID may identify an add-on, or Steam may be temporarily unavailable. Search for the base game by title."],
 ];
 
