@@ -5,8 +5,10 @@ import { monetisationEnabled } from "./monetisation.ts";
 type Endpoint = "games" | "external_games" | "external_game_sources" | "age_ratings";
 type Token = { value: string; expiresAt: number };
 export class IgdbError extends Error {
-  constructor(public readonly code: "disabled" | "configuration" | "authentication" | "rate_limit" | "upstream" | "invalid_response" | "busy") {
+  readonly code: "disabled" | "configuration" | "authentication" | "rate_limit" | "upstream" | "invalid_response" | "busy";
+  constructor(code: IgdbError["code"]) {
     super("IGDB: " + code);
+    this.code = code;
   }
 }
 
