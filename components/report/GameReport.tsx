@@ -95,6 +95,11 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
   const headerImage = steamArtworkUrl(game.headerImage);
+  const headerContext = staleRetrievedAt || game.comingSoon ? null : igdbGameplay;
+  const headerPerspectives = headerContext?.perspectives ?? [];
+  const gameTypes: Record<number, string> = {0:"Base game",4:"Standalone expansion",8:"Remake",9:"Remaster",10:"Expanded game",11:"Port"};
+  const headerGameType = headerContext?.gameType === undefined ? undefined : gameTypes[headerContext.gameType];
+  const headerIgdbUsed = Boolean(headerPerspectives.length || headerGameType || igdbRatings.length || relatedUsed || summary.igdbGameplayUsed || features.some(feature => feature.supplementary));
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
     {assessment.categories.filter(({ category }) => categories.includes(category)).map((finding) =>
       <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} />)}
@@ -104,20 +109,42 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
     <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 pb-14 pt-6 sm:space-y-6 sm:px-8 sm:pt-10">
       <Link href="/" className="inline-flex min-h-11 items-center font-bold text-ps-accent underline underline-offset-4">← Search for another game</Link>
       <header className="grid overflow-hidden rounded-3xl border border-ps-border bg-ps-panel md:grid-cols-[1fr_0.85fr] md:items-start">
-        <div className="bg-ps-placeholder-art md:order-2 md:m-5 md:overflow-hidden md:rounded-2xl">
-          {headerImage ? <Image src={headerImage} alt="" width={460} height={215} unoptimized preload
-            referrerPolicy="no-referrer" className="aspect-[460/215] h-auto w-full object-cover" />
-            : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
+        <div className="min-w-0 md:order-2 md:p-5">
+          <div className="overflow-hidden bg-ps-placeholder-art md:rounded-2xl">
+            {headerImage ? <Image src={headerImage} alt="" width={460} height={215} unoptimized preload
+              referrerPolicy="no-referrer" className="aspect-[460/215] h-auto w-full object-cover" />
+              : <div className="grid min-h-20 place-items-center px-4 text-center text-sm text-ps-muted">Steam header image unavailable</div>}
+          </div>
+          <div className="space-y-4 px-5 pt-5 md:px-0">
+            {modes.length > 0 && <div>
+              <h2 className="mb-2 text-sm font-bold">Game modes</h2>
+              <ul className="flex flex-wrap gap-2">
+                {modes.map(({id,label}) => <li key={id}><a href={`#game-mode-${id.replaceAll("/", "-")}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-ps-border bg-ps-chip px-2.5 py-1.5 text-xs font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"><GameModeIcon mode={id} compact />{label}</a></li>)}
+              </ul>
+              <a href="#game-modes" className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-ps-accent underline underline-offset-4">View game mode details ↓</a>
+            </div>}
+            {!!game.platforms?.length && <div>
+              <h2 className="mb-2 text-sm font-bold">Steam platforms</h2>
+              <ul className="flex flex-wrap gap-3 text-sm text-ps-muted">{game.platforms.map(platform => <li key={platform} className="inline-flex items-center gap-1.5"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>{platform}</li>)}</ul>
+            </div>}
+          </div>
         </div>
         <div className="min-w-0 p-5 sm:p-7 md:order-1 md:pr-0">
           <h1 className="break-words text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{game.title}</h1>
+          {!!game.genres?.length && <ul aria-label="Genres" className="mt-3 flex flex-wrap gap-2">{[...new Set(game.genres.map(({name})=>name))].map(name=><li key={name} className="rounded-full bg-ps-chip px-3 py-1 text-xs font-semibold text-ps-muted">{name}</li>)}</ul>}
           <p className="mt-3 text-base leading-relaxed text-ps-muted">{formatSteamDescription(game.shortDescription) || "Steam did not provide a short description."}</p>
-          <dl className="mt-4 grid gap-2 text-sm">
-            <div><dt className="inline font-bold">Genres </dt><dd className="inline text-ps-muted">{game.genres?.map(({ name }) => name).join(", ") || "Unavailable"}</dd></div>
-            <div><dt className="inline font-bold">Platforms </dt><dd className="inline text-ps-muted">{game.platforms?.join(", ") || "Unavailable"}</dd></div>
-            <div><dt className="inline font-bold">Release </dt><dd className="inline text-ps-muted">{game.releaseDate ?? (game.comingSoon ? "Coming soon" : "Date unavailable")}</dd></div>
+          <dl className="mt-4 grid gap-3 text-sm">
+            {!!game.developers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Developer</dt><dd className="font-medium">{game.developers.join(", ")}</dd></div>}
+            {!!game.publishers?.length && <div><dt className="text-xs font-semibold text-ps-muted">Publisher</dt><dd className="font-medium">{game.publishers.join(", ")}</dd></div>}
+            {(game.releaseDate || game.comingSoon) && <div><dt className="text-xs font-semibold text-ps-muted">Steam release</dt><dd className="font-medium">{game.releaseDate || "Coming soon"}</dd></div>}
           </dl>
         </div>
+        <dl className="grid gap-3 border-t border-ps-border px-5 py-4 text-sm sm:grid-cols-3 md:order-3 md:col-span-2 sm:px-7">
+          {!!headerPerspectives.length && <div><dt className="text-xs font-semibold text-ps-muted">Game perspective · IGDB</dt><dd>{headerPerspectives.join(", ")}</dd></div>}
+          {headerGameType && <div><dt className="text-xs font-semibold text-ps-muted">Game type · IGDB</dt><dd>{headerGameType}</dd></div>}
+          <div><dt className="text-xs font-semibold text-ps-muted">Data sources</dt><dd>Steam{headerIgdbUsed && <> · <a href="https://www.igdb.com/" className="underline">IGDB</a></>}</dd></div>
+          {(headerPerspectives.length > 0 || headerGameType) && <p className="text-xs text-ps-muted sm:col-span-3">IGDB game information is supplementary; Steam edition applicability is unconfirmed.</p>}
+        </dl>
       </header>
       {staleRetrievedAt && <p role="status" className="rounded-xl border border-ps-warning-border bg-ps-warning-bg px-4 py-3 text-sm text-ps-warning-text">
         <strong>Outdated Steam information.</strong> The last usable data was retrieved on{" "}
@@ -154,7 +181,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <Classifications game={game} sourcesAvailable={classificationSourcesAvailable} igdbRatings={igdbRatings} />
       <ReportSection id="game-modes" title="Game modes">
         {modes.length ? <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {modes.map(({ id, label, description, onlineConcern }) => <li key={id} className="flex items-start gap-3 rounded-xl border border-ps-border bg-ps-canvas p-3">
+          {modes.map(({ id, label, description, onlineConcern }) => <li id={`game-mode-${id.replaceAll("/", "-")}`} tabIndex={-1} key={id} className="scroll-mt-6 flex items-start gap-3 rounded-xl border border-ps-border bg-ps-canvas p-3 target:ring-2 target:ring-ps-accent">
             <GameModeIcon mode={id} />
             <div>
               <h3 className="text-sm font-bold">{label}</h3>
@@ -198,7 +225,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       <ReportSection id="transparency" title="How this report works">
         <p className="mb-2 text-sm text-ps-muted">Assessed <time dateTime={assessment.assessmentDate}>{assessment.assessmentDate.slice(0, 10)} UTC</time> · Rules version {assessment.rulesVersion}</p>
         <p className="mb-2 text-sm text-ps-muted">A versioned set of rules checks Australian English Steam data, including classification advice, developer disclosures, listed features and community tags. Community tags may support a finding but do not establish its severity.</p>
-        {(relatedUsed || igdbRatings.length > 0 || summary.igdbGameplayUsed || features.some(feature => feature.supplementary)) && <p className="mb-2 text-sm text-ps-muted">{SUPPLEMENTARY_IGDB_NOTICE} Evidence policy {REPORT_EVIDENCE_POLICY_VERSION}. Data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>.</p>}
+        {headerIgdbUsed && <p className="mb-2 text-sm text-ps-muted">{SUPPLEMENTARY_IGDB_NOTICE} Evidence policy {REPORT_EVIDENCE_POLICY_VERSION}. Data provided by <a href="https://www.igdb.com/" className="underline underline-offset-2">IGDB</a>.</p>}
         <p className="mb-3 text-sm text-ps-muted">This report is informational. Store data may be incomplete or change by edition or region. Unknown evidence does not establish that a game is suitable. Check the official classification and consider your child and how they would play.</p>
         <Link href="/methodology" className="font-bold text-ps-accent underline underline-offset-4">Read the assessment methodology</Link>
       </ReportSection>
