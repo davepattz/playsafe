@@ -22,7 +22,8 @@ export function cachedIgdbGameplay(appId: number, mappingValue: unknown, rowValu
   // IGDB platform 6 is Windows PC. Never borrow a console record or
   // treat a Windows record as independently verified for Steam.
   const windows=Array.isArray(metadata.platforms)&&metadata.platforms.some(v=>obj(v)?.id===6);
-  const matches=windows&&Array.isArray(metadata.multiplayer_modes)?metadata.multiplayer_modes.map(obj).filter(v=>v?.game===mapping.igdb_id&&v.platform===6):[];
+  const gameId=mapping.igdb_id;
+  const matches=windows&&Array.isArray(metadata.multiplayer_modes)?metadata.multiplayer_modes.map(obj).filter((v): v is Obj=>v!==undefined&&v.game===gameId&&v.platform===6):[];
   const m=matches.length===1?matches[0]:undefined;
   const onlinePlayers=m&&typeof m.onlinemax==="number"&&Number.isSafeInteger(m.onlinemax)&&m.onlinemax>1&&m.onlinemax<=100000?m.onlinemax:undefined;
   const pcMultiplayer=m?{onlineCoop:m.onlinecoop===true,offlineCoop:m.offlinecoop===true,splitScreen:m.splitscreen===true,onlinePlayers}:undefined;
