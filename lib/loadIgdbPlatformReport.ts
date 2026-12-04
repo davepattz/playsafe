@@ -3,7 +3,7 @@ import { igdb, IgdbError } from "./igdbClient";
 import { positiveId } from "./igdbMapping";
 import { buildIgdbPlatformReport } from "./igdbPlatformReportModel";
 import { normalizeIgdbRatings } from "./igdbRatings";
-import { v2DatabaseConfigured } from "./v2Database";
+import { v2Database, v2DatabaseConfigured } from "./v2Database";
 
 type Result = NonNullable<ReturnType<typeof buildIgdbPlatformReport>> & {
   ratings: ReturnType<typeof normalizeIgdbRatings>;
@@ -21,6 +21,16 @@ export async function loadIgdbPlatformReport(gameId:number,platformId:number):Pr
   if(active)return active;
   if(pending.size>=2)throw new IgdbError("busy");
   const work=(async()=>{
+    const [stored]=await v2Database<{igdb_id:number;metadata:Record<string,unknown>;ratings:unknown;retrieved_at:string|Date;expires_at:string|Date}[]>("v3_igdb_platform_cache?igdb_id=eq."+gameId+"&limit=1");
+    if(stored && stored.igdb_id===gameId && new Date(stored.expires_at).getTime()>Date.now() && new Date(stored.retrieved_at).getTime()<=Date.now()){
+      const projection=buildIgdbPlatformReport(gameId,platformId,stored.metadata);
+      if(!projection)return null;
+      const raw=stored.metadata.age_ratings??[];
+      if(!Array.isArray(raw)||raw.length>100||!raw.every(positiveId)||!Array.isArray(stored.ratings))throw new IgdbError("invalid_response");
+      const ratings=normalizeIgdbRatings([...new Set(raw)].sort((a,b)=>a-b),stored.ratings);
+      return {...projection,ratings,retrievedAt:new Date(stored.retrieved_at).toISOString()};
+    }
+
     const rows=await igdb.query("games","fields id,name,summary,version_title,platforms.id,platforms.name,game_modes.name,age_ratings; where id = "+gameId+"; limit 1;");
     if(!rows.length)return null;
     if(rows.length!==1)throw new IgdbError("invalid_response");
@@ -32,6 +42,7 @@ export async function loadIgdbPlatformReport(gameId:number,platformId:number):Pr
     const records=ids.length?await igdb.query("age_ratings","fields id,organization.name,rating_category.rating,rating_category.organization,rating_content_descriptions.description,rating_content_descriptions.organization; where id = ("+ids.join(",")+"); limit 100;"):[];
     const ratings=normalizeIgdbRatings(ids,records);
     const value:Result={...projection,ratings,retrievedAt:new Date().toISOString()};
+    await v2Database("v3_igdb_platform_cache?on_conflict=igdb_id",{body:{igdb_id:gameId,metadata:rows[0],ratings:records,retrieved_at:value.retrievedAt,expires_at:new Date(Date.now()+7*86400000).toISOString()},prefer:"resolution=merge-duplicates,return=minimal"});
     cache.delete(key);
     if(cache.size>=64){const oldest=cache.keys().next().value;if(oldest!==undefined)cache.delete(oldest);}
     cache.set(key,{value,expires:Date.now()+300000});
