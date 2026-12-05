@@ -68,7 +68,7 @@ export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt
   for (const record of result.newsitems.slice(0, 20)) {
     if (!record || typeof record !== "object") continue;
     const item = record as Record<string, unknown>;
-    if (typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
+    if (item.feedname !== "steam_community_announcements" || typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
         typeof item.title !== "string" || typeof item.contents !== "string" ||
         item.contents.length > 90000 || !relevant.test(item.title + " " + item.contents) ||
         typeof item.url !== "string") continue;
