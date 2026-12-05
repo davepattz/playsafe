@@ -54,6 +54,7 @@ export type ApprovedReportPreview = {
   sections: {
     playerCommunication: ApprovedPreviewEvidence[];
     spendingConsiderations: ApprovedPreviewEvidence[];
+    userGeneratedContent: ApprovedPreviewEvidence[];
   };
   approvedCount:number;
   displayedCount:number;
@@ -66,6 +67,9 @@ export type ApprovedReportPreview = {
 const communicationLabels: Record<string,string> = {
   voice_chat:"Voice chat",text_chat:"Text chat",proximity_chat:"Proximity voice chat",
   communication_controls:"Communication controls"
+};
+const userContentLabels: Record<string,string> = {
+  ugc:"User-generated content and modifications"
 };
 const spendingLabels: Record<string,string> = {
   purchases:"Purchases and container mechanics",loot_boxes:"Randomised rewards"
@@ -88,6 +92,7 @@ export function buildApprovedReportPreview(input:{
 }):ApprovedReportPreview {
   const communications: ApprovedPreviewEvidence[]=[];
   const spending: ApprovedPreviewEvidence[]=[];
+  const userContent: ApprovedPreviewEvidence[]=[];
   let approvedCount=0;
   for (const review of input.reviews) {
     if (review.decision!=="approved") continue;
@@ -101,7 +106,7 @@ export function buildApprovedReportPreview(input:{
     if (finding.sourceType!=="steam_news_api" ||
       !verifiedSteamUrl(finding.sourceUrl,input.appId) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(finding.publishedAt??"")) continue;
-    const label=communicationLabels[review.category]??spendingLabels[review.category];
+    const label=communicationLabels[review.category]??spendingLabels[review.category]??userContentLabels[review.category];
     if (!label) continue;
     // The scanner notice cannot be interpreted as evidence of random rewards.
     const region=/\bSwitzerland\b/i.test(finding.supportingQuote);
@@ -113,12 +118,13 @@ export function buildApprovedReportPreview(input:{
       sourceLabel:"Valve announcement"
     };
     if (review.category in communicationLabels) communications.push(evidence);
-    else spending.push(evidence);
+    else if (review.category in spendingLabels) spending.push(evidence);
+    else if (review.category in userContentLabels) userContent.push(evidence);
   }
   return {
     game:{appId:input.appId,title:input.title},
-    sections:{playerCommunication:communications,spendingConsiderations:spending},
-    approvedCount,displayedCount:communications.length+spending.length,
+    sections:{playerCommunication:communications,spendingConsiderations:spending,userGeneratedContent:userContent},
+    approvedCount,displayedCount:communications.length+spending.length+userContent.length,
     excludedCount:approvedCount-communications.length-spending.length,
     reportStatus:"private_preview_only",publicReportChanged:false,
     disclaimer:"Human-reviewed excerpts from dated Valve announcements. Features may have changed. These additions are a private preview and do not alter public report findings, statuses, ratings or parental summaries."
