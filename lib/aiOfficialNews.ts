@@ -63,20 +63,24 @@ export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt
   if (!appnews || typeof appnews !== "object") return [];
   const result = appnews as Record<string, unknown>;
   if (result.appid !== appId || !Array.isArray(result.newsitems)) return [];
-  const relevant = /voice chat|text chat|mute|communication|case key|weapon case|container|rent(?:al)?|x-ray scanner|random item/i;
+  const relevant = /voice[ -]?chat|text[ -]?chat|mut(?:e|ing|ed)|communication|case key|weapon case|container|rent(?:al|ed)?|x-ray scanner|random(?:ly)? (?:item|reward)|(?:opening|unlocking) cases/i;
   const docs: ResearchDocument[] = [];
-  for (const record of result.newsitems.slice(0, 20)) {
+  for (const record of result.newsitems.slice(0, 60)) {
     if (!record || typeof record !== "object") continue;
     const item = record as Record<string, unknown>;
-    if (item.feedname !== "steam_community_announcements" || typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
+    if (!(item.feedname === "steam_community_announcements" || (typeof item.feedname === "string" && /^steam_announce\/\d{1,20}$/.test(item.feedname))) || typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
         typeof item.title !== "string" || typeof item.contents !== "string" ||
         item.contents.length > 90000 || !relevant.test(item.title + " " + item.contents) ||
         typeof item.url !== "string") continue;
     let url: URL;
     try { url = new URL(item.url); } catch { continue; }
-    if (url.protocol !== "https:" || url.username || url.password ||
-        !["store.steampowered.com", "steamcommunity.com"].includes(url.hostname) ||
-        url.href.length > 600) continue;
+    const storeLink = url.hostname === "store.steampowered.com" &&
+      url.pathname.startsWith("/news/app/" + appId + "/view/") &&
+      /^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname);
+    const communityLink = appId === 730 && url.hostname === "steamcommunity.com" &&
+      /^\/games\/(?:CSGO|730)\/announcements\/detail\/\d+\/?$/i.test(url.pathname);
+    if (url.protocol !== "https:" || url.username || url.password || url.port ||
+        (!storeLink && !communityLink) || url.href.length > 600) continue;
     const text = cleanText(item.contents).slice(0, 4500);
     if (!relevant.test(text) || text.length < 100) continue;
     const timestamp = typeof item.date === "number" && item.date > 1200000000 &&
@@ -84,22 +88,52 @@ export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt
     docs.push({ id: "steam:news:" + item.gid, url: url.href, provenance: "steam_news_api",
       field: item.title.slice(0, 130), retrievedAt, publishedAt: timestamp,
       applicability: "current_game_news", text });
-    if (docs.length >= 3) break;
+    if (docs.length >= 8) break;
   }
   return docs;
 }
+// Strictly bounded historical discovery. These dates define search windows, not
+// assumed publication dates. Additional titles stay on one recent window.
+const historicalWindows = [
+  { id: "recent", enddate: null },
+  { id: "before_2025_august", enddate: Math.floor(Date.parse("2025-08-01T00:00:00Z") / 1000) },
+  { id: "before_2024_july", enddate: Math.floor(Date.parse("2024-07-01T00:00:00Z") / 1000) }
+] as const;
+export function steamNewsWindows(appId: number) {
+  return appId === 730 ? historicalWindows : [historicalWindows[0]];
+}
 export async function getSteamNewsDocuments(appId: number, fetcher: typeof fetch = fetch) {
   if (!Number.isSafeInteger(appId) || appId < 1) return { documents: [] as ResearchDocument[], sourceChecks: [] as SourceCheck[] };
-  const url = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=" + appId + "&count=20&maxlength=0&feeds=steam_community_announcements";
-  const id = "steam:news:recent";
-  try {
-    const response = await fetcher(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4000), headers: { Accept: "application/json" } });
-    if (!response.ok) return { documents: [], sourceChecks: [check(id, url, "unavailable", "http_" + response.status)] };
-    if (!/^application\/json\b/i.test(response.headers.get("content-type") ?? "")) return { documents: [], sourceChecks: [check(id, url, "unusable", "unsupported_content_type")] };
-    if (Number(response.headers.get("content-length") ?? 0) > 600_000) return { documents: [], sourceChecks: [check(id, url, "unusable", "large_response")] };
-    const raw = await response.text();
-    if (raw.length > 600_000) return { documents: [], sourceChecks: [check(id, url, "unusable", "large_response")] };
-    const docs = parseSteamNewsItems(JSON.parse(raw) as unknown, appId, new Date().toISOString());
-    return { documents: docs, sourceChecks: [check(id, url, "retrieved", docs.length ? "relevant_news_found" : "no_relevant_news", docs.map(doc => doc.text).join(" ").slice(0, 480))] };
-  } catch { return { documents: [], sourceChecks: [check(id, url, "unavailable", "request_failed")] }; }
+  const base = "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/";
+  const windows = steamNewsWindows(appId);
+  const results = await Promise.all(windows.map(async window => {
+    const params = new URLSearchParams({ appid: String(appId), count: "50", maxlength: "0" });
+    if (window.enddate !== null) params.set("enddate", String(window.enddate));
+    // Do not restrict the query to one feed name: Steam uses several
+    // announcement identifiers. Each result is checked separately.
+    const url = base + "?" + params.toString();
+    const id = "steam:news:" + window.id;
+    try {
+      const response = await fetcher(url, { redirect: "error", cache: "no-store",
+        signal: AbortSignal.timeout(4000), headers: { Accept: "application/json" } });
+      if (!response.ok) return { docs: [] as ResearchDocument[], check: check(id, url, "unavailable", "http_" + response.status) };
+      if (!/^application\/json\b/i.test(response.headers.get("content-type") ?? ""))
+        return { docs: [], check: check(id, url, "unusable", "unsupported_content_type") };
+      if (Number(response.headers.get("content-length") ?? 0) > 900_000)
+        return { docs: [], check: check(id, url, "unusable", "large_response") };
+      const raw = await response.text();
+      if (raw.length > 900_000) return { docs: [], check: check(id, url, "unusable", "large_response") };
+      const payload: unknown = JSON.parse(raw);
+      const docs = parseSteamNewsItems(payload, appId, new Date().toISOString());
+      return { docs, check: check(id, url, "retrieved", docs.length ? "relevant_news_found" : "no_relevant_news",
+        docs.map(doc => doc.field + ": " + doc.text.slice(0, 220)).join(" ").slice(0, 480)) };
+    } catch { return { docs: [] as ResearchDocument[], check: check(id, url, "unavailable", "request_failed") }; }
+  }));
+  const seen = new Set<string>();
+  const documents = results.flatMap(result => result.docs).filter(doc => {
+    if (seen.has(doc.id)) return false;
+    seen.add(doc.id);
+    return true;
+  }).sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 6);
+  return { documents, sourceChecks: results.map(result => result.check) };
 }
