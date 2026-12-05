@@ -35,7 +35,8 @@ test("existing evidence dropdown remains unified and original status still takes
  const section=read("../components/report/ReportSections.tsx");
  assert.match(section,/reviewedEvidence = \[\]/);
  assert.match(section,/<ReviewedOfficialEvidence key=\{reviewed.category\} evidence=\{reviewed\}/);
- assert.match(section,/Dated announcement evidence, not a current-feature verification/);
+ assert.match(section,/Dated announcement evidence; current settings may differ/);
+ assert.match(section,/Steam developer information; not an independent safety classification/);
 });
 test("approved-only SQL does not return rejected or pending model findings",()=>{
  const sql=read("../supabase/migrations/20261205000600_ai_approved_report_evidence.sql");
