@@ -50,7 +50,7 @@ export async function checkResearchSource(finding: ResearchFinding, fetcher: typ
   const quote = normalize(finding.supportingQuote);
   if (quote.length < 35) return fallback("quote_too_short");
   try {
-    const response = await fetcher(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(7000), headers: { Accept: "text/html, text/plain" } });
+    const response = await fetcher(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(3500), headers: { Accept: "text/html, text/plain" } });
     if (!response.ok) return fallback("source_http_error");
     const type = response.headers.get("content-type") ?? "";
     if (!/^(text\/html|text\/plain)/i.test(type)) return fallback("unsupported_source_type");
@@ -63,8 +63,6 @@ export async function checkResearchSource(finding: ResearchFinding, fetcher: typ
   } catch { return fallback("source_unavailable"); }
 }
 export async function reviewResearchFindings(findings: ResearchFinding[], fetcher: typeof fetch = fetch): Promise<ReviewedFinding[]> {
-  // Sequential and capped to avoid uncontrolled website requests.
-  const reviewed: ReviewedFinding[] = [];
-  for (const finding of findings.slice(0, 12)) reviewed.push(await checkResearchSource(finding, fetcher));
-  return reviewed;
+  // Small bounded batch: never crawl arbitrary user-provided hosts or whole sites.
+  return Promise.all(findings.slice(0, 8).map(finding => checkResearchSource(finding, fetcher)));
 }
