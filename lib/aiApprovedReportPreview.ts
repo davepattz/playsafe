@@ -125,7 +125,7 @@ export function buildApprovedReportPreview(input:{
     game:{appId:input.appId,title:input.title},
     sections:{playerCommunication:communications,spendingConsiderations:spending,userGeneratedContent:userContent},
     approvedCount,displayedCount:communications.length+spending.length+userContent.length,
-    excludedCount:approvedCount-communications.length-spending.length,
+    excludedCount:approvedCount-communications.length-spending.length-userContent.length,
     reportStatus:"private_preview_only",publicReportChanged:false,
     disclaimer:"Human-reviewed excerpts from dated Valve announcements. Features may have changed. These additions are a private preview and do not alter public report findings, statuses, ratings or parental summaries."
   };
