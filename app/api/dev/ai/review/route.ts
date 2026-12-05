@@ -2,6 +2,7 @@ import { previewAuthorized } from "@/lib/consolePreviewAuth";
 import { v2Database } from "@/lib/v2Database";
 import { reviewDraft, validateReviewDecision } from "@/lib/aiFindingReview";
 import type { SourceFirstFinding } from "@/lib/aiSourceFirst";
+import { buildApprovedReportPreview } from "@/lib/aiApprovedReportPreview";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,13 +33,23 @@ export async function POST(request: Request) {
     const id = Number(input.runId);
     if (!Number.isSafeInteger(id) || id < 1)
       return Response.json({ error: "invalid_run_id" }, { status: 400, headers });
-    if (input.action !== "load" && input.action !== "review")
+    if (input.action !== "load" && input.action !== "review" && input.action !== "preview")
       return Response.json({ error: "invalid_action" }, { status: 400, headers });
     const run = await v2Database<SavedRun | null>("rpc/ai_get_research_for_review", {
       body: { p_run_id: id }
     });
     if (!run || !Array.isArray(run.findings))
       return Response.json({ error: "run_not_found" }, { status: 404, headers });
+    if (input.action === "preview") {
+      if (process.env.AI_REVIEWED_EVIDENCE_PREVIEW_ENABLED !== "true")
+        return Response.json({ error: "approved_preview_disabled" }, { status: 403, headers });
+      if (!Number.isSafeInteger(run.appId) || run.appId < 1 ||
+          typeof run.title !== "string" || !Array.isArray(run.reviews))
+        return Response.json({ error: "invalid_saved_run" }, { status: 422, headers });
+      return Response.json(buildApprovedReportPreview({
+        appId: run.appId, title: run.title, findings: run.findings, reviews: run.reviews
+      }), { headers });
+    }
     if (input.action === "load") return Response.json({
       ...run, suggestedDrafts: run.findings.map(reviewDraft),
       warning: "Review decisions remain private and are not used by public reports."
