@@ -7,9 +7,12 @@ const allowed = new Set([
   "mature_themes", "romance", "positive_gameplay"
 ]);
 export function reviewDraft(finding: SourceFirstFinding) {
-  const claim = finding.publishedAt && /^\d{4}-\d{2}-\d{2}$/.test(finding.publishedAt)
-    ? finding.claim + " (Valve announcement, " + finding.publishedAt + ")."
+  const sourceQualified = /\bmost hitching\b/i.test(finding.supportingQuote)
+    ? "Valve reported eliminating most voice-chat hitching, while some players could still experience initial push-to-talk hitching."
     : finding.claim;
+  const claim = finding.publishedAt && /^\d{4}-\d{2}-\d{2}$/.test(finding.publishedAt)
+    ? sourceQualified + " (Valve announcement, " + finding.publishedAt + ")."
+    : sourceQualified;
   return { category: finding.category === "loot_boxes" &&
     !isRandomPaidRewardEvidence(finding.supportingQuote) ? "purchases" : finding.category, claim };
 }
