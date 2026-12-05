@@ -170,3 +170,62 @@ test("unverified AI positive gameplay claims are not mislabeled as already cover
  assert.equal(result.findings.length,1);
  assert.equal(result.alreadyCovered.length,0);
 });
+
+test("Baldur's Gate 3 research #12 does not relabel content-display settings and Twitch integrations as positive gameplay", () => {
+ const docs = steamResearchDocuments(1086940, {
+  about_the_game:"Baldur’s Gate 3 has 3 different levels of streamer-friendly customisation. You can disable nudity and explicit content separately (or together). and you can enable Twitch integration to interact directly with your audience, just as we do at our Panel From Hell showcases! Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond.",
+  content_descriptors:{notes:"It contains General Mature Content, and may include Nudity or Sexual Content."}
+ });
+ const findings = validateSourceFirstFindings({findings:[
+  {category:"positive_gameplay",claim:"Three streamer settings allow nudity and explicit content to be hidden.",
+   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+   quote:"Baldur’s Gate 3 has 3 different levels of streamer-friendly customisation. You can disable nudity and explicit content separately (or together)"},
+  {category:"positive_gameplay",claim:"Players can enable Twitch integration to interact with an audience.",
+   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+   quote:"and you can enable Twitch integration to interact directly with your audience, just as we do at our Panel From Hell showcases!"},
+  {category:"mature_themes",claim:"The game contains general mature content, nudity, or sexual content.",
+   platform:"PC Steam",sourceId:"steam:appdetails:content_descriptors.notes",
+   quote:"It contains General Mature Content, and may include Nudity or Sexual Content."},
+  {category:"romance",claim:"Baldur's Gate 3 includes romance in its adventure.",
+   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+   quote:"Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond."}
+ ]},docs);
+ assert.ok(findings.every(f=>f.status==="source_quote_matched_unreviewed"));
+ const result=excludeAlreadyCoveredFindings(findings,docs);
+ assert.deepEqual(result.notPositiveGameplay,[
+  {category:"positive_gameplay",sourceId:"steam:appdetails:about_the_game",reason:"content_display_settings"},
+  {category:"positive_gameplay",sourceId:"steam:appdetails:about_the_game",reason:"streaming_audience_integration"}
+ ]);
+ assert.deepEqual(result.alreadyCovered,[{category:"mature_themes",sourceId:"steam:appdetails:content_descriptors.notes"}]);
+ assert.equal(result.findings.length,1);
+ assert.equal(result.findings[0].category,"romance");
+});
+test("Steam mature-content note is only deduplicated for source-matched content-descriptor evidence",()=>{
+ const docs=steamResearchDocuments(1086940,{content_descriptors:{notes:"It contains General Mature Content, and may include Nudity or Sexual Content."}});
+ const note=validateSourceFirstFindings({findings:[{
+  category:"mature_themes",claim:"The developer discloses general mature content.",platform:"PC Steam",
+  sourceId:"steam:appdetails:content_descriptors.notes",
+  quote:"It contains General Mature Content, and may include Nudity or Sexual Content."
+ }]},docs)[0];
+ assert.deepEqual(excludeAlreadyCoveredFindings([note],docs).alreadyCovered,[{
+  category:"mature_themes",sourceId:"steam:appdetails:content_descriptors.notes"
+ }]);
+ assert.equal(excludeAlreadyCoveredFindings([{...note,sourceType:"steam_news_api",sourceField:"Update"}],docs).findings.length,1);
+ assert.equal(excludeAlreadyCoveredFindings([{...note,status:"unverified"}],docs).findings.length,1);
+ assert.equal(excludeAlreadyCoveredFindings([{...note,sourceField:"about_the_game"}],docs).findings.length,1);
+});
+test("genuine positive gameplay, ambiguous quotes and official update notes remain eligible for review",()=>{
+ const docs=steamResearchDocuments(2142790,{about_the_game:"Build puzzles together to solve challenges. The streamer settings are only available during a live Twitch broadcast."});
+ const good=validateSourceFirstFindings({findings:[{
+  category:"positive_gameplay",claim:"Players can cooperate to solve puzzles.",
+  platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",quote:"Build puzzles together to solve challenges."
+ }]},docs)[0];
+ const streaming={...good,supportingQuote:"The streamer settings are only available during a live Twitch broadcast."};
+ const news={...good,sourceType:"steam_news_api",supportingQuote:"Twitch integration lets the audience vote in real time."};
+ const unmatched={...good,status:"unverified",supportingQuote:"Twitch integration lets the audience vote in real time."};
+ const result=excludeAlreadyCoveredFindings([good,streaming,news,unmatched],docs);
+ assert.equal(result.notPositiveGameplay.length,0);
+ assert.equal(result.findings.some(item=>item===news),true);
+ assert.equal(result.findings.some(item=>item===unmatched),true);
+ assert.equal(result.alreadyCovered.length,1);
+});
