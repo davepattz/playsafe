@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import AiReviewPanel from "./AiReviewPanel";
 export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [key, setKey] = useState("");
   const [id, setId] = useState("730");
@@ -47,5 +48,6 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
       </div>
       <pre className="overflow-auto whitespace-pre-wrap break-all rounded border p-4 text-sm">{result}</pre>
     </section>
+    <AiReviewPanel requiresKey={requiresKey} diagnosticKey={key} initialRunId="8"/>
   </main>;
 }
