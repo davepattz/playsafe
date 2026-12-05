@@ -102,3 +102,35 @@ test("private preview follows existing five-row communication and one-card spend
   assert.match(component,/<ReportStatus state=\{row\.group\?\.state\?\?"insufficient_information"\}/);
   assert.match(component,/className="grid gap-3 sm:grid-cols-2"/);
 });
+
+test("VRChat UGC approval appears in existing Online safety preview and is not excluded",()=>{
+ const ugc={
+   ...base,
+   category:"ugc",
+   claim:"VRChat includes user-created content.",
+   sourceField:"Joining VRChat for the First Time? Welcome!",
+   sourceId:"steam:news:1833968530898605",
+   sourceUrl:newsUrl("1833968530898605"),
+   publishedAt:"2026-06-01",
+   supportingQuote:"In VRChat, all the content is made by the users."
+ };
+ const result=buildApprovedReportPreview({
+   appId:438100,title:"VRChat",findings:[ugc],
+   reviews:[{index:0,decision:"approved",category:"ugc",
+     claim:"In a 2026 announcement, VRChat stated that its content is created by users."}]
+ });
+ assert.equal(result.approvedCount,1);
+ assert.equal(result.displayedCount,1);
+ assert.equal(result.excludedCount,0);
+ assert.equal(result.sections.userGeneratedContent.length,1);
+ assert.equal(result.sections.userGeneratedContent[0].category,"ugc");
+ assert.equal(result.sections.userGeneratedContent[0].sourceUrl,ugc.sourceUrl);
+});
+test("private UGC card and public UGC card share the established report layout",()=>{
+ const preview=readFileSync(new URL("../app/dev/ai/AiReviewPanel.tsx",import.meta.url),"utf8");
+ const report=readFileSync(new URL("../components/report/GameReport.tsx",import.meta.url),"utf8");
+ assert.match(preview,/function UserContentPreview/);
+ assert.match(preview,/userContent=\{preview.sections.userGeneratedContent \?\? \[\]\}/);
+ assert.match(preview,/User-generated content and modifications/);
+ assert.match(report,/finding.category === "userContent" \? reviewedUserContent/);
+});
