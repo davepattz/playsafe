@@ -43,3 +43,16 @@ test("shared report listings bind and enforce the requested row limit", () => {
   assert.equal(sharedStatement(path + "&limit=500").values.at(-1), 500);
   assert.throws(() => sharedStatement(path + "&limit=501"), /Invalid V2 report list limit/);
 });
+
+test("AI source preview and research cache use only fixed, parameterized private RPCs", () => {
+  const reserve = sharedStatement("rpc/ai_reserve_source_preview", {});
+  assert.match(reserve.text, /public\.ai_reserve_source_preview/);
+  const args = { p_app_id: 730, p_model: "gemini-3.5-flash-lite", p_version: "targeted_official_news_v2" };
+  const lookup = sharedStatement("rpc/ai_get_cached_research", args);
+  assert.deepEqual(lookup.values, [730, "gemini-3.5-flash-lite", "targeted_official_news_v2"]);
+  assert.ok(!lookup.text.includes("gemini-3.5-flash-lite"));
+  const payload = { findings: [], researchId: 7 };
+  const store = sharedStatement("rpc/ai_cache_research", { ...args, p_result: payload });
+  assert.deepEqual(store.values, [730, args.p_model, args.p_version, payload]);
+  assert.ok(!store.text.includes("researchId"));
+});
