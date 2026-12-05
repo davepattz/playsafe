@@ -2,11 +2,11 @@ import type { ResearchDocument, SourceFirstFinding } from "./aiSourceFirst";
 
 // Manually reviewed official source IDs; model outputs never control outbound URLs.
 // This pilot covers Counter-Strike 2 only. Add more games after validating each source.
-const registry: Record<number, ReadonlyArray<{ id: string; url: string; title: string }>> = {
+const registry: Record<number, ReadonlyArray<{ id: string; url: string; title: string; articleEvidence: RegExp }>> = {
   730: [
-    { id: "steam:support:cs2_communication", url: "https://help.steampowered.com/en/faqs/view/3E8D-FA11-0704-C0CD", title: "CS2 - Communication Penalties" },
-    { id: "steam:support:cs2_rentals", url: "https://help.steampowered.com/en/faqs/view/53CC-95C7-37F8-DDBC", title: "CS2 - Weapon rentals" },
-    { id: "steam:support:cs2_xray", url: "https://help.steampowered.com/en/faqs/view/7336-6EBC-1923-EE1B", title: "CS2 - X-Ray Scanner" },
+    { id: "steam:support:cs2_communication", url: "https://help.steampowered.com/en/faqs/view/3E8D-FA11-0704-C0CD", title: "CS2 - Communication Penalties", articleEvidence: /accounts with communication penalties|cannot communicate with other users via voice or text chat|reporting a user for abusive communication/i },
+    { id: "steam:support:cs2_rentals", url: "https://help.steampowered.com/en/faqs/view/53CC-95C7-37F8-DDBC", title: "CS2 - Weapon rentals", articleEvidence: /rented items|rental period|rent weapons|rental is available/i },
+    { id: "steam:support:cs2_xray", url: "https://help.steampowered.com/en/faqs/view/7336-6EBC-1923-EE1B", title: "CS2 - X-Ray Scanner", articleEvidence: /x-ray scanner allows|using the x-ray scanner|x-ray scan reveals|reveal the item inside/i },
   ]
 };
 function supportText(html: string) {
@@ -50,7 +50,7 @@ export async function fetchOfficialResearchDocuments(appId: number, fetcher: typ
       const text = supportText(html);
       // Sites sometimes serve JavaScript shells or challenges, not the support article.
       if (text.length < 180) return failed("unusable", "too_short", text);
-      if (!/counter.strike|weapon case|container|communication penal/i.test(text)) return failed("unusable", "article_not_recognised", text);
+      if (!source.articleEvidence.test(text)) return failed("unusable", "article_body_missing", text);
       const doc: ResearchDocument = {
         id: source.id, url: source.url, provenance: "steam_support",
         field: source.title, retrievedAt: new Date().toISOString(), text: text.slice(0, 4200)
