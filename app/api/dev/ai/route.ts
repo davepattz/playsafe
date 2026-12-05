@@ -10,10 +10,36 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 const pipelineVersion = "source_extraction_coverage_comparison_v6";
 const configuredModel = () => process.env.AI_MODEL || "gemini-3.5-flash-lite";
+type QuotaWindow = {
+  used: number; remaining: number; limit: number;
+  cooldownActive: boolean; nextAllowedAt: string; resetsAt: string;
+};
+type DiagnosticQuotaStatus = {
+  serverTime: string; research: QuotaWindow; sources: QuotaWindow;
+};
+const getQuota = () => v2Database<DiagnosticQuotaStatus>(
+  "rpc/ai_diagnostic_quota_status", { body: {} }
+).catch(() => null);
+const authorised = (request: Request) => process.env.NODE_ENV === "development" ||
+  (process.env.AI_DIAGNOSTIC_ENABLED === "true" &&
+    previewAuthorized(request.headers.get("authorization")));
+
+// This protected, read-only endpoint neither increments counters nor runs Gemini.
+export async function GET(request: Request) {
+  if (!authorised(request)) return new Response(null, {status:404,headers});
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin)
+    return new Response(null, {status:403,headers});
+  const quota = await getQuota();
+  return quota
+    ? Response.json({quota}, {headers})
+    : Response.json({error:"diagnostic_quota_unavailable"}, {status:503,headers});
+}
+
 
 export async function POST(request: Request) {
   const local = process.env.NODE_ENV === "development";
-  if (!local && (process.env.AI_DIAGNOSTIC_ENABLED !== "true" || !previewAuthorized(request.headers.get("authorization"))))
+  if (!authorised(request))
     return new Response(null, { status: 404, headers });
   if (request.headers.get("origin") !== new URL(request.url).origin)
     return new Response(null, { status: 403, headers });
@@ -47,8 +73,18 @@ export async function POST(request: Request) {
       const allowed = await v2Database<boolean>(quota, { body: {} }).catch(() => null);
       if (allowed === null)
         return Response.json({ error: "diagnostic_quota_unavailable" }, { status: 503, headers });
-      if (allowed !== true)
-        return Response.json({ error: mode === "sources" ? "source_preview_limit" : "diagnostic_limit" }, { status: 429, headers });
+      if (allowed !== true) {
+        const quota = await getQuota();
+        const window = mode === "sources" ? quota?.sources : quota?.research;
+        const blockedDaily = window?.remaining === 0;
+        return Response.json({
+          error: mode === "sources"
+            ? blockedDaily ? "source_preview_limit" : "source_preview_cooldown"
+            : blockedDaily ? "diagnostic_limit" : "diagnostic_cooldown",
+          quota,
+          explanation: blockedDaily ? "daily_request_limit_reached" : "one_request_per_utc_minute"
+        }, { status: 429, headers });
+      }
     }
     const upstream = await fetch("https://store.steampowered.com/api/appdetails?appids=" + appId + "&cc=au&l=english", {
       signal: AbortSignal.timeout(10000), cache: "no-store"
