@@ -16,7 +16,7 @@ type ApprovedEvidence = {
   scope:"historical_announced"|"regional_historical_announced";
 };
 type ApprovedPreview = {
-  sections:{ playerCommunication:ApprovedEvidence[]; spendingConsiderations:ApprovedEvidence[] };
+  sections:{ playerCommunication:ApprovedEvidence[]; spendingConsiderations:ApprovedEvidence[]; userGeneratedContent:ApprovedEvidence[] };
   approvedCount:number; displayedCount:number; excludedCount:number;
   disclaimer:string; reportStatus:"private_preview_only";
 };
@@ -33,7 +33,7 @@ function ApprovedEvidenceDropdown({items}: {items:ApprovedEvidence[]}) {
     <ul className="list-disc space-y-3 pl-5">
       {deduped.map((item,index)=><li key={item.sourceUrl+":"+index} className="break-words">
         <strong>{item.category==="voice_chat"?"Voice chat":item.category==="communication_controls"
-          ?"Communication controls":"In-game purchases"}:</strong> {item.claim}
+          ?"Communication controls":item.category==="ugc"?"User-generated content":"In-game purchases"}:</strong> {item.claim}
         <p className="mt-1">Valve announcement · {item.publishedAt} ·{" "}
           <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer"
             className="font-bold text-ps-accent underline">Official source</a>
@@ -46,7 +46,7 @@ function ApprovedEvidenceDropdown({items}: {items:ApprovedEvidence[]}) {
     </ul>
   </details>;
 }
-function CommunicationPreview({items}: {items:ApprovedEvidence[]}) {
+function CommunicationPreview({items,userContent}: {items:ApprovedEvidence[];userContent:ApprovedEvidence[]}) {
   const groups=previewGroups(items);
   const voice=groups.find(group=>group.category==="voice_chat");
   const text=groups.find(group=>group.category==="text_chat");
@@ -80,10 +80,25 @@ function CommunicationPreview({items}: {items:ApprovedEvidence[]}) {
       </dl>
       {items.length>0 && <ApprovedEvidenceDropdown items={items}/>}
     </div>
+    <UserContentPreview items={userContent}/>
     <p className="text-xs text-ps-muted">
-      The existing Online interaction and User-generated content cards remain unchanged.
+      Proposed additions only; existing report findings and status chips remain unchanged.
     </p>
   </section>;
+}
+function UserContentPreview({items}: {items:ApprovedEvidence[]}) {
+  const ugc=previewGroups(items).find(group=>group.category==="ugc");
+  if (!ugc) return null;
+  return <div className="grid gap-3 sm:grid-cols-2">
+    <article className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
+      <h4 className="mb-2 text-lg font-bold leading-tight">User-generated content and modifications</h4>
+      <ReportStatus state={ugc.state} label={ugc.chipLabel}/>
+      <p className="mt-2 text-sm leading-relaxed text-ps-muted">
+        Reviewed Valve announcements describe user-created content. Current content and moderation are not independently verified.
+      </p>
+      <ApprovedEvidenceDropdown items={ugc.evidence}/>
+    </article>
+  </div>;
 }
 function SpendingPreview({items}: {items:ApprovedEvidence[]}) {
   const groups=previewGroups(items);
@@ -211,7 +226,7 @@ export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: 
         <p className="text-sm text-ps-muted">{preview.approvedCount} approved · {preview.displayedCount} displayed · {preview.excludedCount} excluded</p>
         <p className="text-sm text-ps-muted">{preview.disclaimer}</p>
         <p className="text-sm font-semibold">Proposed additions only. The existing report statuses, concerns and evidence remain unchanged.</p>
-        <CommunicationPreview items={preview.sections.playerCommunication}/>
+        <CommunicationPreview items={preview.sections.playerCommunication} userContent={preview.sections.userGeneratedContent ?? []}/>
         <SpendingPreview items={preview.sections.spendingConsiderations}/>
       </section>}
       {run.findings.map((finding,index)=>{
