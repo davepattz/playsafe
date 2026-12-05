@@ -1,3 +1,4 @@
+import { ASSESSMENT_RULES } from "./assessmentRules";
 import type { ResearchDocument, SourceFirstFinding } from "./aiSourceFirst";
 
 // Manually reviewed official source IDs; model outputs never control outbound URLs.
@@ -71,11 +72,16 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   const categories = steamFields.find(d => d.field === "categories")?.text.toLowerCase() ?? "";
   const about = steamFields.find(d => d.field === "about_the_game")?.text.toLowerCase() ?? "";
   const hasMatureNote = steamFields.some(d => d.field === "content_descriptors.notes");
+  const romanceAlreadyCovered = steamFields.filter(d=>["short_description","about_the_game","detailed_description"].includes(d.field))
+    .some(d=>d.text.split(/[.!?;\\n]+/).some(clause=>
+      ASSESSMENT_RULES.romance.some(pattern=>pattern.test(clause)) &&
+      !/\\b(?:no|not|without|never|cannot|free of|planned|coming soon)\\b/i.test(clause)));
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
   for (const finding of findings) {
     const known = finding.sourceType === "steam_appdetails" &&
-      ((finding.category === "purchases" && categories.includes("in-app purchases")) ||
+      ((finding.category === "romance" && romanceAlreadyCovered) ||
+      (finding.category === "purchases" && categories.includes("in-app purchases")) ||
       (finding.category === "online" && /multi-player|online pvp|online co-op/.test(categories)) ||
       (finding.category === "ugc" && (categories.includes("steam workshop") || about.includes("community workshop") || about.includes("steam workshop"))) ||
       (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote));
