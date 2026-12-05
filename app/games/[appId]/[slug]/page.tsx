@@ -5,6 +5,7 @@ import { loadAlternatives } from "@/lib/loadAlternatives";
 import { loadIgdbReportContext } from "@/lib/loadIgdbReportRatings";
 import { refreshIgdbReportRatings } from "@/lib/refreshIgdbReportRatings";
 import { loadReport } from "@/lib/loadReport";
+import { loadApprovedReportEvidence } from "@/lib/loadApprovedReportEvidence";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -56,9 +57,10 @@ export default async function ReportPage({ params }: ReportProps) {
   if (report.interactive) after(() => recordReportView(game.appId));
 
   const { assessment } = report;
-  const [alternatives, igdbContext] = await Promise.all([
+  const [alternatives, igdbContext, approvedEvidence] = await Promise.all([
     report.incomplete || report.staleRetrievedAt ? [] : loadAlternatives(game.appId),
     loadIgdbReportContext(game.appId),
+    loadApprovedReportEvidence(game.appId, game.title, {stale:Boolean(report.staleRetrievedAt),incomplete:report.incomplete}),
   ]);
   if (report.interactive && !report.incomplete && !report.staleRetrievedAt) {
     if (!game.comingSoon) after(() => ensureSteamIdentity(game.appId, game.title).then(() => undefined));
@@ -71,5 +73,5 @@ export default async function ReportPage({ params }: ReportProps) {
   return <SearchSiteLayout><GameReport game={game} assessment={assessment} incomplete={report.incomplete}
     sources={report.sources} alternatives={alternatives} igdbRatings={igdbContext.ratings} igdbGameplay={igdbContext.gameplay}
     classificationSourcesAvailable={report.classificationSourcesAvailable}
-    staleRetrievedAt={report.staleRetrievedAt} /></SearchSiteLayout>;
+    staleRetrievedAt={report.staleRetrievedAt} approvedEvidence={approvedEvidence}/></SearchSiteLayout>;
 }
