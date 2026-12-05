@@ -41,7 +41,6 @@ export default function AiInspector({requiresKey}:{requiresKey:boolean}) {
 
   const keyReady=!requiresKey || key.length>=32;
   const validId=/^[1-9]\d*$/.test(id);
-  const selectedQuota=mode==="research"?quota?.research:quota?.sources;
   const canRun=keyReady && validId && !busy && !quotaBusy;
   const parsed:ResearchResponse|null=(()=>{
     if(!result) return null;
@@ -282,8 +281,8 @@ export default function AiInspector({requiresKey}:{requiresKey:boolean}) {
       {copyStatus==="failed" && <p role="status" className="text-xs text-ps-muted">Could not copy. Open technical details to select the JSON.</p>}
     </section>
     <div id="ai-review" className="scroll-mt-6">
-      <AiReviewPanel requiresKey={requiresKey} diagnosticKey={key} initialRunId="8"
-        currentRunId={latestRunId}/>
+      <AiReviewPanel key={latestRunId ?? "initial"} requiresKey={requiresKey} diagnosticKey={key}
+        initialRunId={latestRunId ?? "8"}/>
     </div>
   </main>;
 }
