@@ -86,10 +86,11 @@ export function validateSourceFirstFindings(input: unknown, documents: ResearchD
       (doc.field === "categories" || doc.field === "genres") &&
       normalisedQuote.length >= 5 &&
       doc.text.split(";").some(label => comparable(label) === normalisedQuote);
-    const matched = doc && (
-      exactSteamLabel ||
-      (normalisedQuote.length >= 16 && comparable(doc.text).includes(normalisedQuote))
-    );
+    const discreteSteamField = doc?.provenance === "steam_appdetails" &&
+      (doc.field === "categories" || doc.field === "genres");
+    const matched = doc && (discreteSteamField
+      ? exactSteamLabel
+      : normalisedQuote.length >= 16 && comparable(doc.text).includes(normalisedQuote));
     const historicalWithoutContext = doc?.applicability === "historical_legacy_game" && !/2020|historical|cs:go|global offensive|previous version|legacy/i.test(v.claim);
     return [{
       category: v.category, claim: v.claim, platform: v.platform, sourceId: v.sourceId,
