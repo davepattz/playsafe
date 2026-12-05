@@ -75,12 +75,12 @@ export function misclassifiedPositiveGameplay(finding: SourceFirstFinding) {
       finding.status !== "source_quote_matched_unreviewed" ||
       finding.sourceType !== "steam_appdetails") return null;
   const quote = finding.supportingQuote;
-  if (/\\b(?:twitch integration|streaming integration|interact directly with (?:your|an|the) audience)\\b/i.test(quote)) {
+  if (/\b(?:twitch integration|streaming integration|interact directly with (?:your|an|the) audience)\b/i.test(quote)) {
     return "streaming_audience_integration";
   }
-  if (/(?:\\bstreamer[- ]friendly\\b|\\bstreamer mode\\b|\\bcontent (?:filter|setting)s?\\b)/i.test(quote) &&
-      /\\b(?:nudity|explicit content|sexual content)\\b/i.test(quote) &&
-      /\\b(?:disable|hide|toggle|filter|settings?|options?|customi[sz]ation)\\b/i.test(quote)) {
+  if (/(?:\bstreamer[- ]friendly\b|\bstreamer mode\b|\bcontent (?:filter|setting)s?\b)/i.test(quote) &&
+      /\b(?:nudity|explicit content|sexual content)\b/i.test(quote) &&
+      /\b(?:disable|hide|toggle|filter|settings?|options?|customi[sz]ation)\b/i.test(quote)) {
     return "content_display_settings";
   }
   return null;
