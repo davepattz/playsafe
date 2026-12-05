@@ -30,3 +30,23 @@ test("dated news evidence leads are exact excerpts and remain manual-review-only
   assert.ok(leads.every(x=>x.status==="needs_manual_review" && x.publishedAt==="2025-07-15"));
   assert.equal(matchEvidenceGaps([{...docs[0],provenance:"steam_appdetails"}],gaps).length,0);
 });
+
+test("unrelated words containing rent do not create purchase leads", () => {
+  const docs = [{
+    id:"steam:news:1", url:"https://store.steampowered.com/news/app/730/view/1",
+    provenance:"steam_news_api", field:"Update", publishedAt:"2026-10-14",
+    retrievedAt:"2026-12-05",
+    text:"Fixed a case where different keyboard settings affected current player movements and camera controls. Improved the game's rendering performance without changing shop systems."
+  }];
+  assert.equal(matchEvidenceGaps(docs,detectEvidenceGaps([])).length,0);
+});
+test("regional X-Ray source evidence explicitly retains Switzerland restriction", () => {
+  const docs = [{
+    id:"steam:news:2",url:"https://store.steampowered.com/news/app/730/view/2",
+    provenance:"steam_news_api",field:"Update",publishedAt:"2026-11-19",retrievedAt:"2026-12-05",
+    text:"Players in Switzerland will have an X-Ray Scanner tab in their Inventory. For those players, containers can only be opened via X-Ray Scanner."
+  }];
+  const leads=matchEvidenceGaps(docs,detectEvidenceGaps([]));
+  assert.ok(leads.some(x=>x.category==="purchases"));
+  assert.ok(leads.every(x=>x.regionalContext==="Switzerland-only feature described in source"));
+});
