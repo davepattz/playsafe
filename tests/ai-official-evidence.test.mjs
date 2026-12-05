@@ -160,7 +160,7 @@ test("positive findings from official news aren't dismissed based on Steam's unr
  };
  assert.equal(excludeAlreadyCoveredFindings([item],docs).findings.length,1);
 });
-test("unverified AI positive gameplay claims are not mislabeled as already covered",()=>{
+test("unverified AI positive gameplay claims stay out of review while remaining visible in diagnostics",()=>{
  const docs=steamResearchDocuments(2142790,{about_the_game:"Customize your character to suit your style."});
  const item={
    category:"positive_gameplay",sourceType:"steam_appdetails",sourceField:"about_the_game",
@@ -285,7 +285,7 @@ test("research v5 separates extraction and comparison, retains existing approved
  assert.match(fs,/coverageComparison: \{/);
  assert.match(fs,/findings, alreadyCovered, notPositiveGameplay, parseStatus/);
  assert.match(api,/p_findings: research\.findings/);
- assert.match(api,/source_extraction_coverage_comparison_v5/);
+ assert.match(api,/source_extraction_coverage_comparison_v6/);
  assert.match(inspector,/Extraction and coverage comparison/);
  assert.match(inspector,/No evidence was extracted by Gemini/);
 });
