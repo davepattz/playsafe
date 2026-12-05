@@ -1,6 +1,7 @@
 import { previewAuthorized } from "@/lib/consolePreviewAuth";
 import { v2Database } from "@/lib/v2Database";
 import { geminiResearch } from "@/lib/geminiResearch";
+import { steamResearchDocuments } from "@/lib/aiSourceFirst";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -22,7 +23,9 @@ export async function POST(request: Request) {
     if (!upstream.ok) throw new Error("steam_unavailable");
     const data = (await upstream.json())[String(body.appId)];
     if (!data?.success || data.data?.type !== "game" || typeof data.data.name !== "string") return Response.json({ error: "game_not_found" }, { status: 404, headers });
-    const research = await geminiResearch.research({ appId: body.appId, title: data.data.name }) as {
+    const documents = steamResearchDocuments(body.appId, data.data);
+    if (documents.length === 0) return Response.json({ error: "no_source_documents" }, { status: 422, headers });
+    const research = await geminiResearch.research({ appId: body.appId, title: data.data.name }, documents) as {
       model: string; findings: unknown[]; groundingEnabled: boolean; [key: string]: unknown;
     };
     // Persist only restricted research candidates. Never publish them to public assessments.
@@ -33,6 +36,6 @@ export async function POST(request: Request) {
     return Response.json({ ...research, researchId: saved, storageStatus: saved === null ? "unavailable" : "saved_for_manual_review" }, { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|gemini_model_unavailable|gemini_grounding_unavailable|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });
+    return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|gemini_model_unavailable|gemini_grounding_unavailable|no_source_documents|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });
   }
 }
