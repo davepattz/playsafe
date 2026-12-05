@@ -12,8 +12,8 @@ type StoredApprovedRun = {
 };
 // A separate opt-in from automated AI enrichment. No model request is made.
 // When disabled we never touch the AI database from public report routes.
-export function approvedReportEvidenceEnabled(env: { AI_APPROVED_REPORT_EVIDENCE_ENABLED?: string } = process.env) {
-  return env.AI_APPROVED_REPORT_EVIDENCE_ENABLED === "true";
+export function approvedReportEvidenceEnabled(value: string | undefined = process.env.AI_APPROVED_REPORT_EVIDENCE_ENABLED) {
+  return value === "true";
 }
 export function projectApprovedReportEvidence(
   appId: number, title: string, stored: StoredApprovedRun | null
