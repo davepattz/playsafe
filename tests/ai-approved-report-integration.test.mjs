@@ -5,7 +5,8 @@ import { sharedStatement } from "../lib/v2SharedDatabase.ts";
 const read=path=>readFileSync(new URL(path,import.meta.url),"utf8");
 test("public report integration is opt-in and requires approved-only backend data",()=>{
  const loader=read("../lib/loadApprovedReportEvidence.ts");
- assert.match(loader,/AI_APPROVED_REPORT_EVIDENCE_ENABLED === "true"/);
+ assert.match(loader,/return value === "true"/);
+ assert.match(loader,/process\.env\.AI_APPROVED_REPORT_EVIDENCE_ENABLED/);
  assert.match(loader,/if \(!approvedReportEvidenceEnabled\(\) \|\| options\.stale \|\| options\.incomplete/);
  assert.match(loader,/rpc\/ai_get_approved_report_evidence/);
  assert.ok(!loader.includes("geminiResearch"));
