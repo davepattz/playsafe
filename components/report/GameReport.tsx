@@ -29,7 +29,7 @@ import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import { formatSteamDescription } from "@/lib/steamDescription";
 import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportInfoIcon, ReportSection, ReportStatus, ReviewedOfficialEvidence } from "./ReportSections";
 
-const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
+const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "romance", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
 const sections = [
   ["classifications", "Age classifications"], ["game-modes", "Game modes"], ["positive", "Positive gameplay"], ["content", "Content suitability"],
   ["online", "Online safety"], ["spending", "Spending"], ["transparency", "How this report works"],
@@ -101,6 +101,8 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const reviewedCommunicationSummary = conciseApprovedEvidence(reviewedCommunication);
   const reviewedSpending = approvedEvidence?.sections.spendingConsiderations ?? [];
   const reviewedUserContent = approvedEvidence?.sections.userGeneratedContent ?? [];
+  const reviewedRomance = approvedEvidence?.sections.romanceRelationships ?? [];
+  const showRomance = process.env.ROMANCE_REPORT_ENABLED === "true";
   const relatedUsed=Object.values(related).some(items=>items.length>0);
   const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
   const onlineOverview = onlineSafetyOverview(game);
@@ -111,8 +113,8 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const headerGameType = headerContext?.gameType === undefined ? undefined : gameTypes[headerContext.gameType];
   const headerIgdbUsed = Boolean(headerPerspectives.length || headerGameType || igdbRatings.length || relatedUsed || communication.some(item => item.source === "IGDB") || summary.igdbGameplayUsed || features.some(feature => feature.supplementary));
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
-    {assessment.categories.filter(({ category }) => categories.includes(category)).map((finding) =>
-      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} reviewedEvidence={finding.category === "purchases" ? reviewedSpending : finding.category === "userContent" ? reviewedUserContent : []}/>)}
+    {assessment.categories.filter(({ category }) => categories.includes(category) && (category !== "romance" || showRomance)).map((finding) =>
+      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} reviewedEvidence={finding.category === "purchases" ? reviewedSpending : finding.category === "userContent" ? reviewedUserContent : finding.category === "romance" ? reviewedRomance : []}/>)}
   </div>;
 
   return (
