@@ -3,10 +3,12 @@
 export type ResearchDocument = {
   id: string;
   url: string;
-  provenance: "steam_appdetails" | "steam_support";
+  provenance: "steam_appdetails" | "steam_support" | "valve_publisher_blog" | "steam_news_api";
   field: string;
   retrievedAt: string;
   text: string;
+  publishedAt?: string;
+  applicability?: "historical_legacy_game" | "current_game_news";
 };
 export type SourceFirstFinding = {
   category: string;
@@ -17,6 +19,8 @@ export type SourceFirstFinding = {
   sourceType: string;
   sourceField: string;
   retrievedAt: string;
+  publishedAt?: string;
+  applicability?: string;
   supportingQuote: string;
   status: "source_quote_matched_unreviewed" | "unverified";
   check: string;
@@ -79,6 +83,7 @@ export function validateSourceFirstFindings(input: unknown, documents: ResearchD
       category: v.category, claim: v.claim, platform: v.platform, sourceId: v.sourceId,
       sourceUrl: doc?.url ?? "", sourceType: doc?.provenance ?? "unknown",
       sourceField: doc?.field ?? "", retrievedAt: doc?.retrievedAt ?? "",
+      publishedAt: doc?.publishedAt, applicability: doc?.applicability,
       supportingQuote: quote,
       status: matched ? "source_quote_matched_unreviewed" : "unverified",
       check: !doc ? "source_id_not_supplied" : matched ? "quote_matched_supplied_source_not_claim_verified" : "quote_not_in_supplied_source"
