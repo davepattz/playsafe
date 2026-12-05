@@ -8,6 +8,10 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const audit: { identifiedEvidence?: unknown[]; coverageComparison?: { newFindings?: unknown[]; alreadyCovered?: unknown[]; misclassified?: unknown[]; unverified?: unknown[] }; extractionStatus?: string; parseStatus?: string } | null = (() => {
+    try { return JSON.parse(result); } catch { return null; }
+  })();
+  const auditItems = audit?.coverageComparison;
   async function run() {
     setBusy(true); setResult(""); setCopyStatus("idle");
     try {
@@ -46,6 +50,21 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
           <button type="button" className="rounded border px-3 py-2 text-sm disabled:opacity-50" disabled={!result || busy} onClick={copyResult}>Copy result</button>
         </div>
       </div>
+      {auditItems && <div className="space-y-2 rounded border p-4 text-sm" aria-label="Extraction and coverage comparison">
+        <h3 className="font-semibold">Extraction and coverage comparison</h3>
+        <p>Gemini extracts source evidence first. PlaySafe independently checks coverage; only new findings enter manual review.</p>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {([
+            ["Identified", audit.identifiedEvidence?.length ?? 0],
+            ["New findings", auditItems.newFindings?.length ?? 0],
+            ["Already covered", auditItems.alreadyCovered?.length ?? 0],
+            ["Misclassified", auditItems.misclassified?.length ?? 0],
+            ["Unverified", auditItems.unverified?.length ?? 0]
+          ] as const).map(([label, count]) => <div key={label} className="rounded border p-2"><span className="block font-semibold">{count}</span><span>{label}</span></div>)}
+        </div>
+        {audit.extractionStatus === "no_evidence_extracted" && <p>No evidence was extracted by Gemini. This does not establish that the game lacks these features.</p>}
+        {audit.extractionStatus === "model_output_invalid" && <p>Gemini returned an invalid research response; no extracted findings can be assessed.</p>}
+      </div>}
       <pre className="overflow-auto whitespace-pre-wrap break-all rounded border p-4 text-sm">{result}</pre>
     </section>
     <AiReviewPanel requiresKey={requiresKey} diagnosticKey={key} initialRunId="8"/>

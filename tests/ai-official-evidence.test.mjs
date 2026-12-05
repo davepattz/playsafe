@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fetchOfficialResearchDocuments, excludeAlreadyCoveredFindings, officialEvidenceLeads } from "../lib/aiOfficialDocuments.ts";
 import { steamResearchDocuments, validateSourceFirstFindings } from "../lib/aiSourceFirst.ts";
 
@@ -228,4 +229,61 @@ test("genuine positive gameplay, ambiguous quotes and official update notes rema
  assert.equal(result.findings.some(item=>item===news),true);
  assert.equal(result.findings.some(item=>item===unmatched),true);
  assert.equal(result.alreadyCovered.length,1);
+});
+
+test("audit preserves individually classified claims sharing the same Steam source ID",()=>{
+ const docs=steamResearchDocuments(1086940,{
+  about_the_game:"Baldur’s Gate 3 has 3 different levels of streamer-friendly customisation. You can disable nudity and explicit content separately (or together). and you can enable Twitch integration to interact directly with your audience, just as we do at our Panel From Hell showcases! Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond.",
+  content_descriptors:{notes:"It contains General Mature Content, and may include Nudity or Sexual Content."}
+ });
+ const extracted=validateSourceFirstFindings({findings:[
+   {category:"romance",claim:"The game features romance as part of its adventure.",
+    platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+    quote:"Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond."},
+   {category:"positive_gameplay",claim:"Streamers can control the display of explicit content.",
+    platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+    quote:"Baldur’s Gate 3 has 3 different levels of streamer-friendly customisation. You can disable nudity and explicit content separately (or together)"},
+   {category:"positive_gameplay",claim:"Twitch audience integration is available.",
+    platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+    quote:"and you can enable Twitch integration to interact directly with your audience, just as we do at our Panel From Hell showcases!"},
+   {category:"mature_themes",claim:"The Steam developer notes general mature content.",
+    platform:"PC Steam",sourceId:"steam:appdetails:content_descriptors.notes",
+    quote:"It contains General Mature Content, and may include Nudity or Sexual Content."}
+ ]},docs);
+ const audit=excludeAlreadyCoveredFindings(extracted,docs);
+ assert.equal(extracted.length,4);
+ assert.deepEqual(audit.coverageDecisions.map(({coverage})=>coverage),[
+   "new_finding","misclassified","misclassified","already_covered"
+ ]);
+ assert.equal(audit.findings.length,1);
+ assert.equal(audit.findings[0].category,"romance");
+ assert.equal(audit.notPositiveGameplay.length,2);
+ assert.equal(audit.alreadyCovered.length,1);
+ assert.ok(audit.coverageDecisions.every((decision,i)=>decision.finding===extracted[i]));
+});
+test("audit keeps unmatched quotes unverified rather than calling them already covered",()=>{
+ const docs=steamResearchDocuments(413150,{about_the_game:"Court and marry a partner to share your life on the farm."});
+ const extracted=validateSourceFirstFindings({findings:[{
+   category:"romance",claim:"Court and marry a partner in Stardew Valley.",
+   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+   quote:"This is a made-up phrase that does not appear in the source."
+ }]},docs);
+ const audit=excludeAlreadyCoveredFindings(extracted,docs);
+ assert.equal(audit.coverageDecisions[0].coverage,"unverified");
+ assert.equal(audit.alreadyCovered.length,0);
+ assert.equal(audit.findings.length,1);
+ assert.deepEqual(excludeAlreadyCoveredFindings([],docs).coverageDecisions,[]);
+});
+test("research v5 separates extraction and comparison, retains existing approved-only review write path",()=>{
+ const fs=readFileSync(new URL("../lib/geminiResearch.ts",import.meta.url),"utf8");
+ const api=readFileSync(new URL("../app/api/dev/ai/route.ts",import.meta.url),"utf8");
+ const inspector=readFileSync(new URL("../app/dev/ai/AiInspector.tsx",import.meta.url),"utf8");
+ assert.match(fs,/Extract up to 12 relevant safety and positive-gameplay evidence/);
+ assert.match(fs,/identifiedEvidence: validated/);
+ assert.match(fs,/coverageComparison: \{/);
+ assert.match(fs,/findings, alreadyCovered, notPositiveGameplay, parseStatus/);
+ assert.match(api,/p_findings: research\.findings/);
+ assert.match(api,/source_extraction_coverage_comparison_v5/);
+ assert.match(inspector,/Extraction and coverage comparison/);
+ assert.match(inspector,/No evidence was extracted by Gemini/);
 });

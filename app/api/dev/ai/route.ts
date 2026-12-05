@@ -8,7 +8,7 @@ import { detectEvidenceGaps, matchEvidenceGaps } from "@/lib/aiResearchGaps";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
-const pipelineVersion = "targeted_official_news_v4";
+const pipelineVersion = "source_extraction_coverage_comparison_v5";
 const configuredModel = () => process.env.AI_MODEL || "gemini-3.5-flash-lite";
 
 export async function POST(request: Request) {
