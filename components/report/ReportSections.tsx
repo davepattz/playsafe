@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { NONE_IDENTIFIED, REPORT_STATE_LABELS } from "@/lib/reportPresentation";
 import type { ReportState, reportFinding } from "@/lib/reportPresentation";
 import type { SteamAssessment } from "@/lib/assessmentEngine";
+import type { ApprovedPreviewEvidence } from "@/lib/aiApprovedReportPreview";
 
 type Category = SteamAssessment["categories"][number];
 const neutral = "bg-ps-neutral-bg text-ps-muted";
@@ -115,16 +116,41 @@ export function ReportExplanation({ explanation, explanationEvidence }: ReturnTy
   return <>{explanation.slice(0, start)}<strong>{label}</strong>{explanation.slice(start + label.length)}</>;
 }
 
-export function ReportFinding({ finding, presentation, supplementary = [] }: { finding: Category; presentation: ReturnType<typeof reportFinding>; supplementary?: IgdbContentEvidence[] }) {
+export function ReviewedOfficialEvidence({ evidence }: { evidence: ApprovedPreviewEvidence[] }) {
+  if (!evidence.length) return null;
+  const unique = [...new Map(evidence.map(item => [
+    item.category + "|" + item.sourceUrl + "|" + item.supportingQuote, item
+  ])).values()];
+  return <div className="mt-3 border-t border-ps-border pt-3 text-ps-muted">
+    <p className="mb-2 font-semibold">Reviewed Valve announcements</p>
+    <p className="mb-2">These announcements document features at publication, not necessarily their current availability.</p>
+    <ul className="list-disc space-y-3 pl-5">
+      {unique.map((item,index) => <li key={item.sourceUrl + ":" + index} className="break-words">
+        <p><strong>{item.label}:</strong> {item.claim}</p>
+        <p className="mt-1">{item.sourceLabel} · {item.publishedAt} ·{" "}
+          <a className="font-bold text-ps-accent underline" href={item.sourceUrl}
+            rel="noopener noreferrer" target="_blank">Official source</a></p>
+        <p className="mt-1">Original evidence: “{item.supportingQuote}”</p>
+        {item.scope === "regional_historical_announced" && <p className="mt-1">
+          Switzerland only; this does not establish worldwide availability or randomised paid rewards.
+        </p>}
+      </li>)}
+    </ul>
+  </div>;
+}
+export function ReportFinding({ finding, presentation, supplementary = [], reviewedEvidence = [] }: {
+  finding: Category; presentation: ReturnType<typeof reportFinding>;
+  supplementary?: IgdbContentEvidence[]; reviewedEvidence?: ApprovedPreviewEvidence[];
+}) {
   return <article id={`finding-${finding.category}`} className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
     <h3 className="mb-2 text-lg font-bold leading-tight">{finding.label}</h3>
     <ReportStatus state={presentation.state} label={presentation.label} tooltip={presentation.tooltip} />
     <p className="mt-2 text-sm leading-relaxed text-ps-muted"><ReportExplanation {...presentation} /></p>
-    <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} supplementary={supplementary} />
+    <ReportEvidence evidence={finding.evidence} coverage={presentation.evidenceCoverage} supplementary={supplementary} reviewedEvidence={reviewedEvidence}/>
   </article>;
 }
 
-export function ReportEvidence({ evidence, coverage, supplementary = [] }: { evidence: Category["evidence"]; coverage: string; supplementary?: IgdbContentEvidence[] }) {
+export function ReportEvidence({ evidence, coverage, supplementary = [], reviewedEvidence = [] }: { evidence: Category["evidence"]; coverage: string; supplementary?: IgdbContentEvidence[]; reviewedEvidence?: ApprovedPreviewEvidence[] }) {
   return <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
     <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
     <p className="mb-2 text-ps-muted">{coverage}</p>
@@ -151,5 +177,6 @@ export function ReportEvidence({ evidence, coverage, supplementary = [] }: { evi
         })}
       </ul>
     </div>}
+    <ReviewedOfficialEvidence evidence={reviewedEvidence} />
   </details>;
 }
