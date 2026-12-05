@@ -65,8 +65,8 @@ test("protected inspector explains key gating and quota lookup errors",()=>{
  assert.match(ui,/Checking does not use a request/);
  assert.match(ui,/aria-label="Diagnostic request allowance"/);
  assert.match(ui,/Technical details · JSON/);
- assert.match(ui,/currentRunId=\{latestRunId\}/);
- assert.match(review,/if\(currentRunId\)/);
- assert.match(review,/Latest saved research selected/);
+ assert.match(ui,/initialRunId=\{latestRunId \?\? "8"\}/);
+ assert.match(ui,/key=\{latestRunId \?\? "initial"\}/);
+ assert.match(review,/initialRunId:string/);
  assert.match(ui,/timeZone:"Australia\/Brisbane"/);
 });
