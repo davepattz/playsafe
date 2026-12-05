@@ -35,7 +35,7 @@ begin
      (original_quote ~* '\m(random(ised|ized|ly)?|chance|odds|random rewards?)\M'
        and original_quote ~* '\m(case|container|key|box)\M') then return false; end if;
    -- Don't relabel an unrelated extracted finding without additional research.
-   if p_category <> original_category and not
+   if p_category <> original_category and not (
      (original_category='loot_boxes' and p_category='purchases')
      or (original_category='mature_themes' and p_category='romance'
        and original_quote ~* '(court and marry|courtship|romance|romantic relationship|dating|marriage|marry|bachelors? and bachelorettes?)'
