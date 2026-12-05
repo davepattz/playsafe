@@ -4,6 +4,7 @@ import { parseResearchFindings, safeResearchSource, checkResearchSource } from "
 const item = { category: "voice_chat", claim: "Voice chat is enabled for team communication", platform: "PC Steam", sourceUrl: "https://store.steampowered.com/app/730/CounterStrike_2/", supportingQuote: "Voice communication between teammates is supported during gameplay." };
 test("structured research rejects malformed categories and claims", () => {
   assert.equal(parseResearchFindings({findings:[item]}).length,1);
+  assert.equal(parseResearchFindings([item]).length,1);
   assert.equal(parseResearchFindings({findings:[{...item,category:"official_age_rating"}]}).length,0);
   assert.equal(parseResearchFindings({findings:"oops"}).length,0);
 });
