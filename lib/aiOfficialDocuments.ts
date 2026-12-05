@@ -83,3 +83,26 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   }
   return { findings: remaining, alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })) };
 }
+
+// Source leads are exact excerpts from fetched support text, not AI judgements.
+// They are never injected into public reports or marked as verified claims.
+export function officialEvidenceLeads(documents: ResearchDocument[]) {
+  const leads: Array<{ category: "communication_controls" | "loot_boxes" | "purchases"; sourceId: string; sourceUrl: string; excerpt: string; reviewStatus: "needs_manual_review" }> = [];
+  for (const doc of documents.filter(d => d.provenance === "steam_support")) {
+    const content = doc.text.toLowerCase();
+    const patterns: Array<{ category: "communication_controls" | "loot_boxes" | "purchases"; phrase: string; required: RegExp }> = [
+      { category: "communication_controls", phrase: "voice or text chat", required: /communication penalt|muted by default|manually unmuted/ },
+      { category: "communication_controls", phrase: "manually unmuted", required: /scoreboard|voice|text chat/ },
+      { category: "loot_boxes", phrase: "weapon case", required: /key|random|container|rent/ },
+      { category: "purchases", phrase: "x-ray scanner", required: /container|case|key/ }
+    ];
+    for (const pattern of patterns) {
+      const index = content.indexOf(pattern.phrase);
+      if (index < 0 || !pattern.required.test(content)) continue;
+      const excerpt = doc.text.slice(Math.max(0, index - 70), Math.min(doc.text.length, index + pattern.phrase.length + 110)).trim();
+      if (excerpt.length < 25) continue;
+      leads.push({ category: pattern.category, sourceId: doc.id, sourceUrl: doc.url, excerpt, reviewStatus: "needs_manual_review" });
+    }
+  }
+  return leads.slice(0, 8);
+}
