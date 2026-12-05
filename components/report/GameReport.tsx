@@ -1,4 +1,5 @@
 import { playerCommunication } from "@/lib/playerCommunication";
+import type { ApprovedReportPreview } from "@/lib/aiApprovedReportPreview";
 import { REPORT_EVIDENCE_POLICY_VERSION, SUPPLEMENTARY_IGDB_NOTICE } from "@/lib/reportEvidencePolicy";
 import { steamContextEvidence } from "@/lib/igdbSteamContextEvidence";
 import { supplementaryContentEvidence } from "@/lib/igdbContentEvidence";
@@ -24,7 +25,7 @@ import ReportActions, { ReportShare } from "./ReportActions";
 import { SITE_URL } from "@/lib/siteUrl";
 import { FEEDBACK_MAILTO } from "@/lib/siteContact";
 import { formatSteamDescription } from "@/lib/steamDescription";
-import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportInfoIcon, ReportSection, ReportStatus } from "./ReportSections";
+import { GameModeIcon, PositiveFeatureChips, ReportEvidence, ReportFinding, ReportInfoIcon, ReportSection, ReportStatus, ReviewedOfficialEvidence } from "./ReportSections";
 
 const content: Category[] = ["violence", "graphicViolence", "strongLanguage", "sexualContent", "substances", "horror", "gambling", "matureThemes"];
 const sections = [
@@ -78,11 +79,12 @@ function Classifications({ game, sourcesAvailable, igdbRatings }: { game: SteamG
   </ReportSection>;
 }
 
-export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [], igdbRatings = [], igdbGameplay = null }: {
+export default function GameReport({ game, assessment, sources, incomplete, classificationSourcesAvailable, staleRetrievedAt, alternatives = [], igdbRatings = [], igdbGameplay = null, approvedEvidence = null }: {
   game: SteamGameMetadata & { title: string }; assessment: SteamAssessment; incomplete: boolean;
   alternatives?: ReturnType<typeof selectGameAlternatives>;
   igdbRatings?: IgdbReportRating[];
   igdbGameplay?: IgdbGameplayContext | null;
+  approvedEvidence?: ApprovedReportPreview | null;
   sources: AssessmentSources; classificationSourcesAvailable: boolean; staleRetrievedAt?: string;
 }) {
   const summary = parentalSummary(game, assessment, sources, { incomplete, stale: Boolean(staleRetrievedAt), igdbGameplay, igdbRatings });
@@ -93,6 +95,8 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const modes = steamGameModes(game);
   const related=steamContextEvidence(igdbGameplay,[game.shortDescription,game.aboutTheGame,game.detailedDescription,game.developerMatureDisclosure],Boolean(staleRetrievedAt)||game.comingSoon||game.appType!=="game");
   const communication = playerCommunication(game, igdbGameplay, { incomplete, stale: Boolean(staleRetrievedAt) });
+  const reviewedCommunication = approvedEvidence?.sections.playerCommunication ?? [];
+  const reviewedSpending = approvedEvidence?.sections.spendingConsiderations ?? [];
   const relatedUsed=Object.values(related).some(items=>items.length>0);
   const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
   const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
@@ -104,7 +108,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const headerIgdbUsed = Boolean(headerPerspectives.length || headerGameType || igdbRatings.length || relatedUsed || communication.some(item => item.source === "IGDB") || summary.igdbGameplayUsed || features.some(feature => feature.supplementary));
   const findings = (categories: Category[]) => <div className="grid gap-3 sm:grid-cols-2">
     {assessment.categories.filter(({ category }) => categories.includes(category)).map((finding) =>
-      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} />)}
+      <ReportFinding key={finding.category} finding={finding} presentation={reportFinding(finding, coverage)} supplementary={supplementaryContentEvidence(igdbRatings, finding.category)} reviewedEvidence={finding.category === "purchases" ? reviewedSpending : []}/>)}
   </div>;
 
   return (
@@ -217,20 +221,28 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
               const identified = item.status === "Identified" || item.status === "Verified";
               const controls = item.label === "Communication controls";
               const related = item.status === "Related information";
+              const historical = !identified && item.status === "Unknown" &&
+                reviewedCommunication.some(evidence =>
+                  evidence.category === (item.label === "Voice chat" ? "voice_chat"
+                    : item.label === "Text chat" ? "text_chat"
+                    : item.label === "Proximity voice chat" ? "proximity_chat"
+                    : item.label === "Communication controls" ? "communication_controls" : "__none__"));
+
               return <div key={item.label} className="flex flex-col items-start gap-1 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3">
                 <dt className="min-w-0 text-sm font-semibold">{item.label}</dt>
                 <dd className="shrink-0"><ReportStatus
-                  state={identified ? controls ? "no_concerns_identified" : "potential_concern" : related ? "informational" : "insufficient_information"}
-                  label={identified ? controls ? "Identified" : "Potential concern" : related ? "Related information" : "Not identified"} /></dd>
+                  state={identified ? controls ? "no_concerns_identified" : "potential_concern" : related || historical ? "informational" : "insufficient_information"}
+                  label={identified ? controls ? "Identified" : "Potential concern" : historical ? "Dated evidence" : related ? "Related information" : "Not identified"} /></dd>
               </div>;
             })}
           </dl>
           {communication.some(item => item.scope) && <p className="mt-2 text-xs text-ps-muted">{communication.find(item => item.scope)?.scope}</p>}
           {communication.some(item => item.label === "Communication controls" && ["Identified", "Verified"].includes(item.status)) && <p className="mt-2 text-xs text-ps-muted">Identified controls do not guarantee safe communication.</p>}
           {communication.some(item => item.status === "Related information") && <p className="mt-2 text-xs text-ps-muted">Related information is not independently verified for the Steam edition.</p>}
-          {communication.some(item => item.evidence) && <details className="mt-2 border-t border-ps-divider pt-1 text-sm text-ps-muted">
+          {(communication.some(item => item.evidence) || reviewedCommunication.length > 0) && <details className="mt-2 border-t border-ps-divider pt-1 text-sm text-ps-muted">
             <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
             <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.status} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.additionalSourceUrl && <> · <a className="underline" href={item.additionalSourceUrl}>Additional source</a></>}{item.scope && <> · {item.scope}</>}{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
+            <ReviewedOfficialEvidence evidence={reviewedCommunication}/>
           </details>}
         </div>
         {findings(["onlineInteraction", "userContent"])}
