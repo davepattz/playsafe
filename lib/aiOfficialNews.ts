@@ -76,7 +76,8 @@ export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt
     try { url = new URL(item.url); } catch { continue; }
     if (url.protocol !== "https:" || url.username || url.password || url.port ||
         url.hostname !== "store.steampowered.com" ||
-        !new RegExp("^/news/app/" + appId + "/view/\\\\d+/?$").test(url.pathname) ||
+        (!url.pathname.startsWith("/news/app/" + appId + "/view/") ||
+         !/^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname)) ||
         url.href.length > 600) continue;
     const text = cleanText(item.contents).slice(0, 4500);
     if (!relevant.test(text) || text.length < 100) continue;
