@@ -218,7 +218,7 @@ test("genuine positive gameplay, ambiguous quotes and official update notes rema
  const docs=steamResearchDocuments(2142790,{about_the_game:"Work together to solve puzzles. The streamer settings are only available during a live Twitch broadcast."});
  const good=validateSourceFirstFindings({findings:[{
   category:"positive_gameplay",claim:"Players can cooperate to solve puzzles.",
-  platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",quote:"Build puzzles together to solve challenges."
+  platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",quote:"Work together to solve puzzles."
  }]},docs)[0];
  const streaming={...good,supportingQuote:"The streamer settings are only available during a live Twitch broadcast."};
  const news={...good,sourceType:"steam_news_api",supportingQuote:"Twitch integration lets the audience vote in real time."};
