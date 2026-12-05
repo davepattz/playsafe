@@ -25,6 +25,8 @@ export function conciseApprovedEvidence(items: ApprovedPreviewEvidence[]): Publi
       detail="Valve documented push-to-talk settings and voice-chat performance improvements";
     } else if(item.category==="communication_controls" && /Block All Communication/i.test(quote)) {
       detail="Valve documented Steam communication blocking affecting in-game lobby invitations";
+    } else if(item.category==="ugc" && /all the content is made by the users/i.test(quote)) {
+      detail="VRChat described its worlds, avatars and other content as user-created";
     } else if(regional && item.category==="purchases" && /X-Ray Scanner/i.test(quote)) {
       detail="Valve documented X-Ray Scanner container-opening mechanics for players in Switzerland; this does not establish randomised paid rewards";
     } else {
@@ -42,7 +44,7 @@ export function conciseApprovedEvidence(items: ApprovedPreviewEvidence[]): Publi
       }
     } else {
       groups.set(item.category,{
-        category:item.category,label:item.category==="purchases"?"In-game purchases":item.label,
+        category:item.category,label:item.category==="purchases"?"In-game purchases":item.category==="ugc"?"User-generated content and modifications":item.label,
         summary:detail,
         sources:[{url:item.sourceUrl,publishedAt:item.publishedAt}],regional
       });
