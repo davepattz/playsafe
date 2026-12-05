@@ -127,7 +127,7 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
       coverageDecisions.push({finding,coverage:"misclassified",reason:categoryError});
       continue;
     }
-    const known = finding.sourceType === "steam_appdetails" &&
+    const known = finding.status === "source_quote_matched_unreviewed" && finding.sourceType === "steam_appdetails" &&
       ((finding.category === "positive_gameplay" && positiveAlreadyCovered(finding)) ||
       (finding.category === "romance" && romanceAlreadyCovered) ||
       (finding.category === "purchases" && categories.includes("in-app purchases")) ||
