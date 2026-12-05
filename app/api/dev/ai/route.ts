@@ -25,6 +25,6 @@ export async function POST(request: Request) {
     return Response.json(await geminiResearch.research({ appId: body.appId, title: data.data.name }), { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });
+    return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|gemini_model_unavailable|gemini_grounding_unavailable|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });
   }
 }
