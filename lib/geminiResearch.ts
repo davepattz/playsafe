@@ -56,26 +56,16 @@ export const geminiResearch = {
         parsed = JSON.parse(text);
       } catch { parseStatus = "invalid_model_json"; parsed = null; }
       const validated = validateSourceFirstFindings(parsed, documents);
-      const { findings, alreadyCovered, notPositiveGameplay } = excludeAlreadyCoveredFindings(validated, documents);
-      const matchedEvidence = validated.filter(finding => finding.status === "source_quote_matched_unreviewed");
-      const unverifiedEvidence = validated.filter(finding => finding.status !== "source_quote_matched_unreviewed");
-      const retainedIds = new Set(findings);
-      const excludedIds = new Set<string>();
-      // Mark decisions against the *same occurrences*, not source IDs alone:
-      // multiple distinct quotations can belong to one Steam description.
-      const classified = matchedEvidence.map(item => {
-        if (retainedIds.has(item)) return { ...item, coverage: "new_finding" as const };
-        const reason = notPositiveGameplay.find(entry => entry.sourceId === item.sourceId && entry.category === item.category && !excludedIds.has(entry.reason + ":" + entry.sourceId));
-        if (reason) { excludedIds.add(reason.reason + ":" + reason.sourceId); return { ...item, coverage: "misclassified" as const, coverageReason: reason.reason }; }
-        return { ...item, coverage: "already_covered" as const };
+      const { findings, alreadyCovered, notPositiveGameplay, coverageDecisions } = excludeAlreadyCoveredFindings(validated, documents);
+      return { ...item, coverage: "already_covered" as const };
       });
       return {
         input, model, researchMode: "source_extraction_and_coverage_comparison",
         identifiedEvidence: validated, coverageComparison: {
           newFindings: findings,
-          alreadyCovered: classified.filter(item => item.coverage === "already_covered"),
-          misclassified: classified.filter(item => item.coverage === "misclassified"),
-          unverified: unverifiedEvidence
+          alreadyCovered: coverageDecisions.filter(item => item.coverage === "already_covered").map(item => item.finding),
+          misclassified: coverageDecisions.filter(item => item.coverage === "misclassified").map(item => ({...item.finding, coverageReason: item.reason})),
+          unverified: coverageDecisions.filter(item => item.coverage === "unverified").map(item => item.finding)
         },
         extractionStatus: parseStatus !== "parsed" ? "model_output_invalid" : validated.length === 0 ? "no_evidence_extracted" : "evidence_extracted",
         findings, alreadyCovered, notPositiveGameplay, parseStatus,
