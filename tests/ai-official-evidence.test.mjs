@@ -14,7 +14,7 @@ test("support adapter only requests fixed CS2 steam support URLs and retains pro
   const visited = [];
   const fake = async url => {
     visited.push(url);
-    return new Response("<html><body><h1>CS2 - Communication Penalties</h1><p>Counter-Strike 2 players can be muted by default for communication penalties involving voice and text chat in online matches, and other players may manually unmute them from the scoreboard. More information about Counter-Strike 2 communication and game safety is available here.</p></body></html>", { headers: { "content-type": "text/html" } });
+    return new Response("<html><body><h1>CS2 - Communication Penalties</h1><p>Accounts with communication penalties cannot communicate with other users via voice or text chat unless manually unmuted; other players may manually unmute them from the scoreboard. More information about Counter-Strike 2 communication and game safety is available here.</p></body></html>", { headers: { "content-type": "text/html" } });
   };
   const result = await fetchOfficialResearchDocuments(730, fake);
   assert.equal(visited.length, 3);
@@ -73,4 +73,15 @@ test("exact support evidence leads are held for manual review even when AI misse
   assert.ok(leads.every(lead => lead.reviewStatus === "needs_manual_review"));
   assert.ok(leads[0].excerpt.includes("voice or text chat"));
   assert.equal(officialEvidenceLeads(steam).length, 0);
+});
+
+test("Steam Support navigation shell is rejected even when title mentions CS2 communication penalties", async () => {
+  const navigation = "<html><title>Steam Support :: CS2 - Communication Penalties</title><body>" +
+    "Sign in Store Home Discovery Queue Wishlist Points Shop News Charts Community Home Discussions Workshop Market Broadcasts About Support Change language Get the Steam Mobile App View desktop website. ".repeat(5) +
+    "</body></html>";
+  const result = await fetchOfficialResearchDocuments(730, async () =>
+    new Response(navigation, { headers: { "content-type": "text/html" } }));
+  assert.equal(result.documents.length, 0);
+  assert.ok(result.sourceChecks.every(check => check.reason === "article_body_missing"));
+  assert.ok(result.sourceChecks[0].preview.includes("Steam Support"));
 });
