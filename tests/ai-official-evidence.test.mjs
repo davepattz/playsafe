@@ -215,7 +215,7 @@ test("Steam mature-content note is only deduplicated for source-matched content-
  assert.equal(excludeAlreadyCoveredFindings([{...note,sourceField:"about_the_game"}],docs).findings.length,1);
 });
 test("genuine positive gameplay, ambiguous quotes and official update notes remain eligible for review",()=>{
- const docs=steamResearchDocuments(2142790,{about_the_game:"Build puzzles together to solve challenges. The streamer settings are only available during a live Twitch broadcast."});
+ const docs=steamResearchDocuments(2142790,{about_the_game:"Work together to solve puzzles. The streamer settings are only available during a live Twitch broadcast."});
  const good=validateSourceFirstFindings({findings:[{
   category:"positive_gameplay",claim:"Players can cooperate to solve puzzles.",
   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",quote:"Build puzzles together to solve challenges."
