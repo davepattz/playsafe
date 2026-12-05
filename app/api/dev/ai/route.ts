@@ -95,8 +95,8 @@ export async function POST(request: Request) {
     // Store only a compact, successful private result. Do not persist raw
     // Gemini responses or model reasoning signatures in the cache.
     if (saved !== null && research.parseStatus === "parsed") {
-      const { raw: _raw, ...cacheable } = response;
-      void _raw;
+      const cacheable: Record<string, unknown> = { ...response };
+      delete cacheable.raw;
       await v2Database<boolean>("rpc/ai_cache_research", { body: {
         p_app_id: appId, p_model: research.model, p_version: pipelineVersion,
         p_result: cacheable
