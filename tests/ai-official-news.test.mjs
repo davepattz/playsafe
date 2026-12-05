@@ -28,7 +28,7 @@ test("legacy blog source is clearly historical and exact quote remains unreviewe
   assert.equal(findings[0].applicability, "historical_legacy_game");
 });
 test("published Steam news must match game app and relevant official announcement fields", () => {
-  const item = { gid:"1234567890123456789", title:"Counter-Strike 2 Update",
+  const item = { gid:"1234567890123456789", feedname: "steam_community_announcements", title:"Counter-Strike 2 Update",
     contents:"When players open a Kilowatt case with a key, they may rent the entire collection for one week instead of keeping a weapon from the case. More details about the updated game mechanics are provided in this update.",
     url:"https://store.steampowered.com/news/app/730/view/1234567890123456789", date:1717000000 };
   const payload = {appnews:{appid:730, newsitems:[item]}};
@@ -37,6 +37,7 @@ test("published Steam news must match game app and relevant official announcemen
   assert.equal(docs[0].provenance,"steam_news_api");
   assert.equal(docs[0].applicability,"current_game_news");
   assert.equal(parseSteamNewsItems(payload, 999, "2026-12-05").length,0);
+  assert.equal(parseSteamNewsItems({appnews:{appid:730,newsitems:[{...item,feedname:"gaming_news"}]}},730,"2026-12-05").length,0);
   assert.equal(parseSteamNewsItems({appnews:{appid:730,newsitems:[{...item,url:"https://evil.example/news"}]}},730,"2026-12-05").length,0);
 });
 test("Steam news endpoint is bounded and does not allow model-supplied URLs", async () => {
