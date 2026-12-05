@@ -12,7 +12,8 @@ export async function POST(request: Request) {
     if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415, headers });
     if (!local) {
       // Shared per-minute throttle; fail closed if database unavailable.
-      const allowed = await v2Database<boolean>("rpc/v2_allow_request", { body: { p_scope: "ai_diagnostic", p_client: null, p_global_limit: 1, p_client_limit: 1 } });
+      const allowed = await v2Database<boolean>("rpc/ai_reserve_diagnostic", { body: {} }).catch(() => null);
+      if (allowed === null) return Response.json({ error: "diagnostic_quota_unavailable" }, { status: 503, headers });
       if (allowed !== true) return Response.json({ error: "diagnostic_limit" }, { status: 429, headers });
     }
     const body = await request.json();
