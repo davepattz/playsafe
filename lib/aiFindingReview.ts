@@ -6,7 +6,7 @@ const allowed = new Set([
   "online", "purchases", "loot_boxes", "ugc", "violence",
   "mature_themes", "romance", "positive_gameplay"
 ]);
-export function romanceOnlyEvidence(finding: SourceFirstFinding) {
+export function romanceOnlyEvidence(finding: Pick<SourceFirstFinding, "category" | "supportingQuote">) {
   return finding.category === "mature_themes" &&
     /\b(?:court and marry|courtship|romance|romantic relationships?|dating|marriage|marry|bachelors? and bachelorettes?)\b/i.test(finding.supportingQuote) &&
     !/\b(?:suicid|self[- ]harm|abuse|coercion|sexual violence|explicit sex|violence|assault|gore|trauma)\b/i.test(finding.supportingQuote);
