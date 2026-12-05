@@ -48,9 +48,25 @@ test("quota status remains read-only and never bypasses existing auth or daily r
  assert.match(route,/diagnostic_cooldown/);
  assert.match(route,/diagnostic_limit/);
  assert.match(route,/await getQuota\(\)/);
- assert.match(inspector,/Refresh allowance/);
- assert.match(inspector,/Gemini is temporarily unavailable/);
+ assert.match(inspector,/Check allowance/);
+ assert.match(inspector,/Gemini returned HTTP 503/);
  assert.match(sql,/revoke all on function public\.ai_diagnostic_quota_status\(\) from public, anon, authenticated/);
  assert.match(sql,/grant execute on function public\.ai_diagnostic_quota_status\(\) to service_role, playsafe_v2_app/);
  assert.doesNotMatch(sql,/insert into public\.ai_diagnostic_quota/i);
+});
+
+test("protected inspector explains key gating and quota lookup errors",()=>{
+ const ui=readFileSync(new URL("../app/dev/ai/AiInspector.tsx",import.meta.url),"utf8");
+ const review=readFileSync(new URL("../app/dev/ai/AiReviewPanel.tsx",import.meta.url),"utf8");
+ assert.match(ui,/Enter your diagnostic key to unlock the allowance check/);
+ assert.match(ui,/disabled=\{!keyReady\|\|busy\|\|quotaBusy\}/);
+ assert.match(ui,/response\.status===404 \|\| response\.status===403/);
+ assert.match(ui,/Key was not accepted|Diagnostic key was not accepted/);
+ assert.match(ui,/Checking does not use a request/);
+ assert.match(ui,/aria-label="Diagnostic request allowance"/);
+ assert.match(ui,/Technical details · JSON/);
+ assert.match(ui,/initialRunId=\{latestRunId \?\? "8"\}/);
+ assert.match(ui,/key=\{latestRunId \?\? "initial"\}/);
+ assert.match(review,/initialRunId:string/);
+ assert.match(ui,/timeZone:"Australia\/Brisbane"/);
 });

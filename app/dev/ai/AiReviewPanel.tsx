@@ -219,17 +219,28 @@ export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: 
     } catch(error) {setMessage(error instanceof Error?error.message:"Preview unavailable");}
     finally {setBusy(false);}
   }
-  return <section className="space-y-4 rounded border p-4" aria-label="Manual AI finding review">
-    <h2 className="text-xl font-semibold">Phase 5B — Manual finding review</h2>
-    <p className="text-sm">Protected review only. Approving a finding does not publish it or change PlaySafe assessments. Every finding retains its original source and quotation.</p>
-    <div className="flex flex-wrap items-center gap-2">
-      <label htmlFor="ai-review-id">Saved research ID</label>
-      <input id="ai-review-id" className="rounded border p-2" value={id} onChange={e=>setId(e.target.value)}/>
-      <button type="button" className="rounded border px-3 py-2 disabled:opacity-50"
-        disabled={busy || (requiresKey && diagnosticKey.length<32) || !/^[1-9]\d*$/.test(id)}
-        onClick={()=>void load()}>Load findings</button>
+  return <section className="space-y-4 rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-5" aria-label="Manual AI finding review">
+    <div className="space-y-1">
+      <h2 className="text-lg font-bold">4. Manual finding review</h2>
+      <p className="text-sm leading-relaxed text-ps-muted">
+        Review saved findings against their original quotations. Approval is private and does not publish or change game reports.
+      </p>
     </div>
-    <p role="status" className="text-sm">{message}</p>
+    <div className="flex flex-wrap items-end gap-3">
+      <div className="min-w-[180px] flex-1 space-y-1.5 sm:max-w-xs">
+        <label htmlFor="ai-review-id" className="block text-sm font-semibold">Saved research ID</label>
+        <input id="ai-review-id" inputMode="numeric"
+          className="w-full rounded-lg border border-ps-border bg-ps-canvas px-3 py-2.5"
+          value={id} onChange={e=>setId(e.target.value)}/>
+      </div>
+      <button type="button" className="min-h-11 rounded-lg border border-ps-border px-4 py-2 text-sm font-semibold hover:bg-ps-canvas disabled:cursor-not-allowed disabled:opacity-45"
+        disabled={busy || (requiresKey && diagnosticKey.length<32) || !/^[1-9]\\d*$/.test(id)}
+        onClick={()=>void load()}>{busy?"Loading…":"Load findings"}</button>
+    </div>
+    {requiresKey && diagnosticKey.length<32 && <p className="text-xs text-ps-muted">
+      Enter your diagnostic key in the research panel above to unlock saved findings.
+    </p>}
+    {message && <p role="status" className="rounded-lg border border-ps-border bg-ps-canvas p-3 text-sm">{message}</p>}
     {run && <div className="space-y-4">
       <h3 className="font-medium">{run.title} — Research #{run.id}</h3>
       <p className="text-sm">{run.findings.length} extracted findings · {run.reviews.length} reviewed</p>

@@ -32,6 +32,7 @@ const functions = {
   "rpc/v3_igdb_reserve_request": ["v3_igdb_reserve_request"],
   "rpc/ai_save_research": ["ai_save_research", "p_app_id", "p_title", "p_model", "p_findings", "p_grounding_enabled"],
   "rpc/ai_reserve_diagnostic": ["ai_reserve_diagnostic"],
+  "rpc/ai_diagnostic_quota_status": ["ai_diagnostic_quota_status"],
   "rpc/ai_get_research_for_review": ["ai_get_research_for_review", "p_run_id"],
   "rpc/ai_get_approved_report_evidence": ["ai_get_approved_report_evidence", "p_app_id"],
   "rpc/ai_review_research_finding": ["ai_review_research_finding", "p_run_id", "p_index", "p_decision", "p_category", "p_claim"],

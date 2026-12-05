@@ -56,3 +56,11 @@ test("AI source preview and research cache use only fixed, parameterized private
   assert.deepEqual(store.values, [730, args.p_model, args.p_version, payload]);
   assert.ok(!store.text.includes("researchId"));
 });
+
+test("protected quota status is mapped through production shared DB without consuming an allowance", () => {
+  const statement = sharedStatement("rpc/ai_diagnostic_quota_status", {});
+  assert.match(statement.text, /^select public\.ai_diagnostic_quota_status\(\) as result$/);
+  assert.deepEqual(statement.values, []);
+  assert.equal(statement.scalar, true);
+  assert.throws(() => sharedStatement("rpc/ai_quota_reset", {}), /Unsupported shared/);
+});
