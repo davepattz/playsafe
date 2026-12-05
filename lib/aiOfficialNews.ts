@@ -57,40 +57,86 @@ export async function getValveBlogDocument(appId: number, fetcher: typeof fetch 
 
 // Steam's documented public ISteamNews/GetNewsForApp v2 endpoint.
 // News is an optional corroborating source, not a substitute for live game settings.
-export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt: string): ResearchDocument[] {
-  if (!payload || typeof payload !== "object") return [];
+type NewsFilterSummary = {
+  returned: number;
+  inspected: number;
+  accepted: number;
+  skipped: {
+    invalid: number;
+    feed: number;
+    content: number;
+    url: number;
+    body: number;
+  };
+  // Only diagnostic labels: never transmit candidate article bodies.
+  feedSamples: string[];
+  urlHostSamples: string[];
+};
+export function inspectSteamNewsItems(payload: unknown, appId: number, retrievedAt: string): {
+  documents: ResearchDocument[];
+  summary: NewsFilterSummary;
+} {
+  const empty = (): NewsFilterSummary => ({
+    returned: 0, inspected: 0, accepted: 0,
+    skipped: { invalid: 0, feed: 0, content: 0, url: 0, body: 0 },
+    feedSamples: [], urlHostSamples: []
+  });
+  const summary = empty();
+  const documents: ResearchDocument[] = [];
+  if (!payload || typeof payload !== "object") return { documents, summary };
   const appnews = (payload as Record<string, unknown>).appnews;
-  if (!appnews || typeof appnews !== "object") return [];
+  if (!appnews || typeof appnews !== "object") return { documents, summary };
   const result = appnews as Record<string, unknown>;
-  if (result.appid !== appId || !Array.isArray(result.newsitems)) return [];
+  if (result.appid !== appId || !Array.isArray(result.newsitems)) return { documents, summary };
+  summary.returned = result.newsitems.length;
   const relevant = /voice[ -]?chat|text[ -]?chat|mut(?:e|ing|ed)|communication|case key|weapon case|container|rent(?:al|ed)?|x-ray scanner|random(?:ly)? (?:item|reward)|(?:opening|unlocking) cases/i;
-  const docs: ResearchDocument[] = [];
   for (const record of result.newsitems.slice(0, 60)) {
-    if (!record || typeof record !== "object") continue;
+    summary.inspected++;
+    if (!record || typeof record !== "object") { summary.skipped.invalid++; continue; }
     const item = record as Record<string, unknown>;
-    if (!(item.feedname === "steam_community_announcements" || (typeof item.feedname === "string" && /^steam_announce\/\d{1,20}$/.test(item.feedname))) || typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
+    const feed = typeof item.feedname === "string" ? item.feedname : "";
+    if (feed && summary.feedSamples.length < 5 && !summary.feedSamples.includes(feed))
+      summary.feedSamples.push(feed.slice(0, 80));
+    if (typeof item.url === "string" && summary.urlHostSamples.length < 5) {
+      try {
+        const hostname = new URL(item.url).hostname;
+        if (!summary.urlHostSamples.includes(hostname)) summary.urlHostSamples.push(hostname.slice(0, 100));
+      } catch { /* malformed URL is rejected below */ }
+    }
+    if (typeof item.gid !== "string" || !/^\d{10,30}$/.test(item.gid) ||
         typeof item.title !== "string" || typeof item.contents !== "string" ||
-        item.contents.length > 90000 || !relevant.test(item.title + " " + item.contents) ||
-        typeof item.url !== "string") continue;
+        item.contents.length > 90000 || typeof item.url !== "string") {
+      summary.skipped.invalid++; continue;
+    }
+    if (!(feed === "steam_community_announcements" || /^steam_announce\/\d{1,20}$/.test(feed))) {
+      summary.skipped.feed++; continue;
+    }
+    if (!relevant.test(item.title + " " + item.contents)) { summary.skipped.content++; continue; }
     let url: URL;
-    try { url = new URL(item.url); } catch { continue; }
+    try { url = new URL(item.url); } catch { summary.skipped.url++; continue; }
     const storeLink = url.hostname === "store.steampowered.com" &&
       url.pathname.startsWith("/news/app/" + appId + "/view/") &&
       /^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname);
     const communityLink = appId === 730 && url.hostname === "steamcommunity.com" &&
       /^\/games\/(?:CSGO|730)\/announcements\/detail\/\d+\/?$/i.test(url.pathname);
     if (url.protocol !== "https:" || url.username || url.password || url.port ||
-        (!storeLink && !communityLink) || url.href.length > 600) continue;
+        (!storeLink && !communityLink) || url.href.length > 600) {
+      summary.skipped.url++; continue;
+    }
     const text = cleanText(item.contents).slice(0, 4500);
-    if (!relevant.test(text) || text.length < 100) continue;
+    if (!relevant.test(text) || text.length < 100) { summary.skipped.body++; continue; }
     const timestamp = typeof item.date === "number" && item.date > 1200000000 &&
       item.date < Date.now() / 1000 + 86400 ? new Date(item.date * 1000).toISOString().slice(0, 10) : undefined;
-    docs.push({ id: "steam:news:" + item.gid, url: url.href, provenance: "steam_news_api",
+    documents.push({ id: "steam:news:" + item.gid, url: url.href, provenance: "steam_news_api",
       field: item.title.slice(0, 130), retrievedAt, publishedAt: timestamp,
       applicability: "current_game_news", text });
-    if (docs.length >= 8) break;
+    if (documents.length >= 8) break;
   }
-  return docs;
+  summary.accepted = documents.length;
+  return { documents, summary };
+}
+export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt: string): ResearchDocument[] {
+  return inspectSteamNewsItems(payload, appId, retrievedAt).documents;
 }
 // Strictly bounded historical discovery. These dates define search windows, not
 // assumed publication dates. Additional titles stay on one recent window.
@@ -124,9 +170,9 @@ export async function getSteamNewsDocuments(appId: number, fetcher: typeof fetch
       const raw = await response.text();
       if (raw.length > 900_000) return { docs: [], check: check(id, url, "unusable", "large_response") };
       const payload: unknown = JSON.parse(raw);
-      const docs = parseSteamNewsItems(payload, appId, new Date().toISOString());
-      return { docs, check: check(id, url, "retrieved", docs.length ? "relevant_news_found" : "no_relevant_news",
-        docs.map(doc => doc.field + ": " + doc.text.slice(0, 220)).join(" ").slice(0, 480)) };
+      const { documents: docs, summary } = inspectSteamNewsItems(payload, appId, new Date().toISOString());
+      return { docs, check: { ...check(id, url, "retrieved", docs.length ? "relevant_news_found" : "no_relevant_news",
+        docs.map(doc => doc.field + ": " + doc.text.slice(0, 220)).join(" ").slice(0, 480)), newsFilter: summary } };
     } catch { return { docs: [] as ResearchDocument[], check: check(id, url, "unavailable", "request_failed") }; }
   }));
   const seen = new Set<string>();
