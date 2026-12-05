@@ -32,6 +32,8 @@ export function validateReviewDecision(
     !claim.includes(finding.publishedAt.slice(0, 4))) return "missing_announcement_date";
   if (/\bSwitzerland\b/i.test(finding.supportingQuote) && !/\bSwitzerland\b/i.test(claim))
     return "missing_region";
+  if (/\bmost hitching\b/i.test(finding.supportingQuote) && !/\bmost\b/i.test(claim))
+    return "missing_source_qualifier";
   if (category === "loot_boxes" && !isRandomPaidRewardEvidence(finding.supportingQuote))
     return "random_reward_not_established";
   return null;
