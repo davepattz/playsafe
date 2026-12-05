@@ -1,12 +1,20 @@
+import { previewAuthorized } from "@/lib/consolePreviewAuth";
+import { v2Database } from "@/lib/v2Database";
 import { geminiResearch } from "@/lib/geminiResearch";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
 export async function POST(request: Request) {
-  // Local development only; no production or preview requests.
-  if (process.env.NODE_ENV !== "development") return new Response(null, { status: 404, headers });
+  const local = process.env.NODE_ENV === "development";
+  if (!local && (process.env.AI_DIAGNOSTIC_ENABLED !== "true" || !previewAuthorized(request.headers.get("authorization")))) return new Response(null, { status: 404, headers });
   if (request.headers.get("origin") !== new URL(request.url).origin) return new Response(null, { status: 403, headers });
   try {
+    if (!request.headers.get("content-type")?.startsWith("application/json")) return new Response(null, { status: 415, headers });
+    if (!local) {
+      // Shared per-minute throttle; fail closed if database unavailable.
+      const allowed = await v2Database<boolean>("rpc/v2_allow_request", { body: { p_scope: "ai_diagnostic", p_client: null, p_global_limit: 1, p_client_limit: 1 } });
+      if (allowed !== true) return Response.json({ error: "diagnostic_limit" }, { status: 429, headers });
+    }
     const body = await request.json();
     if (!Number.isSafeInteger(body.appId) || body.appId <= 0) return Response.json({ error: "invalid_app_id" }, { status: 400, headers });
     const upstream = await fetch("https://store.steampowered.com/api/appdetails?appids=" + body.appId + "&cc=au&l=english", { signal: AbortSignal.timeout(10000), cache: "no-store" });
