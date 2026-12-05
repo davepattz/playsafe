@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fetchOfficialResearchDocuments, excludeAlreadyCoveredFindings } from "../lib/aiOfficialDocuments.ts";
+import { fetchOfficialResearchDocuments, excludeAlreadyCoveredFindings, officialEvidenceLeads } from "../lib/aiOfficialDocuments.ts";
 import { steamResearchDocuments, validateSourceFirstFindings } from "../lib/aiSourceFirst.ts";
 
 const appId = 730;
@@ -21,6 +21,9 @@ test("support adapter only requests fixed CS2 steam support URLs and retains pro
   assert.ok(visited.every(url => url.startsWith("https://help.steampowered.com/en/faqs/view/")));
   assert.equal(result.documents.length, 3);
   assert.ok(result.documents.every(doc => doc.provenance === "steam_support"));
+  assert.equal(result.sourceChecks[0].status, "retrieved");
+  assert.ok(result.sourceChecks[0].preview.includes("Communication Penalties"));
+  assert.ok(result.sourceChecks[0].length > 180);
   const finding = {
     category: "communication_controls", claim: "Players may unmute accounts from the match scoreboard.",
     platform: "PC Steam", sourceId: "steam:support:cs2_communication",
@@ -38,6 +41,7 @@ test("unavailable support pages do not produce evidence", async () => {
   const result = await fetchOfficialResearchDocuments(730, async () => new Response("<html>javascript required</html>", { headers: { "content-type": "text/html" } }));
   assert.equal(result.documents.length, 0);
   assert.ok(result.sourceChecks.every(check => check.status === "unusable"));
+  assert.ok(result.sourceChecks.every(check => check.reason === "too_short" && check.preview.includes("javascript required")));
 });
 test("known Steam feature confirmations are excluded while new support claims remain", () => {
   const result = validateSourceFirstFindings({ findings: [
@@ -49,4 +53,24 @@ test("known Steam feature confirmations are excluded while new support claims re
   assert.equal(filtered.alreadyCovered.length, 2);
   const extra = { ...result[0], sourceType: "steam_support", category: "purchases" };
   assert.equal(excludeAlreadyCoveredFindings([extra], steam).findings.length, 1);
+});
+
+test("Workshop mention in Steam description is already covered", () => {
+  const docs = steamResearchDocuments(730, { about_the_game: "An upgrade to the Community Workshop lets users create content." });
+  const input = validateSourceFirstFindings({ findings: [
+    { category: "ugc", claim: "The game includes improved community workshop tools", platform: "PC Steam", sourceId: "steam:appdetails:about_the_game", quote: "Community Workshop lets users create content" }
+  ] }, docs);
+  assert.equal(excludeAlreadyCoveredFindings(input, docs).findings.length, 0);
+});
+test("exact support evidence leads are held for manual review even when AI misses them", () => {
+  const docs = [{
+    id: "steam:support:cs2_communication", url: "https://help.steampowered.com/en/faqs/view/example",
+    provenance: "steam_support", field: "CS2 - Communication Penalties", retrievedAt: "2026-12-05",
+    text: "Counter-Strike 2 accounts with communication penalties are muted by default and cannot communicate via voice or text chat unless they are manually unmuted from the scoreboard."
+  }];
+  const leads = officialEvidenceLeads(docs);
+  assert.equal(leads.length, 2);
+  assert.ok(leads.every(lead => lead.reviewStatus === "needs_manual_review"));
+  assert.ok(leads[0].excerpt.includes("voice or text chat"));
+  assert.equal(officialEvidenceLeads(steam).length, 0);
 });

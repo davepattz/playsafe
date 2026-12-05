@@ -2,7 +2,7 @@ import { previewAuthorized } from "@/lib/consolePreviewAuth";
 import { v2Database } from "@/lib/v2Database";
 import { geminiResearch } from "@/lib/geminiResearch";
 import { steamResearchDocuments } from "@/lib/aiSourceFirst";
-import { fetchOfficialResearchDocuments } from "@/lib/aiOfficialDocuments";
+import { fetchOfficialResearchDocuments, officialEvidenceLeads } from "@/lib/aiOfficialDocuments";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" };
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       p_app_id: body.appId, p_title: data.data.name, p_model: research.model,
       p_findings: research.findings, p_grounding_enabled: research.groundingEnabled
     } }).catch(() => null);
-    return Response.json({ ...research, sourceChecks: official.sourceChecks, researchId: saved, storageStatus: saved === null ? "unavailable" : "saved_for_manual_review" }, { headers });
+    return Response.json({ ...research, sourceChecks: official.sourceChecks, officialEvidenceLeads: officialEvidenceLeads(official.documents), researchId: saved, storageStatus: saved === null ? "unavailable" : "saved_for_manual_review" }, { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|gemini_model_unavailable|gemini_grounding_unavailable|no_source_documents|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });

@@ -19,29 +19,44 @@ function supportText(html: string) {
     }[entity.toLowerCase()] ?? entity))
     .replace(/\s+/g, " ").trim();
 }
-export type OfficialSourceResult = { documents: ResearchDocument[]; sourceChecks: Array<{ id: string; status: "retrieved" | "unavailable" | "unusable" }> };
+export type SourceCheck = {
+  id: string;
+  url: string;
+  status: "retrieved" | "unavailable" | "unusable";
+  reason: string;
+  length: number;
+  // Protected inspector only: a short excerpt showing the text that reached Gemini.
+  preview: string;
+};
+export type OfficialSourceResult = { documents: ResearchDocument[]; sourceChecks: SourceCheck[] };
 export async function fetchOfficialResearchDocuments(appId: number, fetcher: typeof fetch = fetch): Promise<OfficialSourceResult> {
   const sources = registry[appId] ?? [];
   const result = await Promise.all(sources.slice(0, 3).map(async source => {
-    const failed = (status: "unavailable" | "unusable") => ({ doc: null, check: { id: source.id, status } });
+    const failed = (status: "unavailable" | "unusable", reason: string, text = "") => ({
+      doc: null, check: {
+        id: source.id, url: source.url, status, reason, length: text.length, preview: text.slice(0, 480)
+      } satisfies SourceCheck
+    });
     try {
       const response = await fetcher(source.url, {
         redirect: "error", cache: "no-store", signal: AbortSignal.timeout(3500),
         headers: { "Accept": "text/html, text/plain", "Accept-Language": "en" }
       });
-      if (!response.ok || !/^(text\/html|text\/plain)\b/i.test(response.headers.get("content-type") ?? "")) return failed("unavailable");
-      if (Number(response.headers.get("content-length") ?? 0) > 300_000) return failed("unusable");
+      if (!response.ok) return failed("unavailable", "http_" + response.status);
+      if (!/^(text\/html|text\/plain)\b/i.test(response.headers.get("content-type") ?? "")) return failed("unusable", "unsupported_content_type");
+      if (Number(response.headers.get("content-length") ?? 0) > 300_000) return failed("unusable", "large_response");
       const html = await response.text();
-      if (html.length > 300_000) return failed("unusable");
+      if (html.length > 300_000) return failed("unusable", "large_response");
       const text = supportText(html);
       // Sites sometimes serve JavaScript shells or challenges, not the support article.
-      if (text.length < 180 || !/counter.strike|weapon case|container|communication penal/i.test(text)) return failed("unusable");
+      if (text.length < 180) return failed("unusable", "too_short", text);
+      if (!/counter.strike|weapon case|container|communication penal/i.test(text)) return failed("unusable", "article_not_recognised", text);
       const doc: ResearchDocument = {
         id: source.id, url: source.url, provenance: "steam_support",
         field: source.title, retrievedAt: new Date().toISOString(), text: text.slice(0, 4200)
       };
-      return { doc, check: { id: source.id, status: "retrieved" as const } };
-    } catch { return failed("unavailable"); }
+      return { doc, check: { id: source.id, url: source.url, status: "retrieved" as const, reason: "ok", length: doc.text.length, preview: doc.text.slice(0, 480) } };
+    } catch { return failed("unavailable", "request_failed"); }
   }));
   return {
     documents: result.flatMap(x => x.doc ? [x.doc] : []),
@@ -54,6 +69,7 @@ export async function fetchOfficialResearchDocuments(appId: number, fetcher: typ
 export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], documents: ResearchDocument[]) {
   const steamFields = documents.filter(d => d.provenance === "steam_appdetails");
   const categories = steamFields.find(d => d.field === "categories")?.text.toLowerCase() ?? "";
+  const about = steamFields.find(d => d.field === "about_the_game")?.text.toLowerCase() ?? "";
   const hasMatureNote = steamFields.some(d => d.field === "content_descriptors.notes");
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
@@ -61,9 +77,32 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
     const known = finding.sourceType === "steam_appdetails" &&
       ((finding.category === "purchases" && categories.includes("in-app purchases")) ||
       (finding.category === "online" && /multi-player|online pvp|online co-op/.test(categories)) ||
-      (finding.category === "ugc" && categories.includes("steam workshop") && finding.sourceField === "categories") ||
+      (finding.category === "ugc" && (categories.includes("steam workshop") || about.includes("community workshop") || about.includes("steam workshop"))) ||
       (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote));
     (known ? excluded : remaining).push(finding);
   }
   return { findings: remaining, alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })) };
+}
+
+// Source leads are exact excerpts from fetched support text, not AI judgements.
+// They are never injected into public reports or marked as verified claims.
+export function officialEvidenceLeads(documents: ResearchDocument[]) {
+  const leads: Array<{ category: "communication_controls" | "loot_boxes" | "purchases"; sourceId: string; sourceUrl: string; excerpt: string; reviewStatus: "needs_manual_review" }> = [];
+  for (const doc of documents.filter(d => d.provenance === "steam_support")) {
+    const content = doc.text.toLowerCase();
+    const patterns: Array<{ category: "communication_controls" | "loot_boxes" | "purchases"; phrase: string; required: RegExp }> = [
+      { category: "communication_controls", phrase: "voice or text chat", required: /communication penalt|muted by default|manually unmuted/ },
+      { category: "communication_controls", phrase: "manually unmuted", required: /scoreboard|voice|text chat/ },
+      { category: "loot_boxes", phrase: "weapon case", required: /key|random|container|rent/ },
+      { category: "purchases", phrase: "x-ray scanner", required: /container|case|key/ }
+    ];
+    for (const pattern of patterns) {
+      const index = content.indexOf(pattern.phrase);
+      if (index < 0 || !pattern.required.test(content)) continue;
+      const excerpt = doc.text.slice(Math.max(0, index - 70), Math.min(doc.text.length, index + pattern.phrase.length + 110)).trim();
+      if (excerpt.length < 25) continue;
+      leads.push({ category: pattern.category, sourceId: doc.id, sourceUrl: doc.url, excerpt, reviewStatus: "needs_manual_review" });
+    }
+  }
+  return leads.slice(0, 8);
 }
