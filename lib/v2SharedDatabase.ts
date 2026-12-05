@@ -42,6 +42,10 @@ export function sharedStatement(path: string, body?: unknown) {
   const [endpoint, query] = path.split("?", 2);
   const params = new URLSearchParams(query);
   const args = body as Record<string, unknown> | undefined;
+  if (endpoint === "rpc/ai_save_research" && args) {
+    return { text: "select public.ai_save_research($1::bigint,$2::text,$3::text,$4::jsonb,$5::boolean) as result",
+      values: [args.p_app_id,args.p_title,args.p_model,JSON.stringify(args.p_findings),args.p_grounding_enabled], scalar: true };
+  }
   if (endpoint === "v3_igdb_platform_cache") {
     const raw = args ? String(args.igdb_id) : params.get("igdb_id")?.slice(3) ?? "";
     if (!/^[1-9]\d{0,15}$/.test(raw) || !Number.isSafeInteger(Number(raw))) throw new Error("Invalid platform cache ID");
