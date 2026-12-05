@@ -287,8 +287,8 @@ test("research v5 separates extraction and comparison, retains existing approved
  assert.match(fs,/findings, alreadyCovered, notPositiveGameplay, parseStatus/);
  assert.match(api,/p_findings: research\.findings/);
  assert.match(api,/source_extraction_coverage_comparison_v6/);
- assert.match(inspector,/Extraction and coverage comparison/);
- assert.match(inspector,/No evidence was extracted by Gemini/);
+ assert.match(inspector,/Extraction and coverage/);
+ assert.match(inspector,/Gemini extracted no evidence/);
 });
 
 test("short Steam categories verify by full discrete label, never by partial text or invented label",()=>{
