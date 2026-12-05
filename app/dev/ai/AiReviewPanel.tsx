@@ -155,7 +155,7 @@ function ReviewItem({finding, draft, review, onSave, busy}: {
       <select value={category} onChange={event=>setCategory(event.target.value)} className="mt-1 block w-full rounded border p-2">
         <option value={finding.category}>{finding.category}</option>
         {finding.category === "loot_boxes" && <option value="purchases">purchases (regional container mechanics)</option>}
-        {romanceOnlyEvidence(finding as Parameters<typeof romanceOnlyEvidence>[0]) && <option value="romance">romance (informational, not mature themes)</option>}
+        {romanceOnlyEvidence(finding) && <option value="romance">romance (informational, not mature themes)</option>}
       </select>
     </label>
     <label className="block text-sm">Reviewed claim
