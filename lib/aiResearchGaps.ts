@@ -17,23 +17,27 @@ export function detectEvidenceGaps(documents: ResearchDocument[]): EvidenceGap[]
   return gaps;
 }
 const signals: Record<EvidenceGap["category"], RegExp> = {
-  voice_chat: /voice[ -]?chat|voice communication|voice comms/i,
-  text_chat: /text[ -]?chat|text communication/i,
-  communication_controls: /mut(?:e|ed|ing)|block(?:ed|ing)? (?:player|user)|communication penalt|parental (?:control|communication)/i,
-  loot_boxes: /weapon case|case key|container|random(?:ly)? (?:item|reward)|opening cases/i,
-  purchases: /rent(?:al|ed)?|case key|purchase|buying|paid item|weapon case|x-ray scanner/i
+  voice_chat: /\b(?:voice[ -]?chat|voice communication|voice comms)\b/i,
+  text_chat: /\b(?:text[ -]?chat|text communication)\b/i,
+  communication_controls: /\b(?:mut(?:e|ed|ing)|block(?:ed|ing)? (?:player|user)|communication penalt|parental (?:control|communication))\b/i,
+  loot_boxes: /\b(?:weapon cases?|case keys?|containers?|random(?:ly)? (?:item|reward)|opening cases)\b/i,
+  purchases: /\b(?:rent(?:al|ed|ing)?|case keys?|purchas(?:e|es|ed|ing)|buying|paid item|weapon cases?|x-ray scanner)\b/i
 };
 export function matchEvidenceGaps(documents: ResearchDocument[], gaps: EvidenceGap[]) {
-  const matches: Array<{ category: EvidenceGap["category"]; sourceId: string; sourceUrl: string; publishedAt?: string; excerpt: string; status: "needs_manual_review" }> = [];
+  const matches: Array<{ category: EvidenceGap["category"]; sourceId: string; sourceUrl: string; publishedAt?: string; regionalContext?: string; excerpt: string; status: "needs_manual_review" }> = [];
   for (const doc of documents.filter(d => d.provenance === "steam_news_api")) {
     for (const gap of gaps) {
       const match = signals[gap.category].exec(doc.text);
       if (!match || match.index === undefined) continue;
       const start = Math.max(0, match.index - 100);
       const end = Math.min(doc.text.length, match.index + match[0].length + 160);
+      // A geographic qualifier in the announcement must not be dropped
+      // when the evidence is presented out of context.
+      const regionalContext = /\bSwitzerland\b/i.test(doc.text) && /\bX-Ray Scanner\b/i.test(doc.text)
+        ? "Switzerland-only feature described in source" : undefined;
       matches.push({
         category: gap.category, sourceId: doc.id, sourceUrl: doc.url,
-        publishedAt: doc.publishedAt, excerpt: doc.text.slice(start, end).trim(),
+        publishedAt: doc.publishedAt, regionalContext, excerpt: doc.text.slice(start, end).trim(),
         status: "needs_manual_review"
       });
       if (matches.length >= 12) return matches;

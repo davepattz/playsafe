@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractValveBlogArticle, getValveBlogDocument, parseSteamNewsItems, getSteamNewsDocuments, steamNewsWindows, inspectSteamNewsItems } from "../lib/aiOfficialNews.ts";
+import { extractValveBlogArticle, getValveBlogDocument, parseSteamNewsItems, getSteamNewsDocuments, steamNewsWindows, inspectSteamNewsItems, cleanSteamNewsText } from "../lib/aiOfficialNews.ts";
 import { validateSourceFirstFindings } from "../lib/aiSourceFirst.ts";
 
 const legacy = "We take feedback about communication abuse seriously, and in the past we've shipped settings that let customers control their exposure to other players' avatars, names, and voice/text chat. (You can find these in Settings->Game->Communication and on the scoreboard). The settings are useful, but they have the downside of squelching communication indiscriminately. Players can choose to manually unmute other users and this default mute system helps manage abusive chat reports. As always, you can send feedback to Valve.";
@@ -159,4 +159,13 @@ test("Steam CDN developer announcement URLs match the feed and gid exactly", () 
   ]) {
     assert.equal(parseSteamNewsItems(wrap(unsafe),730,"2026-12-05").length,0);
   }
+});
+
+test("Steam BBCode is removed while retaining readable official announcement text", () => {
+  const text = cleanSteamNewsText("[p]\\\\[ MISC ][/p][list][*][p]Added in-game lobby voice chat and voice chat during Premier Pick/Ban phase.[/p][/*][/list]");
+  assert.ok(text.includes("Added in-game lobby voice chat"));
+  assert.ok(!text.includes("[p]"));
+  assert.ok(!text.includes("[list]"));
+  assert.ok(!text.includes("[*]"));
+  assert.equal(cleanSteamNewsText("Players&#8217; items"),"Players’ items");
 });

@@ -21,6 +21,19 @@ function cleanText(input: string) {
     }[entity.toLowerCase()] ?? entity))
     .replace(/\s+/g, " ").trim();
 }
+// Steam news contents use BBCode rather than HTML; strip markup while
+// preserving visible article text for exact-source quote validation.
+export function cleanSteamNewsText(input: string) {
+  return cleanText(input
+    .replace(/\[url=[^\]]*\]/gi, " ")
+    .replace(/\[\/?(?:p|list|\*|i|b|u|url|h1|h2|h3|quote|code|table|tr|td)(?:=[^\]]*)?\]/gi, " ")
+    .replace(/\\\[/g, "[")
+  ).replace(/&#(?:x([0-9a-f]+)|([0-9]+));/gi, (original, hex: string | undefined, dec: string | undefined) => {
+    const point = parseInt(hex ?? dec ?? "", hex ? 16 : 10);
+    return Number.isInteger(point) && point > 0 && point <= 0x10ffff &&
+      !(point >= 0xd800 && point <= 0xdfff) ? String.fromCodePoint(point) : original;
+  }).replace(/\s+/g, " ").trim();
+}
 function check(id: string, url: string, status: SourceCheck["status"], reason: string, text = ""): SourceCheck {
   return { id, url, status, reason, length: text.length, preview: text.slice(0, 480) };
 }
@@ -89,7 +102,7 @@ export function inspectSteamNewsItems(payload: unknown, appId: number, retrieved
   const result = appnews as Record<string, unknown>;
   if (result.appid !== appId || !Array.isArray(result.newsitems)) return { documents, summary };
   summary.returned = result.newsitems.length;
-  const relevant = /voice[ -]?chat|text[ -]?chat|mut(?:e|ing|ed)|communication|case key|weapon case|container|rent(?:al|ed)?|x-ray scanner|random(?:ly)? (?:item|reward)|(?:opening|unlocking) cases/i;
+  const relevant = /\b(?:voice[ -]?chat|text[ -]?chat|mut(?:e|ing|ed)|communication|case key|weapon cases?|containers?|rent(?:al|ed|ing)?|x-ray scanner|random(?:ly)? (?:item|reward)|(?:opening|unlocking) cases)\b/i;
   for (const record of result.newsitems.slice(0, 60)) {
     summary.inspected++;
     if (!record || typeof record !== "object") { summary.skipped.invalid++; continue; }
@@ -129,7 +142,7 @@ export function inspectSteamNewsItems(payload: unknown, appId: number, retrieved
         url.search || url.hash || url.href.length > 600) {
       summary.skipped.url++; continue;
     }
-    const text = cleanText(item.contents).slice(0, 4500);
+    const text = cleanSteamNewsText(item.contents).slice(0, 4500);
     if (!relevant.test(text) || text.length < 100) { summary.skipped.body++; continue; }
     const timestamp = typeof item.date === "number" && item.date > 1200000000 &&
       item.date < Date.now() / 1000 + 86400 ? new Date(item.date * 1000).toISOString().slice(0, 10) : undefined;
