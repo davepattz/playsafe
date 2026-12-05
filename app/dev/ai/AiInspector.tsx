@@ -5,13 +5,23 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [id, setId] = useState("730");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   async function run() {
-    setBusy(true); setResult("");
+    setBusy(true); setResult(""); setCopyStatus("idle");
     try {
       const response = await fetch("/api/dev/ai", { method: "POST", headers: { "Content-Type": "application/json", ...(requiresKey ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ appId: Number(id) }) });
       setResult(JSON.stringify(await response.json(), null, 2));
     } catch { setResult("Research request failed."); }
     finally { setBusy(false); }
+  }
+  async function copyResult() {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(result);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
   }
   return <main className="mx-auto max-w-5xl space-y-4 p-6">
     <h1 className="text-2xl font-bold">AI research inspector</h1>
@@ -19,6 +29,15 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
     {requiresKey && <label className="block">Diagnostic key <input type="password" autoComplete="off" className="rounded border p-2" value={key} onChange={e => setKey(e.target.value)} /></label>}
     <label className="block">Steam App ID <input className="rounded border p-2" value={id} onChange={e => setId(e.target.value)} /></label>
     <button className="rounded border px-4 py-2" disabled={busy || (requiresKey && key.length < 32) || !/^[1-9]\d*$/.test(id)} onClick={run}>{busy ? "Researching…" : "Run research"}</button>
-    <pre className="overflow-auto whitespace-pre-wrap break-all rounded border p-4 text-sm">{result}</pre>
+    <section aria-label="Research result" className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Result</h2>
+        <div className="flex items-center gap-3">
+          <span role="status" aria-live="polite" className="text-sm">{copyStatus === "copied" ? "Copied!" : copyStatus === "failed" ? "Unable to copy. Select the text manually." : ""}</span>
+          <button type="button" className="rounded border px-3 py-2 text-sm disabled:opacity-50" disabled={!result || busy} onClick={copyResult}>Copy result</button>
+        </div>
+      </div>
+      <pre className="overflow-auto whitespace-pre-wrap break-all rounded border p-4 text-sm">{result}</pre>
+    </section>
   </main>;
 }
