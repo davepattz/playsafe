@@ -3,13 +3,14 @@ import { useState } from "react";
 export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [key, setKey] = useState("");
   const [id, setId] = useState("730");
+  const [mode, setMode] = useState<"sources" | "research">("sources");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   async function run() {
     setBusy(true); setResult(""); setCopyStatus("idle");
     try {
-      const response = await fetch("/api/dev/ai", { method: "POST", headers: { "Content-Type": "application/json", ...(requiresKey ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ appId: Number(id) }) });
+      const response = await fetch("/api/dev/ai", { method: "POST", headers: { "Content-Type": "application/json", ...(requiresKey ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ appId: Number(id), mode }) });
       setResult(JSON.stringify(await response.json(), null, 2));
     } catch { setResult("Research request failed."); }
     finally { setBusy(false); }
@@ -28,7 +29,14 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
     <p>Protected diagnostic only. All findings are unverified and never published.</p>
     {requiresKey && <label className="block">Diagnostic key <input type="password" autoComplete="off" className="rounded border p-2" value={key} onChange={e => setKey(e.target.value)} /></label>}
     <label className="block">Steam App ID <input className="rounded border p-2" value={id} onChange={e => setId(e.target.value)} /></label>
-    <button className="rounded border px-4 py-2" disabled={busy || (requiresKey && key.length < 32) || !/^[1-9]\d*$/.test(id)} onClick={run}>{busy ? "Researching…" : "Run research"}</button>
+    <label className="block">Test mode
+      <select className="ml-2 rounded border p-2" value={mode} onChange={e => setMode(e.target.value as "sources" | "research")}>
+        <option value="sources">Sources only (no Gemini tokens)</option>
+        <option value="research">Gemini research (6-hour result cache)</option>
+      </select>
+    </label>
+    <p className="text-sm">Source previews have a separate limit of 30 per UTC day and one per minute. Gemini research retains its existing 10-per-day limit. Cached research does not use another Gemini request.</p>
+    <button className="rounded border px-4 py-2" disabled={busy || (requiresKey && key.length < 32) || !/^[1-9]\d*$/.test(id)} onClick={run}>{busy ? "Loading…" : mode === "sources" ? "Inspect sources" : "Run AI research"}</button>
     <section aria-label="Research result" className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Result</h2>
