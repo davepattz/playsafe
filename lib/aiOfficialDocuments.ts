@@ -119,10 +119,12 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
   const notPositiveGameplay: Array<{category:string;sourceId:string;reason:string}> = [];
+  const coverageDecisions: Array<{finding:SourceFirstFinding;coverage:"new_finding"|"already_covered"|"misclassified"|"unverified";reason?:string}> = [];
   for (const finding of findings) {
     const categoryError = misclassifiedPositiveGameplay(finding);
     if (categoryError) {
       notPositiveGameplay.push({category:finding.category,sourceId:finding.sourceId,reason:categoryError});
+      coverageDecisions.push({finding,coverage:"misclassified",reason:categoryError});
       continue;
     }
     const known = finding.sourceType === "steam_appdetails" &&
@@ -134,10 +136,11 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
       (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote) ||
       (finding.category === "mature_themes" && finding.sourceField === "content_descriptors.notes" && hasMatureNote && finding.status === "source_quote_matched_unreviewed"));
     (known ? excluded : remaining).push(finding);
+    coverageDecisions.push({finding,coverage:finding.status==="unverified" ? "unverified" : known ? "already_covered" : "new_finding"});
   }
   return { findings: remaining,
     alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })),
-    notPositiveGameplay };
+    notPositiveGameplay, coverageDecisions };
 }
 
 // Source leads are exact excerpts from fetched support text, not AI judgements.
