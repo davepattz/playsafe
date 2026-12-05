@@ -19,7 +19,9 @@ export function conciseApprovedEvidence(items: ApprovedPreviewEvidence[]): Publi
     const regional=item.scope==="regional_historical_announced";
     const quote=item.supportingQuote;
     let detail:string;
-    if (item.category==="voice_chat" && /lobby voice chat|Premier Pick\/Ban/i.test(quote)) {
+    if (item.category==="romance" && /\b(?:court and marry|courtship|romance|marriage|marry|dating|bachelors? and bachelorettes?)\b/i.test(quote)) {
+      detail="The Steam developer description documents optional dating, courtship or marriage";
+    } else if (item.category==="voice_chat" && /lobby voice chat|Premier Pick\/Ban/i.test(quote)) {
       detail="Valve documented lobby and Premier Pick/Ban voice chat";
     } else if(item.category==="voice_chat" && /push.to.talk|hitching/i.test(quote)) {
       detail="Valve documented push-to-talk settings and voice-chat performance improvements";

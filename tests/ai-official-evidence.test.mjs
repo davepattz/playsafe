@@ -86,3 +86,29 @@ test("Steam Support navigation shell is rejected even when title mentions CS2 co
   assert.ok(result.sourceChecks.every(check => check.reason === "article_body_missing"));
   assert.ok(result.sourceChecks[0].preview.includes("Steam Support"));
 });
+
+test("new Gemini romance from Steam description is classified as already covered by PlaySafe",()=>{
+  const docs=steamResearchDocuments(413150,{
+    about_the_game:"Court and marry a partner to share your life on the farm with. There are 12 bachelors and bachelorettes to woo."
+  });
+  const extracted=validateSourceFirstFindings({findings:[{
+    category:"romance",claim:"Characters can court and marry on the farm.",
+    platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+    quote:"Court and marry a partner to share your life on the farm with."
+  }]},docs);
+  const output=excludeAlreadyCoveredFindings(extracted,docs);
+  assert.equal(output.findings.length,0);
+  assert.deepEqual(output.alreadyCovered,[{category:"romance",sourceId:"steam:appdetails:about_the_game"}]);
+});
+test("new romance evidence without deterministic description coverage remains reviewable",()=>{
+  const docs=steamResearchDocuments(444444,{
+    about_the_game:"Discover a beautiful world with characters and adventures. Friendly players can explore a vibrant village."
+  });
+  const candidate={
+    category:"romance",claim:"Romantic relationships can develop.",
+    platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+    quote:"Friendly players can explore a vibrant village."
+  };
+  const parsed=validateSourceFirstFindings({findings:[candidate]},docs);
+  assert.equal(excludeAlreadyCoveredFindings(parsed,docs).findings.length,1);
+});
