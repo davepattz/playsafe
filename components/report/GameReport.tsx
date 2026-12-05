@@ -211,7 +211,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
           : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
         <div className="mb-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
           <h3 className="font-bold">Player communication</h3>
-          <p className="mt-1 text-sm text-ps-muted">Communication features identified in available game information. Unknown does not mean unavailable.</p>
+          <p className="mt-1 text-sm text-ps-muted">Communication features identified from available game information. Features not identified may still be present.</p>
           <dl className="mt-3 divide-y divide-ps-divider">
             {communication.map(item => {
               const identified = item.status === "Identified" || item.status === "Verified";
@@ -221,15 +221,16 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
                 <dt className="min-w-0 text-sm font-semibold">{item.label}</dt>
                 <dd className="shrink-0"><ReportStatus
                   state={identified ? controls ? "no_concerns_identified" : "potential_concern" : related ? "informational" : "insufficient_information"}
-                  label={identified ? controls ? "Identified" : "Potential concern" : related ? "Related information" : "Unknown"} /></dd>
+                  label={identified ? controls ? "Identified" : "Potential concern" : related ? "Related information" : "Not identified"} /></dd>
               </div>;
             })}
           </dl>
+          {communication.some(item => item.scope) && <p className="mt-2 text-xs text-ps-muted">{communication.find(item => item.scope)?.scope}</p>}
           {communication.some(item => item.label === "Communication controls" && ["Identified", "Verified"].includes(item.status)) && <p className="mt-2 text-xs text-ps-muted">Identified controls do not guarantee safe communication.</p>}
           {communication.some(item => item.status === "Related information") && <p className="mt-2 text-xs text-ps-muted">Related information is not independently verified for the Steam edition.</p>}
           {communication.some(item => item.evidence) && <details className="mt-2 border-t border-ps-divider pt-1 text-sm text-ps-muted">
             <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
-            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.status} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
+            <ul className="mt-2 list-disc space-y-2 pl-5">{communication.filter(item => item.evidence).map(item => <li key={item.label}><strong>{item.label}:</strong> {item.evidence} · {item.status} · {item.source === "IGDB" && igdbGameplay ? <><a className="underline" href={igdbGameplay.sourceUrl}>IGDB</a> (Steam edition applicability unconfirmed)</> : <><a className="underline" href={item.sourceUrl ?? game.storeUrl}>{item.source}</a>{item.additionalSourceUrl && <> · <a className="underline" href={item.additionalSourceUrl}>Additional source</a></>}{item.scope && <> · {item.scope}</>}{item.reviewedAt && <> · Reviewed <time dateTime={item.reviewedAt}>{item.reviewedAt}</time></>}</>}</li>)}</ul>
           </details>}
         </div>
         {findings(["onlineInteraction", "userContent"])}

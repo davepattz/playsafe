@@ -25,7 +25,7 @@ export function playerCommunication(game: SteamGameMetadata, context: IgdbGamepl
   const chatDescriptor = descriptors.find(d => /^(?:in[- ]game chat|chat|chat function|chat functionality)$/i.test(d));
   const rows = rules.map(([label, pattern]) => {
     const reviewed = verified?.features[label];
-    if (reviewed && verified) return {label, status:"Verified", source:"Valve support", evidence:reviewed, sourceUrl:verified.sourceUrl, reviewedAt:verified.reviewedAt};
+    if (reviewed && verified) return {label, status:"Verified", source:verified.sourceName ?? "Valve support", evidence:reviewed, sourceUrl:verified.sourceUrl, additionalSourceUrl:verified.additionalSourceUrl, scope:verified.scope, reviewedAt:verified.reviewedAt};
 
     const mentions = steam.filter(c=>pattern.test(c));
     const direct = mentions.find(c=>!excluded.test(c));
@@ -36,7 +36,7 @@ export function playerCommunication(game: SteamGameMetadata, context: IgdbGamepl
     const supplementary = !mentions.length && !category && !descriptor ? related.find(c=>pattern.test(c)&&!excluded.test(c)) : undefined;
     const evidence = ambiguous ? undefined : category ?? direct ?? (descriptor ? "Classification advice: " + descriptor : undefined);
     const source = evidence ? "Steam" : supplementary ? "IGDB" : null;
-    return {label, status: evidence ? "Identified" : supplementary ? "Related information" : "Unknown", source, evidence: evidence ?? supplementary ?? null, sourceUrl: evidence ? game.storeUrl : supplementary ? context?.sourceUrl : undefined, reviewedAt: undefined};
+    return {label, status: evidence ? "Identified" : supplementary ? "Related information" : "Unknown", source, evidence: evidence ?? supplementary ?? null, sourceUrl: evidence ? game.storeUrl : supplementary ? context?.sourceUrl : undefined, reviewedAt: undefined, additionalSourceUrl: undefined, scope: undefined};
   });
   // A verified or identified chat subtype also establishes general chat.
   const general = rows.find(row=>row.label==="In-game chat");

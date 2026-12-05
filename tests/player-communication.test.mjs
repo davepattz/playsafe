@@ -41,3 +41,19 @@ test("CS2 verified evidence is scoped to app 730 and does not infer proximity",(
  assert.equal(row(game({appId:731}),"Voice chat").status,"Unknown");
  assert.equal(row(game({appId:730,appType:"dlc"}),"Voice chat").status,"Unknown");
 });
+
+test("Call of Duty launcher has scoped publisher evidence and two sources",()=>{
+ const g=game({appId:1938090});
+ const rows=playerCommunication(g);
+ assert.equal(rows.length,5);
+ for(const item of rows){
+  assert.equal(item.status,"Verified");
+  assert.equal(item.source,"Activision support");
+  assert.match(item.scope,/Black Ops 7 and Warzone/);
+  assert.match(item.sourceUrl,/support.activision.com\/warzone/);
+  assert.match(item.additionalSourceUrl,/black-ops-7/);
+ }
+ assert.equal(row(game({appId:1938091}),"Voice chat").status,"Unknown");
+ assert.equal(row(game({appId:1938090,appType:"dlc"}),"Voice chat").status,"Unknown");
+ assert.equal(row(game({appId:730}),"Voice chat").source,"Valve support");
+});
