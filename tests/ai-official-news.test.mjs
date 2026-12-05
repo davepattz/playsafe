@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { extractValveBlogArticle, getValveBlogDocument, parseSteamNewsItems, getSteamNewsDocuments, steamNewsWindows } from "../lib/aiOfficialNews.ts";
+import { extractValveBlogArticle, getValveBlogDocument, parseSteamNewsItems, getSteamNewsDocuments, steamNewsWindows, inspectSteamNewsItems } from "../lib/aiOfficialNews.ts";
 import { validateSourceFirstFindings } from "../lib/aiSourceFirst.ts";
 
 const legacy = "We take feedback about communication abuse seriously, and in the past we've shipped settings that let customers control their exposure to other players' avatars, names, and voice/text chat. (You can find these in Settings->Game->Communication and on the scoreboard). The settings are useful, but they have the downside of squelching communication indiscriminately. Players can choose to manually unmute other users and this default mute system helps manage abusive chat reports. As always, you can send feedback to Valve.";
@@ -104,4 +104,35 @@ test("official CS2 community news permalinks are accepted but unrelated communit
   const wrap = item => ({appnews:{appid:730,newsitems:[item]}});
   assert.equal(parseSteamNewsItems(wrap(record),730,"2026-12-05").length,1);
   assert.equal(parseSteamNewsItems(wrap({...record,url:record.url.replace("CSGO","UnrelatedGame")}),730,"2026-12-05").length,0);
+});
+
+test("source preview diagnoses feed and URL rejection instead of silently reporting no news", async () => {
+  const shared = {
+    gid: "1234567890123456701", title: "CS2 Update", date: 1752600000,
+    contents: "Players can use voice chat during Premier selection. Voice chat is also available in lobby. The feature was introduced in the announced version.",
+    url: "https://store.steampowered.com/news/app/730/view/1234567890123456701"
+  };
+  const payload = { appnews: { appid: 730, newsitems: [
+    {...shared, feedname:"random_feed"},
+    {...shared, feedname:"steam_community_announcements", url:"https://evil.example/news"},
+    {...shared, feedname:"steam_community_announcements"}
+  ]}};
+  const result = inspectSteamNewsItems(payload, 730, "2026-12-05");
+  assert.equal(result.documents.length, 1);
+  assert.deepEqual({returned:result.summary.returned, inspected:result.summary.inspected, accepted:result.summary.accepted}, {returned:3, inspected:3, accepted:1});
+  assert.equal(result.summary.skipped.feed,1);
+  assert.equal(result.summary.skipped.url,1);
+  assert.ok(result.summary.feedSamples.includes("random_feed"));
+  assert.ok(result.summary.urlHostSamples.includes("evil.example"));
+  const fetchResult = await getSteamNewsDocuments(730, async () =>
+    new Response(JSON.stringify(payload),{headers:{"content-type":"application/json"}}));
+  assert.equal(fetchResult.sourceChecks[0].newsFilter.returned,3);
+  assert.equal(fetchResult.sourceChecks[0].newsFilter.skipped.feed,1);
+  assert.equal(fetchResult.documents.length,1);
+});
+test("source preview distinguishes empty API responses from filtered valid-looking posts", () => {
+  const result = inspectSteamNewsItems({ appnews: { appid:730, newsitems:[] } },730,"2026-12-05");
+  assert.equal(result.summary.returned,0);
+  assert.equal(result.summary.accepted,0);
+  assert.deepEqual(result.summary.feedSamples,[]);
 });
