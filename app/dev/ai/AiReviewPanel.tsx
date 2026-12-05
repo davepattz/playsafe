@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ReportStatus } from "@/components/report/ReportSections";
 import { consolidateApprovedEvidence } from "@/lib/aiApprovedReportPreview";
+import { romanceOnlyEvidence } from "@/lib/aiFindingReview";
 type Finding = {
   category: string; claim: string; supportingQuote: string; status: string;
   sourceUrl: string; publishedAt?: string;
@@ -16,7 +17,7 @@ type ApprovedEvidence = {
   scope:"historical_announced"|"regional_historical_announced";
 };
 type ApprovedPreview = {
-  sections:{ playerCommunication:ApprovedEvidence[]; spendingConsiderations:ApprovedEvidence[]; userGeneratedContent:ApprovedEvidence[] };
+  sections:{ playerCommunication:ApprovedEvidence[]; spendingConsiderations:ApprovedEvidence[]; userGeneratedContent:ApprovedEvidence[]; romanceRelationships:ApprovedEvidence[] };
   approvedCount:number; displayedCount:number; excludedCount:number;
   disclaimer:string; reportStatus:"private_preview_only";
 };
@@ -100,6 +101,22 @@ function UserContentPreview({items}: {items:ApprovedEvidence[]}) {
     </article>
   </div>;
 }
+function RomancePreview({items}: {items:ApprovedEvidence[]}) {
+  if (!items.length) return null;
+  return <section className="rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-6">
+    <h3 className="mb-4 text-2xl font-bold tracking-tight">Content suitability</h3>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <article className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
+        <h4 className="mb-2 text-lg font-bold leading-tight">Romance and relationships</h4>
+        <ReportStatus state="informational" label="Romance identified"/>
+        <p className="mt-2 text-sm leading-relaxed text-ps-muted">
+          Dating and marriage are informational. Mature themes and sexual content are assessed separately.
+        </p>
+        <ApprovedEvidenceDropdown items={items}/>
+      </article>
+    </div>
+  </section>;
+}
 function SpendingPreview({items}: {items:ApprovedEvidence[]}) {
   const groups=previewGroups(items);
   const purchase=groups.find(group=>group.category==="purchases");
@@ -138,6 +155,7 @@ function ReviewItem({finding, draft, review, onSave, busy}: {
       <select value={category} onChange={event=>setCategory(event.target.value)} className="mt-1 block w-full rounded border p-2">
         <option value={finding.category}>{finding.category}</option>
         {finding.category === "loot_boxes" && <option value="purchases">purchases (regional container mechanics)</option>}
+        {romanceOnlyEvidence(finding as Parameters<typeof romanceOnlyEvidence>[0]) && <option value="romance">romance (informational, not mature themes)</option>}
       </select>
     </label>
     <label className="block text-sm">Reviewed claim
@@ -228,6 +246,7 @@ export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: 
         <p className="text-sm font-semibold">Proposed additions only. The existing report statuses, concerns and evidence remain unchanged.</p>
         <CommunicationPreview items={preview.sections.playerCommunication} userContent={preview.sections.userGeneratedContent ?? []}/>
         <SpendingPreview items={preview.sections.spendingConsiderations}/>
+        <RomancePreview items={preview.sections.romanceRelationships ?? []}/>
       </section>}
       {run.findings.map((finding,index)=>{
         const review=run.reviews.find(r=>r.index===index);
