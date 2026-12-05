@@ -1,4 +1,4 @@
-import { validateReviewDecision } from "./aiFindingReview";
+import { validateReviewDecision } from "./aiFindingReview.ts";
 import type { SourceFirstFinding } from "./aiSourceFirst";
 
 type ReviewRow = { index:number; decision:"approved"|"rejected"; category?:string|null; claim?:string|null };
