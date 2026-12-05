@@ -141,7 +141,7 @@ export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: 
         <h3 className="text-xl font-bold">Private report preview — {run.title}</h3>
         <p className="text-sm text-ps-muted">{preview.approvedCount} approved · {preview.displayedCount} displayed · {preview.excludedCount} excluded</p>
         <p className="text-sm text-ps-muted">{preview.disclaimer}</p>
-        <p className="text-sm font-semibold">Proposed additions only. The existing report's statuses, concerns and evidence remain unchanged.</p>
+        <p className="text-sm font-semibold">Proposed additions only. The existing report statuses, concerns and evidence remain unchanged.</p>
         <PreviewSection title="Online safety → Player communication" items={preview.sections.playerCommunication}/>
         <PreviewSection title="Spending considerations" items={preview.sections.spendingConsiderations}/>
       </section>}
