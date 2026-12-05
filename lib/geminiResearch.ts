@@ -17,7 +17,7 @@ export const geminiResearch = {
     if (documents.length === 0) throw new Error("no_source_documents");
     const today = new Date().toISOString().slice(0, 10);
     if (today !== day) { day = today; requests = 0; }
-    if (active || requests >= 10) throw new Error("diagnostic_limit");
+    if (active || requests >= 30) throw new Error("diagnostic_limit");
     active = true;
     requests++;
     const start = Date.now();

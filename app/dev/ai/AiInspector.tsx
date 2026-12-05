@@ -35,7 +35,7 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
         <option value="research">Gemini research (6-hour result cache)</option>
       </select>
     </label>
-    <p className="text-sm">Source previews have a separate limit of 30 per UTC day and one per minute. Gemini research retains its existing 10-per-day limit. Cached research does not use another Gemini request.</p>
+    <p className="text-sm">Source previews have a separate limit of 30 per UTC day and one per minute. Gemini research allows 30 requests per UTC day. Cached research does not use another Gemini request.</p>
     <button className="rounded border px-4 py-2" disabled={busy || (requiresKey && key.length < 32) || !/^[1-9]\d*$/.test(id)} onClick={run}>{busy ? "Loading…" : mode === "sources" ? "Inspect sources" : "Run AI research"}</button>
     <section aria-label="Research result" className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
