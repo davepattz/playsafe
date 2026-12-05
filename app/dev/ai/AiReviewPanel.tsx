@@ -34,8 +34,8 @@ function ApprovedEvidenceDropdown({items}: {items:ApprovedEvidence[]}) {
     <ul className="list-disc space-y-3 pl-5">
       {deduped.map((item,index)=><li key={item.sourceUrl+":"+index} className="break-words">
         <strong>{item.category==="voice_chat"?"Voice chat":item.category==="communication_controls"
-          ?"Communication controls":item.category==="ugc"?"User-generated content":"In-game purchases"}:</strong> {item.claim}
-        <p className="mt-1">Valve announcement · {item.publishedAt} ·{" "}
+          ?"Communication controls":item.category==="ugc"?"User-generated content":item.category==="romance"?"Romance and relationships":"In-game purchases"}:</strong> {item.claim}
+        <p className="mt-1">{item.publishedAt ? `Valve announcement · ${item.publishedAt}` : "Steam developer description"} ·{" "}
           <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer"
             className="font-bold text-ps-accent underline">Official source</a>
         </p>
