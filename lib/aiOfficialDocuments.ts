@@ -73,9 +73,9 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   const about = steamFields.find(d => d.field === "about_the_game")?.text.toLowerCase() ?? "";
   const hasMatureNote = steamFields.some(d => d.field === "content_descriptors.notes");
   const romanceAlreadyCovered = steamFields.filter(d=>["short_description","about_the_game","detailed_description"].includes(d.field))
-    .some(d=>d.text.split(/[.!?;\\n]+/).some(clause=>
+    .some(d=>d.text.split(/[.!?;\n]+/).some(clause=>
       ASSESSMENT_RULES.romance.some(pattern=>pattern.test(clause)) &&
-      !/\\b(?:no|not|without|never|cannot|free of|planned|coming soon)\\b/i.test(clause)));
+      !/\b(?:no|not|without|never|cannot|free of|planned|coming soon)\b/i.test(clause)));
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
   for (const finding of findings) {
