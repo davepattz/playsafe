@@ -119,8 +119,14 @@ export function inspectSteamNewsItems(payload: unknown, appId: number, retrieved
       /^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname);
     const communityLink = appId === 730 && url.hostname === "steamcommunity.com" &&
       /^\/games\/(?:CSGO|730)\/announcements\/detail\/\d+\/?$/i.test(url.pathname);
+    // Steam's public ISteamNews API commonly supplies its own CDN URLs for
+    // developer announcements. Only the exact official feed/gid path is valid.
+    // Never accept arbitrary CDN paths or other external publisher feeds.
+    const steamCdnLink = url.hostname === "steamstore-a.akamaihd.net" &&
+      url.pathname === "/news/externalpost/steam_community_announcements/" + item.gid;
     if (url.protocol !== "https:" || url.username || url.password || url.port ||
-        (!storeLink && !communityLink) || url.href.length > 600) {
+        (!storeLink && !communityLink && !steamCdnLink) ||
+        url.search || url.hash || url.href.length > 600) {
       summary.skipped.url++; continue;
     }
     const text = cleanText(item.contents).slice(0, 4500);
