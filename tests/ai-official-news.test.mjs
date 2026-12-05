@@ -26,6 +26,13 @@ test("legacy blog source is clearly historical and exact quote remains unreviewe
   }] }, result.documents);
   assert.equal(findings[0].status, "source_quote_matched_unreviewed");
   assert.equal(findings[0].applicability, "historical_legacy_game");
+  const unsafe = validateSourceFirstFindings({ findings: [{
+    category: "communication_controls", platform: "PC Steam", sourceId: result.documents[0].id,
+    claim: "Counter-Strike 2 currently supports these communication muting controls.",
+    quote: "voice/text chat. (You can find these in Settings->Game->Communication and on the scoreboard)"
+  }] }, result.documents);
+  assert.equal(unsafe[0].status, "unverified");
+  assert.equal(unsafe[0].check, "historical_source_not_current_evidence");
 });
 test("published Steam news must match game app and relevant official announcement fields", () => {
   const item = { gid:"1234567890123456789", feedname: "steam_community_announcements", title:"Counter-Strike 2 Update",
