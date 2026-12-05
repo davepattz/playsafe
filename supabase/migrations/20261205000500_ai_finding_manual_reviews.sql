@@ -52,6 +52,7 @@ begin
    if published ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
      and position(substring(published,1,4) in p_claim)=0 then return false; end if;
    if original_quote ~* '\mSwitzerland\M' and p_claim !~* '\mSwitzerland\M' then return false; end if;
+   if original_quote ~* '\mmost hitching\M' and p_claim !~* '\mmost\M' then return false; end if;
    -- A container or scanner does not demonstrate randomized paid rewards.
    if p_category='loot_boxes' and not
      (original_quote ~* '\m(random(ised|ized|ly)?|chance|odds|random rewards?)\M'
