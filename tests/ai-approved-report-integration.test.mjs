@@ -23,7 +23,7 @@ test("report page passes approved research only to original GameReport component
  const component=read("../components/report/GameReport.tsx");
  assert.match(component,/const reviewedCommunication = approvedEvidence\?\.sections\.playerCommunication \?\? \[\]/);
  assert.match(component,/const reviewedSpending = approvedEvidence\?\.sections\.spendingConsiderations \?\? \[\]/);
- assert.match(component,/reviewedEvidence=\{finding\.category === "purchases" \? reviewedSpending : \[\]\}/);
+ assert.match(component,/finding\.category === "purchases" \? reviewedSpending : finding\.category === "userContent" \? reviewedUserContent : \[\]/);
  assert.match(component,/ReviewedOfficialEvidence evidence=\{matched\}/);
  assert.match(component,/Dated evidence/);
  assert.ok(!component.includes("AI_ENRICHMENT_ENABLED"));
