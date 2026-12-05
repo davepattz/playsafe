@@ -168,8 +168,9 @@ test("unverified AI positive gameplay claims stay out of review while remaining 
    status:"unverified",sourceId:"steam:appdetails:about_the_game"
  };
  const result=excludeAlreadyCoveredFindings([item],docs);
- assert.equal(result.findings.length,1);
+ assert.equal(result.findings.length,0);
  assert.equal(result.alreadyCovered.length,0);
+ assert.equal(result.coverageDecisions[0].coverage,"unverified");
 });
 
 test("Baldur's Gate 3 research #12 does not relabel content-display settings and Twitch integrations as positive gameplay", () => {
