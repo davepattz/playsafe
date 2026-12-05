@@ -6,6 +6,11 @@ const allowed = new Set([
   "online", "purchases", "loot_boxes", "ugc", "violence",
   "mature_themes", "romance", "positive_gameplay"
 ]);
+export function romanceOnlyEvidence(finding: SourceFirstFinding) {
+  return finding.category === "mature_themes" &&
+    /\b(?:court and marry|courtship|romance|romantic relationships?|dating|marriage|marry|bachelors? and bachelorettes?)\b/i.test(finding.supportingQuote) &&
+    !/\b(?:suicid|self[- ]harm|abuse|coercion|sexual violence|explicit sex|violence|assault|gore|trauma)\b/i.test(finding.supportingQuote);
+}
 export function reviewDraft(finding: SourceFirstFinding) {
   const sourceQualified = /\bmost hitching\b/i.test(finding.supportingQuote)
     ? "Valve reported eliminating most voice-chat hitching, while some players could still experience initial push-to-talk hitching."
@@ -14,7 +19,7 @@ export function reviewDraft(finding: SourceFirstFinding) {
     ? sourceQualified + " (Valve announcement, " + finding.publishedAt + ")."
     : sourceQualified;
   return { category: finding.category === "loot_boxes" &&
-    !isRandomPaidRewardEvidence(finding.supportingQuote) ? "purchases" : finding.category, claim };
+    !isRandomPaidRewardEvidence(finding.supportingQuote) ? "purchases" : romanceOnlyEvidence(finding) ? "romance" : finding.category, claim };
 }
 export function isRandomPaidRewardEvidence(quote: string): boolean {
   return /\b(?:random(?:ised|ized|ly)?|chance|odds|random rewards?)\b/i.test(quote) &&
@@ -28,7 +33,8 @@ export function validateReviewDecision(
   if (finding.status !== "source_quote_matched_unreviewed") return "unverified_source";
   if (typeof category !== "string" || !allowed.has(category)) return "invalid_category";
   if (category !== finding.category &&
-    !(finding.category === "loot_boxes" && category === "purchases")) return "unsupported_category_change";
+    !(finding.category === "loot_boxes" && category === "purchases") &&
+    !(category === "romance" && romanceOnlyEvidence(finding))) return "unsupported_category_change";
   if (typeof claim !== "string" || claim.trim().length < 15 || claim.length > 700)
     return "invalid_claim";
   if (finding.publishedAt && /^\d{4}-\d{2}-\d{2}$/.test(finding.publishedAt) &&
