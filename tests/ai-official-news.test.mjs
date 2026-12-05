@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { extractValveBlogArticle, getValveBlogDocument, parseSteamNewsItems, getSteamNewsDocuments } from "../lib/aiOfficialNews.ts";
+import { validateSourceFirstFindings } from "../lib/aiSourceFirst.ts";
+
+const legacy = "We take feedback about communication abuse seriously, and in the past we've shipped settings that let customers control their exposure to other players' avatars, names, and voice/text chat. (You can find these in Settings->Game->Communication and on the scoreboard). The settings are useful, but they have the downside of squelching communication indiscriminately. Players can choose to manually unmute other users and this default mute system helps manage abusive chat reports. As always, you can send feedback to Valve.";
+test("extract publisher article body and reject title-only navigation shells", () => {
+  assert.equal(extractValveBlogArticle("<title>Squelching the Noise</title><nav>Store Community Help</nav>"), null);
+  const text = extractValveBlogArticle("<html><article><p>" + legacy + "</p></article></html>");
+  assert.ok(text?.includes("voice/text chat"));
+  assert.ok(!text?.includes("<html>"));
+});
+test("legacy blog source is clearly historical and exact quote remains unreviewed", async () => {
+  const fake = async url => {
+    assert.equal(url, "https://blog.counter-strike.net/2020/02/28450/");
+    return new Response("<article>" + legacy + "</article>", { headers: { "content-type": "text/html" } });
+  };
+  const result = await getValveBlogDocument(730, fake);
+  assert.equal(result.documents.length, 1);
+  assert.equal(result.documents[0].publishedAt, "2020-02-06");
+  assert.equal(result.documents[0].applicability, "historical_legacy_game");
+  const findings = validateSourceFirstFindings({ findings: [{
+    category: "communication_controls", platform: "PC Steam", sourceId: result.documents[0].id,
+    claim: "Valve described settings for communication controls in its 2020 CS:GO blog post.",
+    quote: "voice/text chat. (You can find these in Settings->Game->Communication and on the scoreboard)"
+  }] }, result.documents);
+  assert.equal(findings[0].status, "source_quote_matched_unreviewed");
+  assert.equal(findings[0].applicability, "historical_legacy_game");
+});
+test("published Steam news must match game app and relevant official announcement fields", () => {
+  const item = { gid:"1234567890123456789", title:"Counter-Strike 2 Update",
+    contents:"When players open a Kilowatt case with a key, they may rent the entire collection for one week instead of keeping a weapon from the case. More details about the updated game mechanics are provided in this update.",
+    url:"https://store.steampowered.com/news/app/730/view/1234567890123456789", date:1717000000 };
+  const payload = {appnews:{appid:730, newsitems:[item]}};
+  const docs = parseSteamNewsItems(payload, 730, "2026-12-05");
+  assert.equal(docs.length,1);
+  assert.equal(docs[0].provenance,"steam_news_api");
+  assert.equal(docs[0].applicability,"current_game_news");
+  assert.equal(parseSteamNewsItems(payload, 999, "2026-12-05").length,0);
+  assert.equal(parseSteamNewsItems({appnews:{appid:730,newsitems:[{...item,url:"https://evil.example/news"}]}},730,"2026-12-05").length,0);
+});
+test("Steam news endpoint is bounded and does not allow model-supplied URLs", async () => {
+  let fetched = "";
+  const result = await getSteamNewsDocuments(730, async (url, options) => {
+    fetched = url;
+    assert.equal(options.redirect, "error");
+    return new Response(JSON.stringify({appnews:{appid:730,newsitems:[]}}),{headers:{"content-type":"application/json"}});
+  });
+  assert.ok(fetched.startsWith("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=730"));
+  assert.equal(result.documents.length,0);
+  assert.equal(result.sourceChecks[0].reason,"no_relevant_news");
+  assert.equal((await getValveBlogDocument(999, async () => { throw new Error("unexpected"); })).documents.length,0);
+});
