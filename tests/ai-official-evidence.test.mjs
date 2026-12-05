@@ -112,3 +112,61 @@ test("new romance evidence without deterministic description coverage remains re
   const parsed=validateSourceFirstFindings({findings:[candidate]},docs);
   assert.equal(excludeAlreadyCoveredFindings(parsed,docs).findings.length,1);
 });
+
+test("Fields of Mistria research #11: existing customisation and exploration gameplay are already covered",()=>{
+ const docs=steamResearchDocuments(2142790,{
+   about_the_game:"Customize your character , home and farm to suit your style! Battle foes and discover treasures as you explore ancient ruins. Find your ideal match and start a family with one of 12 marriage candidates"
+ });
+ const findings=validateSourceFirstFindings({findings:[
+   { category:"positive_gameplay",
+     claim:"Players can customize their character, home, and farm.",
+     platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+     quote:"Customize your character , home and farm to suit your style!" },
+   { category:"positive_gameplay",
+     claim:"Players can battle foes and discover treasures as they explore ancient ruins.",
+     platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+     quote:"Battle foes and discover treasures as you explore ancient ruins" },
+   { category:"romance",claim:"Players can start a family with marriage candidates.",
+     platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+     quote:"Find your ideal match and start a family with one of 12 marriage candidates" }
+ ]},docs);
+ assert.equal(findings.length,3);
+ assert.ok(findings.every(item=>item.status==="source_quote_matched_unreviewed"));
+ const result=excludeAlreadyCoveredFindings(findings,docs);
+ assert.equal(result.findings.length,0);
+ assert.deepEqual(result.alreadyCovered.map(({category})=>category),[
+   "positive_gameplay","positive_gameplay","romance"
+ ]);
+});
+test("unmatched positive-feature wording still enters manual review instead of broad keyword suppression",()=>{
+ const docs=steamResearchDocuments(123456,{
+   about_the_game:"Visit a quiet town and spend time with its residents. Learn the history of the village by speaking with the local baker."
+ });
+ const findings=validateSourceFirstFindings({findings:[{
+   category:"positive_gameplay",claim:"Players learn about a village by speaking with its local baker.",
+   platform:"PC Steam",sourceId:"steam:appdetails:about_the_game",
+   quote:"Learn the history of the village by speaking with the local baker."
+ }]},docs);
+ assert.equal(findings[0].status,"source_quote_matched_unreviewed");
+ assert.equal(excludeAlreadyCoveredFindings(findings,docs).findings.length,1);
+});
+test("positive findings from official news aren't dismissed based on Steam's unrelated gameplay chips",()=>{
+ const docs=steamResearchDocuments(2142790,{about_the_game:"Customize your character to suit your style."});
+ const item={
+   category:"positive_gameplay",sourceType:"steam_news_api",sourceField:"Update",
+   supportingQuote:"New customisation options were added.",status:"source_quote_matched_unreviewed",
+   claim:"New customisation options were added.",sourceId:"steam:news:123"
+ };
+ assert.equal(excludeAlreadyCoveredFindings([item],docs).findings.length,1);
+});
+test("unverified AI positive gameplay claims are not mislabeled as already covered",()=>{
+ const docs=steamResearchDocuments(2142790,{about_the_game:"Customize your character to suit your style."});
+ const item={
+   category:"positive_gameplay",sourceType:"steam_appdetails",sourceField:"about_the_game",
+   supportingQuote:"Customize your character to suit your style.",
+   status:"unverified",sourceId:"steam:appdetails:about_the_game"
+ };
+ const result=excludeAlreadyCoveredFindings([item],docs);
+ assert.equal(result.findings.length,1);
+ assert.equal(result.alreadyCovered.length,0);
+});

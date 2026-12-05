@@ -1,4 +1,5 @@
 import { ASSESSMENT_RULES } from "./assessmentRules.ts";
+import { positiveDescriptionSignals } from "./positiveGameplay.ts";
 import type { ResearchDocument, SourceFirstFinding } from "./aiSourceFirst";
 
 // Manually reviewed official source IDs; model outputs never control outbound URLs.
@@ -76,11 +77,31 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
     .some(d=>d.text.split(/[.!?;\n]+/).some(clause=>
       ASSESSMENT_RULES.romance.some(pattern=>pattern.test(clause)) &&
       !/\b(?:no|not|without|never|cannot|free of|planned|coming soon)\b/i.test(clause)));
+  // Compare the *actual quoted passage* against the deterministic description
+  // signals used by PlaySafe's positive gameplay engine. A loose keyword match
+  // or another positive feature somewhere in the game is not a duplicate.
+  // This deliberately checks only the Steam-description subset: unsupported
+  // assertions and novel gameplay details still require human review.
+  const descriptionDocuments = steamFields.filter(d =>
+    ["short_description", "about_the_game", "detailed_description"].includes(d.field));
+  const existingPositiveFeatures = new Set(positiveDescriptionSignals(
+    descriptionDocuments.map(d => d.text)
+  ).map(signal => signal.positiveFeature));
+  const positiveAlreadyCovered = (finding: SourceFirstFinding) => {
+    if (finding.sourceType !== "steam_appdetails" ||
+        !["short_description", "about_the_game", "detailed_description"].includes(finding.sourceField) ||
+        finding.status !== "source_quote_matched_unreviewed") return false;
+    const quoteFeatures = positiveDescriptionSignals([finding.supportingQuote])
+      .map(signal => signal.positiveFeature);
+    return quoteFeatures.length > 0 &&
+      quoteFeatures.every(feature => existingPositiveFeatures.has(feature));
+  };
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
   for (const finding of findings) {
     const known = finding.sourceType === "steam_appdetails" &&
-      ((finding.category === "romance" && romanceAlreadyCovered) ||
+      ((finding.category === "positive_gameplay" && positiveAlreadyCovered(finding)) ||
+      (finding.category === "romance" && romanceAlreadyCovered) ||
       (finding.category === "purchases" && categories.includes("in-app purchases")) ||
       (finding.category === "online" && /multi-player|online pvp|online co-op/.test(categories)) ||
       (finding.category === "ugc" && (categories.includes("steam workshop") || about.includes("community workshop") || about.includes("steam workshop"))) ||
