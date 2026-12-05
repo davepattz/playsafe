@@ -134,3 +134,42 @@ test("private UGC card and public UGC card share the established report layout",
  assert.match(preview,/User-generated content and modifications/);
  assert.match(report,/finding.category === "userContent" \? reviewedUserContent/);
 });
+
+test("source-matched Stardew marriage supports informational romance from Steam description",()=>{
+ const excerpt="Court and marry a partner to share your life on the farm with. There are 12 available bachelors and bachelorettes to woo, each with unique character progression cutscenes.";
+ const romance={...base,category:"mature_themes",sourceType:"steam_appdetails",
+   sourceField:"about_the_game",sourceId:"steam:appdetails:about_the_game",
+   sourceUrl:"https://store.steampowered.com/api/appdetails?appids=413150&cc=au&l=english",
+   claim:"Players can court and marry available bachelors and bachelorettes.",
+   publishedAt:undefined,supportingQuote:excerpt};
+ const result=buildApprovedReportPreview({appId:413150,title:"Stardew Valley",
+   findings:[romance],reviews:[{index:0,decision:"approved",category:"romance",
+   claim:"Players can court and marry available characters on the farm."}]});
+ assert.equal(result.displayedCount,1);
+ assert.equal(result.excludedCount,0);
+ assert.equal(result.sections.romanceRelationships.length,1);
+ assert.equal(result.sections.romanceRelationships[0].category,"romance");
+ assert.equal(result.sections.romanceRelationships[0].sourceLabel,"Steam developer description");
+ assert.equal(result.sections.playerCommunication.length,0);
+ assert.equal(result.sections.spendingConsiderations.length,0);
+});
+test("romance Steam description must match the game's own Steam App ID and approved category",()=>{
+ const excerpt="Court and marry a partner to share your life on the farm with.";
+ const entry={...base,category:"romance",sourceType:"steam_appdetails",
+  sourceField:"about_the_game",sourceId:"steam:appdetails:about_the_game",
+  sourceUrl:"https://store.steampowered.com/api/appdetails?appids=123456&cc=au&l=english",
+  publishedAt:undefined,supportingQuote:excerpt,claim:"Players can court and marry a partner."};
+ const result=buildApprovedReportPreview({appId:413150,title:"Stardew Valley",
+  findings:[entry],reviews:[{index:0,decision:"approved",category:"romance",claim:entry.claim}]});
+ assert.equal(result.displayedCount,0);
+ assert.equal(result.excludedCount,1);
+});
+test("romance card is displayed within original report under an off-by-default flag",()=>{
+ const game=readFileSync(new URL("../components/report/GameReport.tsx",import.meta.url),"utf8");
+ const inspector=readFileSync(new URL("../app/dev/ai/AiReviewPanel.tsx",import.meta.url),"utf8");
+ assert.match(game,/ROMANCE_REPORT_ENABLED === "true"/);
+ assert.match(game,/category !== "romance" \|\| showRomance/);
+ assert.match(game,/reviewedEvidence=\{finding.category === "purchases"/);
+ assert.match(inspector,/function RomancePreview/);
+ assert.match(inspector,/<RomancePreview items=\{preview.sections.romanceRelationships \?\? \[\]\}\/>/);
+});
