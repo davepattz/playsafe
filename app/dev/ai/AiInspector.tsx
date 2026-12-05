@@ -1,6 +1,10 @@
 "use client";
 import { useState } from "react";
 import AiReviewPanel from "./AiReviewPanel";
+type QuotaWindow = { used:number; remaining:number; limit:number; cooldownActive:boolean; nextAllowedAt:string; resetsAt:string };
+type QuotaStatus = { serverTime:string; research:QuotaWindow; sources:QuotaWindow };
+const localTime = (value:string) => new Date(value).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+
 export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [key, setKey] = useState("");
   const [id, setId] = useState("730");
@@ -8,16 +12,49 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [quota, setQuota] = useState<QuotaStatus | null>(null);
+  const [quotaError, setQuotaError] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const audit: { identifiedEvidence?: unknown[]; coverageComparison?: { newFindings?: unknown[]; alreadyCovered?: unknown[]; misclassified?: unknown[]; unverified?: unknown[] }; extractionStatus?: string; parseStatus?: string } | null = (() => {
     try { return JSON.parse(result); } catch { return null; }
   })();
   const auditItems = audit?.coverageComparison;
+  async function refreshQuota() {
+    if (requiresKey && key.length < 32) return;
+    try {
+      const response = await fetch("/api/dev/ai", {
+        method: "GET", cache: "no-store",
+        headers: requiresKey ? { Authorization: "Bearer " + key } : {}
+      });
+      const data = await response.json();
+      if (!response.ok || !data.quota) throw new Error("quota_unavailable");
+      setQuota(data.quota as QuotaStatus);
+      setQuotaError("");
+    } catch {
+      setQuotaError("Live quota status unavailable. Your request limits still apply.");
+    }
+  }
   async function run() {
-    setBusy(true); setResult(""); setCopyStatus("idle");
+    setBusy(true); setResult(""); setCopyStatus("idle"); setErrorMessage("");
     try {
       const response = await fetch("/api/dev/ai", { method: "POST", headers: { "Content-Type": "application/json", ...(requiresKey ? { Authorization: "Bearer " + key } : {}) }, body: JSON.stringify({ appId: Number(id), mode }) });
-      setResult(JSON.stringify(await response.json(), null, 2));
-    } catch { setResult("Research request failed."); }
+      const data = await response.json();
+      setResult(JSON.stringify(data, null, 2));
+      if (data.quota) setQuota(data.quota as QuotaStatus);
+      if (!response.ok) {
+        const code = data.error;
+        setErrorMessage(code === "diagnostic_cooldown" || code === "source_preview_cooldown"
+          ? "One request per UTC minute. Check the next available time below; this is not necessarily the daily limit."
+          : code === "diagnostic_limit" || code === "source_preview_limit"
+          ? "The daily limit has been reached. Check the UTC reset time below."
+          : code === "gemini_http_503"
+          ? "Gemini is temporarily unavailable (HTTP 503). PlaySafe retried twice, using one reserved diagnostic slot for this run. The additional upstream attempts may count towards Google's API usage."
+          : code === "diagnostic_quota_unavailable"
+          ? "The quota service is unavailable; no new Gemini research was started."
+          : "The request could not be completed. See the diagnostic response below.");
+      }
+      await refreshQuota();
+    } catch { setResult("Research request failed."); setErrorMessage("Unable to reach the inspector. The request outcome is unknown; check quota before retrying."); }
     finally { setBusy(false); }
   }
   async function copyResult() {
@@ -40,8 +77,29 @@ export default function AiInspector({ requiresKey }: { requiresKey: boolean }) {
         <option value="research">Gemini research (6-hour result cache)</option>
       </select>
     </label>
-    <p className="text-sm">Source previews have a separate limit of 30 per UTC day and one per minute. Gemini research allows 30 requests per UTC day. Cached research does not use another Gemini request.</p>
+    <p className="text-sm">Source previews and Gemini research each have a separate 30-request limit per UTC day and a one-request-per-UTC-minute cooldown. Cached research does not reserve another slot. Failed Gemini requests may still consume their reserved slot.</p>
+    <div className="space-y-2 rounded border p-3 text-sm" aria-label="Diagnostic request allowance">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">Request allowance</h2>
+        <button type="button" className="rounded border px-3 py-1" onClick={refreshQuota} disabled={busy || (requiresKey && key.length < 32)}>Refresh allowance</button>
+      </div>
+      {quota ? <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        {([["Gemini research", quota.research],["Sources only", quota.sources]] as const).map(([label,window]) =>
+          <div key={label} className="space-y-1 rounded border p-2">
+            <p className="font-semibold">{label}: {window.remaining} of {window.limit} remaining</p>
+            <p>Used today: {window.used}</p>
+            {window.remaining === 0
+              ? <p>Daily limit reached. Resets {localTime(window.resetsAt)} (your time).</p>
+              : window.cooldownActive
+                ? <p>Minute cooldown. Next request {localTime(window.nextAllowedAt)} (your time).</p>
+                : <p>Ready for another request.</p>}
+            <p>Daily reset: {localTime(window.resetsAt)} (your time).</p>
+          </div>)}
+      </div> : <p>Check the live allowance to see remaining requests and reset times.</p>}
+      {quotaError && <p role="status">{quotaError}</p>}
+    </div>
     <button className="rounded border px-4 py-2" disabled={busy || (requiresKey && key.length < 32) || !/^[1-9]\d*$/.test(id)} onClick={run}>{busy ? "Loading…" : mode === "sources" ? "Inspect sources" : "Run AI research"}</button>
+    {errorMessage && <p role="alert" className="rounded border p-3 text-sm">{errorMessage}</p>}
     <section aria-label="Research result" className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">Result</h2>

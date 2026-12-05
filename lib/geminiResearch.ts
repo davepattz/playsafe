@@ -3,6 +3,7 @@ import type { ResearchInput } from "./aiResearch";
 import { type ResearchDocument, validateSourceFirstFindings } from "./aiSourceFirst";
 import { excludeAlreadyCoveredFindings } from "./aiOfficialDocuments";
 import { detectEvidenceGaps, matchEvidenceGaps } from "./aiResearchGaps";
+import { retryGemini503 } from "./aiGeminiRetry";
 
 let day = "";
 let requests = 0;
@@ -29,7 +30,7 @@ export const geminiResearch = {
         .sort((a, b) => priority(a.provenance) - priority(b.provenance))
         .map(({ id, field, provenance, publishedAt, applicability, text }) =>
           ({ sourceId: id, field, provenance, publishedAt, applicability, text }));
-      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+      const { response, attempts } = await retryGemini503(() => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         signal: AbortSignal.timeout(45000),
@@ -41,7 +42,7 @@ export const geminiResearch = {
           }) }] }],
           generationConfig: { temperature: 0.1, maxOutputTokens: 4096, responseMimeType: "application/json" }
         })
-      });
+      }));
       if (!response.ok) {
         if (response.status === 404) throw new Error("gemini_model_unavailable");
         throw new Error("gemini_http_" + response.status);
@@ -58,7 +59,7 @@ export const geminiResearch = {
       const validated = validateSourceFirstFindings(parsed, documents);
       const { findings, alreadyCovered, notPositiveGameplay, coverageDecisions } = excludeAlreadyCoveredFindings(validated, documents);
       return {
-        input, model, researchMode: "source_extraction_and_coverage_comparison",
+        input, model, researchMode: "source_extraction_and_coverage_comparison", geminiAttempts: attempts,
         identifiedEvidence: validated, coverageComparison: {
           newFindings: findings,
           alreadyCovered: coverageDecisions.filter(item => item.coverage === "already_covered").map(item => item.finding),
