@@ -49,7 +49,7 @@ test("quota status remains read-only and never bypasses existing auth or daily r
  assert.match(route,/diagnostic_limit/);
  assert.match(route,/await getQuota\(\)/);
  assert.match(inspector,/Check allowance/);
- assert.match(inspector,/Gemini is temporarily unavailable/);
+ assert.match(inspector,/Gemini returned HTTP 503/);
  assert.match(sql,/revoke all on function public\.ai_diagnostic_quota_status\(\) from public, anon, authenticated/);
  assert.match(sql,/grant execute on function public\.ai_diagnostic_quota_status\(\) to service_role, playsafe_v2_app/);
  assert.doesNotMatch(sql,/insert into public\.ai_diagnostic_quota/i);
