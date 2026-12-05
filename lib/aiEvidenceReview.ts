@@ -13,8 +13,8 @@ export type ReviewedFinding = ResearchFinding & {
 const categories = new Set(["voice_chat","text_chat","proximity_chat","communication_controls","online","purchases","loot_boxes","ugc","violence","mature_themes","romance","positive_gameplay"]);
 const hosts = new Set(["store.steampowered.com","steamcommunity.com","help.steampowered.com","developer.valvesoftware.com","blog.counter-strike.net"]);
 export function parseResearchFindings(value: unknown): ResearchFinding[] {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
-  const findings = (value as Record<string, unknown>).findings;
+  if (!value || typeof value !== "object") return [];
+  const findings = Array.isArray(value) ? value : (value as Record<string, unknown>).findings;
   if (!Array.isArray(findings)) return [];
   return findings.slice(0, 24).flatMap((entry): ResearchFinding[] => {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return [];
