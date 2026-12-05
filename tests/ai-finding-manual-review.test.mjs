@@ -46,3 +46,16 @@ test("review RPC is locked to fixed parameterized functions",()=>{
   assert.deepEqual(decision.values,[8,0,"rejected",null,null]);
   assert.match(decision.text,/public\.ai_review_research_finding/);
 });
+
+test("Stardew marriage description can be reclassified from mature themes to informational romance",()=>{
+ const original={...finding,category:"mature_themes",sourceType:"steam_appdetails",
+  sourceField:"about_the_game",sourceId:"steam:appdetails:about_the_game",
+  publishedAt:undefined,
+  supportingQuote:"Court and marry a partner to share your life on the farm with. There are 12 available bachelors and bachelorettes to woo."};
+ const draft=reviewDraft(original);
+ assert.equal(draft.category,"romance");
+ assert.equal(validateReviewDecision(original,"approved","romance",draft.claim),null);
+ assert.equal(validateReviewDecision(original,"approved","purchases",draft.claim),"unsupported_category_change");
+ const sensitive={...original,supportingQuote:"This relationship includes coercion, abuse and sexual violence."};
+ assert.equal(validateReviewDecision(sensitive,"approved","romance",draft.claim),"unsupported_category_change");
+});
