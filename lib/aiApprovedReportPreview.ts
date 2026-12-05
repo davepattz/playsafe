@@ -12,6 +12,43 @@ export type ApprovedPreviewEvidence = {
   scope: "historical_announced" | "regional_historical_announced";
   sourceLabel: string;
 };
+export type ConsolidatedPreviewGroup = {
+  category: string;
+  label: string;
+  state: "potential_concern" | "informational";
+  chipLabel: string;
+  explanation: string;
+  evidence: ApprovedPreviewEvidence[];
+};
+// Consolidate repeated official announcements for one report concern. A second
+// voice-chat patch note is evidence, not another public-facing warning.
+export function consolidateApprovedEvidence(items: ApprovedPreviewEvidence[]): ConsolidatedPreviewGroup[] {
+  const groups = new Map<string, ConsolidatedPreviewGroup>();
+  const seen = new Set<string>();
+  for (const item of items) {
+    const key = item.category + "|" + item.sourceUrl + "|" + item.supportingQuote;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const existing = groups.get(item.category);
+    if (existing) { existing.evidence.push(item); continue; }
+    const communicationControl = item.category === "communication_controls";
+    const regional = item.scope === "regional_historical_announced";
+    const group: ConsolidatedPreviewGroup = {
+      category: item.category,
+      label: item.category === "purchases" ? "Spending mechanics" : item.label,
+      state: communicationControl || regional ? "informational" : "potential_concern",
+      chipLabel: communicationControl ? "Control documented" : regional ? "Regional information" : "Potential concern",
+      explanation: communicationControl
+        ? "An official announcement described a communication control. Its current operation has not been confirmed."
+        : regional
+          ? "A region-specific container-opening feature was documented; this does not establish randomised rewards or worldwide availability."
+          : "Official announcements document this feature. Current availability and settings have not been independently confirmed.",
+      evidence: [item]
+    };
+    groups.set(item.category, group);
+  }
+  return [...groups.values()];
+}
 export type ApprovedReportPreview = {
   game: { appId:number; title:string };
   sections: {
