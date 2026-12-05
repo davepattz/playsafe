@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { ReportStatus } from "@/components/report/ReportSections";
+import { consolidateApprovedEvidence } from "@/lib/aiApprovedReportPreview";
 type Finding = {
   category: string; claim: string; supportingQuote: string; status: string;
   sourceUrl: string; publishedAt?: string;
@@ -10,7 +12,7 @@ type Run = {
   findings: Finding[]; reviews: Review[]; suggestedDrafts: Array<{ category: string; claim: string }>;
 };
 type ApprovedEvidence = {
-  label:string; claim:string; supportingQuote:string; sourceUrl:string; publishedAt?:string;
+  category:string; label:string; claim:string; supportingQuote:string; sourceUrl:string; publishedAt?:string;
   scope:"historical_announced"|"regional_historical_announced";
 };
 type ApprovedPreview = {
@@ -19,24 +21,41 @@ type ApprovedPreview = {
   disclaimer:string; reportStatus:"private_preview_only";
 };
 function PreviewSection({ title, items }: {title:string;items:ApprovedEvidence[]}) {
+  const grouped = consolidateApprovedEvidence(items.map(item => ({
+    ...item,
+    // Never infer loot boxes from a container-related announcement.
+    category: item.category,
+    sourceLabel: "Valve announcement"
+  })));
   return <section className="rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-6">
-    <h3 className="mb-3 text-lg font-bold">{title}</h3>
-    {items.length===0 ? <p className="text-sm text-ps-muted">No approved evidence to preview for this section.</p> :
-    <div className="space-y-3">{items.map((item,index)=><article key={item.sourceUrl+":"+index}
-      className="rounded-xl border border-ps-border p-3">
-      <h4 className="font-bold">{item.label}</h4>
-      <p className="mt-1 text-sm">{item.claim}</p>
-      <p className="mt-1 text-xs text-ps-muted">{item.scope==="regional_historical_announced"
-        ? "Regional historical announcement — not a global feature"
-        : "Historical announcement — current availability not confirmed"}</p>
-      <details className="mt-2 border-t border-ps-divider pt-2 text-sm">
-        <summary className="cursor-pointer font-semibold text-ps-accent">Evidence</summary>
-        <blockquote className="mt-2 border-l-2 border-ps-border pl-3">{item.supportingQuote}</blockquote>
-        <p className="mt-2 text-ps-muted">Valve announcement {item.publishedAt} · <a
-          className="font-semibold underline" href={item.sourceUrl} rel="noopener noreferrer"
-          target="_blank">Official source</a></p>
-      </details>
-    </article>)}</div>}
+    <h3 className="mb-4 text-2xl font-bold tracking-tight">{title}</h3>
+    {grouped.length === 0 ? <p className="text-sm text-ps-muted">No approved evidence to preview for this section.</p> :
+      <div className="grid gap-3 sm:grid-cols-2">
+        {grouped.map(group => <article key={group.category}
+          className="min-w-0 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
+          <h4 className="mb-2 text-lg font-bold leading-tight">{group.label}</h4>
+          <ReportStatus state={group.state} label={group.chipLabel}/>
+          <p className="mt-2 text-sm leading-relaxed text-ps-muted">{group.explanation}</p>
+          <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
+            <p className="mb-2 text-ps-muted">Human-reviewed Valve announcements. The described behaviour may have changed since publication.</p>
+            <ul className="list-disc space-y-3 pl-5">
+              {group.evidence.map((item,index) => <li key={item.sourceUrl+":"+index} className="break-words">
+                <p>{item.claim}</p>
+                <p className="mt-1 text-ps-muted">
+                  <strong>Valve announcement</strong> · {item.publishedAt} ·{" "}
+                  <a className="font-bold text-ps-accent underline" href={item.sourceUrl}
+                    target="_blank" rel="noopener noreferrer">Official source</a>
+                </p>
+                <p className="mt-1 text-ps-muted">Source excerpt: “{item.supportingQuote}”</p>
+                {item.scope==="regional_historical_announced" && <p className="mt-1 font-semibold text-ps-muted">
+                  Region-specific: Switzerland. Does not establish global availability or randomised rewards.
+                </p>}
+              </li>)}
+            </ul>
+          </details>
+        </article>)}
+      </div>}
   </section>;
 }
 function ReviewItem({finding, draft, review, onSave, busy}: {
