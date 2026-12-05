@@ -57,8 +57,6 @@ export const geminiResearch = {
       } catch { parseStatus = "invalid_model_json"; parsed = null; }
       const validated = validateSourceFirstFindings(parsed, documents);
       const { findings, alreadyCovered, notPositiveGameplay, coverageDecisions } = excludeAlreadyCoveredFindings(validated, documents);
-      return { ...item, coverage: "already_covered" as const };
-      });
       return {
         input, model, researchMode: "source_extraction_and_coverage_comparison",
         identifiedEvidence: validated, coverageComparison: {
