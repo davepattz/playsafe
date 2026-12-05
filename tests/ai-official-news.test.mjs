@@ -136,3 +136,27 @@ test("source preview distinguishes empty API responses from filtered valid-looki
   assert.equal(result.summary.accepted,0);
   assert.deepEqual(result.summary.feedSamples,[]);
 });
+
+test("Steam CDN developer announcement URLs match the feed and gid exactly", () => {
+  const item = {
+    gid:"1234567890123456701", feedname:"steam_community_announcements",
+    title:"Counter-Strike 2 Update", date:1752600000,
+    contents:"Added in-game lobby voice chat and voice chat during Premier Pick/Ban phase. The communication feature was announced in this update for the PC game.",
+    url:"https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1234567890123456701"
+  };
+  const wrap = entry => ({appnews:{appid:730,newsitems:[entry]}});
+  const parsed = inspectSteamNewsItems(wrap(item), 730, "2026-12-05");
+  assert.equal(parsed.documents.length,1);
+  assert.equal(parsed.summary.skipped.url,0);
+  assert.equal(parsed.summary.accepted,1);
+  for (const unsafe of [
+    {...item, feedname:"GamingOnLinux"},
+    {...item, url:item.url.replace("steam_community_announcements","PCGamer")},
+    {...item, url:item.url.replace("1234567890123456701","1234567890123456702")},
+    {...item, url:item.url.replace("steamstore-a.akamaihd.net","evil.akamaihd.net")},
+    {...item, url:item.url + "?redirect=https://example.com"},
+    {...item, url:item.url.replace("https:","http:")}
+  ]) {
+    assert.equal(parseSteamNewsItems(wrap(unsafe),730,"2026-12-05").length,0);
+  }
+});
