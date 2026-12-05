@@ -32,7 +32,7 @@ test("existing evidence dropdown remains unified and original status still takes
  assert.match(component,/state=\{identified \? controls \? "no_concerns_identified" : "potential_concern" : related \|\| historical \? "informational" : "insufficient_information"\}/);
  assert.match(component,/communication\.some\(item => item\.evidence\) \|\| reviewedCommunication\.length > 0/);
  const section=read("../components/report/ReportSections.tsx");
- assert.match(section,/reviewedEvidence=\[\]/);
+ assert.match(section,/reviewedEvidence = \[\]/);
  assert.match(section,/<ReviewedOfficialEvidence evidence=\{reviewedEvidence\}/);
  assert.match(section,/Human-reviewed|Reviewed Valve announcements/);
 });
