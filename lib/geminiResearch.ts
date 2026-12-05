@@ -56,7 +56,7 @@ export const geminiResearch = {
       const { findings, alreadyCovered } = excludeAlreadyCoveredFindings(validated, documents);
       return {
         input, model, researchMode: "official_sources_first", findings, alreadyCovered, parseStatus,
-        sources: documents.map(({ id, url, provenance, field, retrievedAt, text }) =>
+        sources: documents.map(({ id, url, provenance, field, publishedAt, applicability, retrievedAt, text }) =>
           ({ id, url, provenance, field, publishedAt, applicability, retrievedAt, length: text.length })),
         resultStatus: "requires_manual_review", durationMs: Date.now() - start,
         usage: raw.usageMetadata, raw, validation: "pending_manual_review",
