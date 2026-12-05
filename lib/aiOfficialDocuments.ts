@@ -121,6 +121,12 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   const notPositiveGameplay: Array<{category:string;sourceId:string;reason:string}> = [];
   const coverageDecisions: Array<{finding:SourceFirstFinding;coverage:"new_finding"|"already_covered"|"misclassified"|"unverified";reason?:string}> = [];
   for (const finding of findings) {
+    // Unmatched or historically inapplicable evidence is diagnostic-only.
+    // It must never enter the new-findings review queue or Supabase approval path.
+    if (finding.status !== "source_quote_matched_unreviewed") {
+      coverageDecisions.push({finding,coverage:"unverified"});
+      continue;
+    }
     const categoryError = misclassifiedPositiveGameplay(finding);
     if (categoryError) {
       notPositiveGameplay.push({category:finding.category,sourceId:finding.sourceId,reason:categoryError});
@@ -136,7 +142,7 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
       (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote) ||
       (finding.category === "mature_themes" && finding.sourceField === "content_descriptors.notes" && hasMatureNote && finding.status === "source_quote_matched_unreviewed"));
     (known ? excluded : remaining).push(finding);
-    coverageDecisions.push({finding,coverage:finding.status==="unverified" ? "unverified" : known ? "already_covered" : "new_finding"});
+    coverageDecisions.push({finding,coverage:known ? "already_covered" : "new_finding"});
   }
   return { findings: remaining,
     alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })),
