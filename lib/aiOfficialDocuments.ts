@@ -66,6 +66,26 @@ export async function fetchOfficialResearchDocuments(appId: number, fetcher: typ
   };
 }
 
+// A quote about streamer/parental display options or Twitch audience tools
+// is not evidence of positive *gameplay*. These remain diagnostic-only and
+// cannot become approved positive-gameplay findings under that label.
+// The match must be source-verified and describe the setting/integration itself.
+export function misclassifiedPositiveGameplay(finding: SourceFirstFinding) {
+  if (finding.category !== "positive_gameplay" ||
+      finding.status !== "source_quote_matched_unreviewed" ||
+      finding.sourceType !== "steam_appdetails") return null;
+  const quote = finding.supportingQuote;
+  if (/\b(?:twitch integration|streaming integration|interact directly with (?:your|an|the) audience)\b/i.test(quote)) {
+    return "streaming_audience_integration";
+  }
+  if (/(?:\bstreamer[- ]friendly\b|\bstreamer mode\b|\bcontent (?:filter|setting)s?\b)/i.test(quote) &&
+      /\b(?:nudity|explicit content|sexual content)\b/i.test(quote) &&
+      /\b(?:disable|hide|toggle|filter|settings?|options?|customi[sz]ation)\b/i.test(quote)) {
+    return "content_display_settings";
+  }
+  return null;
+}
+
 // Existing deterministic rules already handle explicit Steam categories and disclosures.
 // More detailed claims derived from support documents remain for human review.
 export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], documents: ResearchDocument[]) {
@@ -98,17 +118,26 @@ export function excludeAlreadyCoveredFindings(findings: SourceFirstFinding[], do
   };
   const excluded: SourceFirstFinding[] = [];
   const remaining: SourceFirstFinding[] = [];
+  const notPositiveGameplay: Array<{category:string;sourceId:string;reason:string}> = [];
   for (const finding of findings) {
+    const categoryError = misclassifiedPositiveGameplay(finding);
+    if (categoryError) {
+      notPositiveGameplay.push({category:finding.category,sourceId:finding.sourceId,reason:categoryError});
+      continue;
+    }
     const known = finding.sourceType === "steam_appdetails" &&
       ((finding.category === "positive_gameplay" && positiveAlreadyCovered(finding)) ||
       (finding.category === "romance" && romanceAlreadyCovered) ||
       (finding.category === "purchases" && categories.includes("in-app purchases")) ||
       (finding.category === "online" && /multi-player|online pvp|online co-op/.test(categories)) ||
       (finding.category === "ugc" && (categories.includes("steam workshop") || about.includes("community workshop") || about.includes("steam workshop"))) ||
-      (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote));
+      (finding.category === "violence" && finding.sourceField === "content_descriptors.notes" && hasMatureNote) ||
+      (finding.category === "mature_themes" && finding.sourceField === "content_descriptors.notes" && hasMatureNote && finding.status === "source_quote_matched_unreviewed"));
     (known ? excluded : remaining).push(finding);
   }
-  return { findings: remaining, alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })) };
+  return { findings: remaining,
+    alreadyCovered: excluded.map(({ category, sourceId }) => ({ category, sourceId })),
+    notPositiveGameplay };
 }
 
 // Source leads are exact excerpts from fetched support text, not AI judgements.
