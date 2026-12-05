@@ -1,5 +1,3 @@
-import "server-only";
-
 // Only official Steam appdetails fields already fetched and identity-checked by the API.
 // No URL supplied by a model is ever fetched.
 export type ResearchDocument = {
