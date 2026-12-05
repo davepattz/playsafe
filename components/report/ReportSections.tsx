@@ -120,11 +120,11 @@ export function ReportExplanation({ explanation, explanationEvidence }: ReturnTy
 export function ReviewedOfficialEvidence({ evidence }: { evidence: PublicOfficialEvidence | undefined }) {
   if (!evidence) return null;
   return <span className="block mt-1 text-ps-muted">
-    {evidence.summary}. <span className="text-xs">Dated announcement evidence, not a current-feature verification.</span>
+    {evidence.summary}. <span className="text-xs">{evidence.sources.some(source=>source.publishedAt) ? "Dated announcement evidence; current settings may differ." : "Steam developer information; not an independent safety classification."}</span>
     {" "} {evidence.sources.map((source,index) => <span key={source.url}>
       {index>0 && " · "}
       <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ps-accent underline">
-        Valve {source.publishedAt ?? "source"}
+        {source.publishedAt ? `Valve ${source.publishedAt}` : "Steam description"}
       </a>
     </span>)}
     {evidence.regional && <span className="block text-xs">Region-specific; not evidence of worldwide availability.</span>}
