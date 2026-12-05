@@ -1,0 +1,66 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildApprovedReportPreview } from "../lib/aiApprovedReportPreview.ts";
+const newsUrl = gid => "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/"+gid;
+const base = {
+ platform:"PC Steam",sourceType:"steam_news_api",
+ sourceField:"Counter-Strike 2 Update",retrievedAt:"2026-12-05",
+ applicability:"current_game_news",status:"source_quote_matched_unreviewed",
+ check:"quote_matched_supplied_source_not_claim_verified"
+};
+const findings = [
+ {...base, category:"voice_chat",claim:"Lobby voice chat was added.",
+ sourceId:"steam:news:1803527891716520",sourceUrl:newsUrl("1803527891716520"),
+ publishedAt:"2025-07-02", supportingQuote:"Added in-game lobby voice chat and voice chat during Premier Pick/Ban phase."},
+ {...base, category:"communication_controls",claim:"Steam blocking affects lobby invitations.",
+ sourceId:"steam:news:1799088287813512",sourceUrl:newsUrl("1799088287813512"),
+ publishedAt:"2025-05-07",supportingQuote:'Lobby invites from players marked with "Block All Communication" in Steam will now be ignored in-game.'},
+ {...base,category:"voice_chat",claim:"Most voice chat hitching was eliminated.",
+ sourceId:"steam:news:5747236506604648570",sourceUrl:newsUrl("5747236506604648570"),
+ publishedAt:"2024-06-11",supportingQuote:"Eliminated most hitching caused by in-game voice chat. Some users may still experience a hitch."},
+ {...base,category:"loot_boxes",claim:"Players in Switzerland have X-Ray Scanner containers.",
+ sourceId:"steam:news:1849827110426557",sourceUrl:newsUrl("1849827110426557"),
+ publishedAt:"2026-11-19",supportingQuote:"Players in Switzerland will have an X-Ray Scanner tab in their Inventory. For those players, containers can only be opened via X-Ray Scanner."}
+];
+const reviews = [
+ {index:0,decision:"approved",category:"voice_chat",claim:"Lobby voice chat was added in the Premier phase (Valve announcement 2025-07-02)."},
+ {index:1,decision:"approved",category:"communication_controls",claim:"Blocked Steam users' invitations were ignored in-game (Valve announcement 2025-05-07)."},
+ {index:2,decision:"approved",category:"voice_chat",claim:"Valve eliminated most voice chat hitching (Valve announcement 2024-06-11)."},
+ {index:3,decision:"approved",category:"purchases",claim:"For players in Switzerland, an X-Ray Scanner opens containers (Valve announcement 2026-11-19)."}
+];
+test("reviewed Counter-Strike 2 findings map only to report's named sections",()=>{
+ const result=buildApprovedReportPreview({appId:730,title:"Counter-Strike 2",findings,reviews});
+ assert.equal(result.displayedCount,4);
+ assert.equal(result.sections.playerCommunication.length,3);
+ assert.equal(result.sections.spendingConsiderations.length,1);
+ assert.equal(result.sections.spendingConsiderations[0].category,"purchases");
+ assert.equal(result.sections.spendingConsiderations[0].scope,"regional_historical_announced");
+ assert.equal(result.publicReportChanged,false);
+ assert.equal(result.reportStatus,"private_preview_only");
+});
+test("rejected, unverified, missing-date, unreviewed, unsafe URLs never display",()=>{
+ const unsafe=[
+ {...findings[0],sourceUrl:"https://evil.example/news"},
+ {...findings[0],status:"unverified"},
+ {...findings[0],publishedAt:undefined},
+ {...findings[0],sourceType:"steam_appdetails"}
+ ];
+ const all=[...findings,...unsafe];
+ const incoming=[
+ {index:0,decision:"rejected",category:"voice_chat",claim:"Ignored"},
+ ...unsafe.map((_,i)=>({...reviews[0],index:findings.length+i}))
+ ];
+ const result=buildApprovedReportPreview({appId:730,title:"Counter-Strike 2",findings:all,reviews:incoming});
+ assert.equal(result.displayedCount,0);
+ assert.equal(result.approvedCount,4);
+ assert.equal(result.excludedCount,4);
+});
+test("approved-but-unsupported loot box labels and regional scope removal are excluded",()=>{
+ const result=buildApprovedReportPreview({appId:730,title:"Counter-Strike 2",findings,reviews:[
+ {...reviews[3],category:"loot_boxes"},
+ {...reviews[0],index:0,claim:"Lobby voice chat is enabled now (2025)."},
+ {...reviews[3],index:3,claim:"Scanner opens containers (Valve announcement, 2026-11-19)."}
+ ]});
+ assert.equal(result.displayedCount,1);
+ assert.equal(result.sections.spendingConsiderations.length,0);
+});
