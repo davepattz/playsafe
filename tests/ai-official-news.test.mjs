@@ -95,3 +95,13 @@ test("reject unrelated app links, fake feed names, and Steam URLs for other game
   assert.equal(parseSteamNewsItems(wrap(record),730,"2026-12-05").length,0);
   assert.equal(parseSteamNewsItems(wrap({...record,url:"https://store.steampowered.com/news/app/730/view/1234567890123456701",feedname:"third_party"}),730,"2026-12-05").length,0);
 });
+
+test("official CS2 community news permalinks are accepted but unrelated communities are rejected", () => {
+  const record = {gid:"1234567890123456701", feedname:"steam_community_announcements",
+    title:"Counter-Strike 2 Update", date:1752600000,
+    contents:"Added voice chat during the Premier Pick/Ban phase, making voice communication available while teams are preparing for the round. This release included further matchmaking changes.",
+    url:"https://steamcommunity.com/games/CSGO/announcements/detail/1234567890123456701"};
+  const wrap = item => ({appnews:{appid:730,newsitems:[item]}});
+  assert.equal(parseSteamNewsItems(wrap(record),730,"2026-12-05").length,1);
+  assert.equal(parseSteamNewsItems(wrap({...record,url:record.url.replace("CSGO","UnrelatedGame")}),730,"2026-12-05").length,0);
+});
