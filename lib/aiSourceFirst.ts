@@ -3,7 +3,7 @@
 export type ResearchDocument = {
   id: string;
   url: string;
-  provenance: "steam_appdetails";
+  provenance: "steam_appdetails" | "steam_support";
   field: string;
   retrievedAt: string;
   text: string;
