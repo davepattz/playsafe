@@ -19,7 +19,8 @@ test("support adapter only requests fixed CS2 steam support URLs and retains pro
   const result = await fetchOfficialResearchDocuments(730, fake);
   assert.equal(visited.length, 3);
   assert.ok(visited.every(url => url.startsWith("https://help.steampowered.com/en/faqs/view/")));
-  assert.equal(result.documents.length, 3);
+  assert.equal(result.documents.length, 1);
+  assert.equal(result.sourceChecks.filter(check => check.reason === "article_body_missing").length, 2);
   assert.ok(result.documents.every(doc => doc.provenance === "steam_support"));
   assert.equal(result.sourceChecks[0].status, "retrieved");
   assert.ok(result.sourceChecks[0].preview.includes("Communication Penalties"));
