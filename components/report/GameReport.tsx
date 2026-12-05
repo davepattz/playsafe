@@ -1,4 +1,5 @@
 import { playerCommunication } from "@/lib/playerCommunication";
+import { onlineSafetyOverview } from "@/lib/onlineSafetyOverview";
 import type { ApprovedReportPreview } from "@/lib/aiApprovedReportPreview";
 import { conciseApprovedEvidence } from "@/lib/aiPublicEvidenceSummary";
 import { REPORT_EVIDENCE_POLICY_VERSION, SUPPLEMENTARY_IGDB_NOTICE } from "@/lib/reportEvidencePolicy";
@@ -101,7 +102,7 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
   const reviewedSpending = approvedEvidence?.sections.spendingConsiderations ?? [];
   const relatedUsed=Object.values(related).some(items=>items.length>0);
   const relatedEvidence=(items:string[],heading:string)=>items.length>0&&igdbGameplay?<details className="mt-3 rounded-xl border border-ps-border bg-ps-canvas p-3 text-sm text-ps-muted"><summary className="cursor-pointer font-bold text-ps-accent">{heading} · IGDB</summary><ul className="mt-2 list-disc space-y-1 pl-5">{items.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2">Related information only. Steam edition applicability unconfirmed; the Steam safety assessment is unchanged. <a href={igdbGameplay.sourceUrl} className="underline">IGDB source</a> · Retrieved <time dateTime={igdbGameplay.retrievedAt}>{igdbGameplay.retrievedAt.slice(0,10)} UTC</time></p></details>:null;
-  const multiplayer = [...new Set(game.multiplayer?.map(({ name }) => name))];
+  const onlineOverview = onlineSafetyOverview(game);
   const headerImage = steamArtworkUrl(game.headerImage);
   const headerContext = staleRetrievedAt || game.comingSoon ? null : igdbGameplay;
   const headerPerspectives = headerContext?.perspectives ?? [];
@@ -208,16 +209,19 @@ export default function GameReport({ game, assessment, sources, incomplete, clas
       </ReportSection>
       <ReportSection id="content" title="Content suitability">{findings(content)}</ReportSection>
       <ReportSection id="online" title="Online safety">
-        <h3 className="font-bold">Multiplayer features listed by Steam</h3>
-        <p className="mb-3 mt-1 text-sm text-ps-muted">{multiplayer.length ? multiplayer.map((name, index) =>
-          <span key={name}>{index > 0 && " · "}<strong>{name}</strong></span>)
-          : "Multiplayer features are unknown in the available data."}</p>
-        <p className="mb-4 text-sm text-ps-muted">{game.workshop
-          ? <><strong>Steam Workshop</strong> is listed. Community content and modifications can differ from the base game.</>
-          : "Steam Workshop availability and other ways to install modifications are unknown."}</p>
+        <dl className="mb-4 space-y-2 text-sm">
+          <div>
+            <dt className="font-bold">Multiplayer</dt>
+            <dd className="mt-0.5 text-ps-muted">{onlineOverview.multiplayer}</dd>
+          </div>
+          <div>
+            <dt className="font-bold">Steam Workshop</dt>
+            <dd className="mt-0.5 text-ps-muted">{onlineOverview.workshop}</dd>
+          </div>
+        </dl>
         <div className="mb-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
           <h3 className="font-bold">Player communication</h3>
-          <p className="mt-1 text-sm text-ps-muted">Communication features identified from available game information. Features not identified may still be present.</p>
+          <p className="mt-1 text-sm text-ps-muted">Identified features and controls. Others may still be present.</p>
           <dl className="mt-3 divide-y divide-ps-divider">
             {communication.map(item => {
               const identified = item.status === "Identified" || item.status === "Verified";
