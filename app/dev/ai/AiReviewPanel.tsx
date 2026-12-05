@@ -20,42 +20,92 @@ type ApprovedPreview = {
   approvedCount:number; displayedCount:number; excludedCount:number;
   disclaimer:string; reportStatus:"private_preview_only";
 };
-function PreviewSection({ title, items }: {title:string;items:ApprovedEvidence[]}) {
-  const grouped = consolidateApprovedEvidence(items.map(item => ({
-    ...item,
-    // Never infer loot boxes from a container-related announcement.
-    category: item.category,
-    sourceLabel: "Valve announcement"
-  })));
+function previewGroups(items: ApprovedEvidence[]) {
+  return consolidateApprovedEvidence(items.map(item=>({...item,sourceLabel:"Valve announcement"})));
+}
+function ApprovedEvidenceDropdown({items}: {items:ApprovedEvidence[]}) {
+  const deduped = [...new Map(items.map(item=>[
+    item.category+"|"+item.sourceUrl+"|"+item.supportingQuote,item
+  ])).values()];
+  return <details className="mt-2 border-t border-ps-divider pt-1 text-sm text-ps-muted">
+    <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
+    <p className="mb-2">Reviewed, dated Valve announcements. Current operation is not independently confirmed.</p>
+    <ul className="list-disc space-y-3 pl-5">
+      {deduped.map((item,index)=><li key={item.sourceUrl+":"+index} className="break-words">
+        <strong>{item.category==="voice_chat"?"Voice chat":item.category==="communication_controls"
+          ?"Communication controls":"In-game purchases"}:</strong> {item.claim}
+        <p className="mt-1">Valve announcement · {item.publishedAt} ·{" "}
+          <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer"
+            className="font-bold text-ps-accent underline">Official source</a>
+        </p>
+        <p className="mt-1">Original evidence: “{item.supportingQuote}”</p>
+        {item.scope==="regional_historical_announced" && <p className="mt-1">
+          Switzerland only. This does not establish randomised paid rewards or worldwide availability.
+        </p>}
+      </li>)}
+    </ul>
+  </details>;
+}
+function CommunicationPreview({items}: {items:ApprovedEvidence[]}) {
+  const groups=previewGroups(items);
+  const voice=groups.find(group=>group.category==="voice_chat");
+  const text=groups.find(group=>group.category==="text_chat");
+  const proximity=groups.find(group=>group.category==="proximity_chat");
+  const controls=groups.find(group=>group.category==="communication_controls");
+  // Voice-chat announcements support an in-game communication indication;
+  // they do not establish typed chat or proximity voice chat.
+  const rows=[
+    {label:"In-game chat",group:voice??text},
+    {label:"Voice chat",group:voice},
+    {label:"Text chat",group:text},
+    {label:"Proximity voice chat",group:proximity},
+    {label:"Communication controls",group:controls}
+  ];
   return <section className="rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-6">
-    <h3 className="mb-4 text-2xl font-bold tracking-tight">{title}</h3>
-    {grouped.length === 0 ? <p className="text-sm text-ps-muted">No approved evidence to preview for this section.</p> :
-      <div className="grid gap-3 sm:grid-cols-2">
-        {grouped.map(group => <article key={group.category}
-          className="min-w-0 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
-          <h4 className="mb-2 text-lg font-bold leading-tight">{group.label}</h4>
-          <ReportStatus state={group.state} label={group.chipLabel}/>
-          <p className="mt-2 text-sm leading-relaxed text-ps-muted">{group.explanation}</p>
-          <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
-            <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
-            <p className="mb-2 text-ps-muted">Human-reviewed Valve announcements. The described behaviour may have changed since publication.</p>
-            <ul className="list-disc space-y-3 pl-5">
-              {group.evidence.map((item,index) => <li key={item.sourceUrl+":"+index} className="break-words">
-                <p>{item.claim}</p>
-                <p className="mt-1 text-ps-muted">
-                  <strong>Valve announcement</strong> · {item.publishedAt} ·{" "}
-                  <a className="font-bold text-ps-accent underline" href={item.sourceUrl}
-                    target="_blank" rel="noopener noreferrer">Official source</a>
-                </p>
-                <p className="mt-1 text-ps-muted">Source excerpt: “{item.supportingQuote}”</p>
-                {item.scope==="regional_historical_announced" && <p className="mt-1 font-semibold text-ps-muted">
-                  Region-specific: Switzerland. Does not establish global availability or randomised rewards.
-                </p>}
-              </li>)}
-            </ul>
-          </details>
-        </article>)}
-      </div>}
+    <h3 className="mb-4 text-2xl font-bold tracking-tight">Online safety</h3>
+    <div className="mb-4 rounded-xl border border-ps-border bg-ps-canvas p-4">
+      <h4 className="font-bold">Player communication</h4>
+      <p className="mt-1 text-sm text-ps-muted">
+        Preview of reviewed announcement evidence. Features not identified may still be present.
+      </p>
+      <dl className="mt-3 divide-y divide-ps-divider">
+        {rows.map(row=><div key={row.label}
+          className="flex flex-col items-start gap-1 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3">
+          <dt className="min-w-0 text-sm font-semibold">{row.label}</dt>
+          <dd className="shrink-0">
+            <ReportStatus state={row.group?.state??"insufficient_information"}
+              label={row.group?.chipLabel??"Not identified"}/>
+          </dd>
+        </div>)}
+      </dl>
+      {items.length>0 && <ApprovedEvidenceDropdown items={items}/>}
+    </div>
+    <p className="text-xs text-ps-muted">
+      The existing Online interaction and User-generated content cards remain unchanged.
+    </p>
+  </section>;
+}
+function SpendingPreview({items}: {items:ApprovedEvidence[]}) {
+  const groups=previewGroups(items);
+  const purchase=groups.find(group=>group.category==="purchases");
+  const loot=groups.find(group=>group.category==="loot_boxes");
+  const all=[...(purchase?.evidence??[]),...(loot?.evidence??[])];
+  return <section className="rounded-2xl border border-ps-border bg-ps-panel p-4 sm:p-6">
+    <h3 className="mb-4 text-2xl font-bold tracking-tight">Spending considerations</h3>
+    <p className="mb-4 text-sm text-ps-muted">
+      Additional purchasing evidence from reviewed announcements is shown below; it does not replace the existing Steam assessment.
+    </p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <article className="min-w-0 scroll-mt-6 rounded-xl border border-ps-border px-3 py-4 sm:px-4">
+        <h4 className="mb-2 text-lg font-bold leading-tight">In-game purchases</h4>
+        <ReportStatus state={purchase?.state??loot?.state??"insufficient_information"}
+          label={purchase?.chipLabel??loot?.chipLabel??"Not identified"}/>
+        <p className="mt-2 text-sm leading-relaxed text-ps-muted">
+          {purchase?.explanation??loot?.explanation??"No approved purchasing evidence in this research run."}
+        </p>
+        {all.length>0 && <ApprovedEvidenceDropdown items={all}/>}
+      </article>
+    </div>
   </section>;
 }
 function ReviewItem({finding, draft, review, onSave, busy}: {
@@ -161,8 +211,8 @@ export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: 
         <p className="text-sm text-ps-muted">{preview.approvedCount} approved · {preview.displayedCount} displayed · {preview.excludedCount} excluded</p>
         <p className="text-sm text-ps-muted">{preview.disclaimer}</p>
         <p className="text-sm font-semibold">Proposed additions only. The existing report statuses, concerns and evidence remain unchanged.</p>
-        <PreviewSection title="Online safety → Player communication" items={preview.sections.playerCommunication}/>
-        <PreviewSection title="Spending considerations" items={preview.sections.spendingConsiderations}/>
+        <CommunicationPreview items={preview.sections.playerCommunication}/>
+        <SpendingPreview items={preview.sections.spendingConsiderations}/>
       </section>}
       {run.findings.map((finding,index)=>{
         const review=run.reviews.find(r=>r.index===index);

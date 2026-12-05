@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildApprovedReportPreview, consolidateApprovedEvidence } from "../lib/aiApprovedReportPreview.ts";
 const newsUrl = gid => "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/"+gid;
 const base = {
@@ -86,4 +87,18 @@ test("exact duplicate approved excerpts are shown only once in Evidence", () => 
  const grouped=consolidateApprovedEvidence([item,item]);
  assert.equal(grouped.length,1);
  assert.equal(grouped[0].evidence.length,1);
+});
+
+test("private preview follows existing five-row communication and one-card spending report structures",()=>{
+  const component=readFileSync(new URL("../app/dev/ai/AiReviewPanel.tsx",import.meta.url),"utf8");
+  for (const label of ["In-game chat","Voice chat","Text chat","Proximity voice chat","Communication controls"]) {
+    assert.ok(component.includes('label:"'+label+'"'),"missing communication row "+label);
+  }
+  assert.match(component,/function CommunicationPreview/);
+  assert.match(component,/function SpendingPreview/);
+  assert.match(component,/<ApprovedEvidenceDropdown items=\{items\}\/>/);
+  assert.match(component,/<ApprovedEvidenceDropdown items=\{all\}\/>/);
+  assert.ok(!component.includes("PreviewSection"));
+  assert.match(component,/<ReportStatus state=\{row\.group\?\.state\?\?"insufficient_information"\}/);
+  assert.match(component,/className="grid gap-3 sm:grid-cols-2"/);
 });
