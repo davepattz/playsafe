@@ -22,7 +22,15 @@ export async function POST(request: Request) {
     if (!upstream.ok) throw new Error("steam_unavailable");
     const data = (await upstream.json())[String(body.appId)];
     if (!data?.success || data.data?.type !== "game" || typeof data.data.name !== "string") return Response.json({ error: "game_not_found" }, { status: 404, headers });
-    return Response.json(await geminiResearch.research({ appId: body.appId, title: data.data.name }), { headers });
+    const research = await geminiResearch.research({ appId: body.appId, title: data.data.name }) as {
+      model: string; findings: unknown[]; groundingEnabled: boolean; [key: string]: unknown;
+    };
+    // Persist only restricted research candidates. Never publish them to public assessments.
+    const saved = await v2Database<number>("rpc/ai_save_research", { body: {
+      p_app_id: body.appId, p_title: data.data.name, p_model: research.model,
+      p_findings: research.findings, p_grounding_enabled: research.groundingEnabled
+    } }).catch(() => null);
+    return Response.json({ ...research, researchId: saved, storageStatus: saved === null ? "unavailable" : "saved_for_manual_review" }, { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return Response.json({ error: /^(missing_api_key|invalid_model|diagnostic_limit|gemini_http_\d{3}|gemini_model_unavailable|gemini_grounding_unavailable|steam_unavailable)$/.test(message) ? message : "research_failed" }, { status: 503, headers });
