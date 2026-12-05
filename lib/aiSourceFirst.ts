@@ -79,14 +79,15 @@ export function validateSourceFirstFindings(input: unknown, documents: ResearchD
     const doc = byId.get(v.sourceId);
     const quote = textValue(v.quote);
     const matched = doc && comparable(quote).length >= 16 && comparable(doc.text).includes(comparable(quote));
+    const historicalWithoutContext = doc?.applicability === "historical_legacy_game" && !/2020|historical|cs:go|global offensive|previous version|legacy/i.test(v.claim);
     return [{
       category: v.category, claim: v.claim, platform: v.platform, sourceId: v.sourceId,
       sourceUrl: doc?.url ?? "", sourceType: doc?.provenance ?? "unknown",
       sourceField: doc?.field ?? "", retrievedAt: doc?.retrievedAt ?? "",
       publishedAt: doc?.publishedAt, applicability: doc?.applicability,
       supportingQuote: quote,
-      status: matched ? "source_quote_matched_unreviewed" : "unverified",
-      check: !doc ? "source_id_not_supplied" : matched ? "quote_matched_supplied_source_not_claim_verified" : "quote_not_in_supplied_source"
+      status: matched && !historicalWithoutContext ? "source_quote_matched_unreviewed" : "unverified",
+      check: !doc ? "source_id_not_supplied" : historicalWithoutContext ? "historical_source_not_current_evidence" : matched ? "quote_matched_supplied_source_not_claim_verified" : "quote_not_in_supplied_source"
     }];
   });
 }
