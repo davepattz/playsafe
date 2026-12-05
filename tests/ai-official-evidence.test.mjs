@@ -345,10 +345,10 @@ test("BG3 identified evidence separates covered romance, mature themes and onlin
  assert.equal(audit.alreadyCovered.length,4);
 });
 test("new verified source claims remain reviewable and unverified ones stay diagnostic-only",()=>{
- const docs=steamResearchDocuments(123456,{about_the_game:"Explore the coastal city to discover secret tunnels beneath the port."});
+ const docs=steamResearchDocuments(123456,{about_the_game:"Players can inspect and annotate a map of the harbour."});
  const extracted=validateSourceFirstFindings({findings:[
-   {category:"positive_gameplay",claim:"Explore secret tunnels beneath the city's port.",platform:"PC Steam",
-    sourceId:"steam:appdetails:about_the_game",quote:"Explore the coastal city to discover secret tunnels beneath the port."},
+   {category:"positive_gameplay",claim:"Players can inspect and annotate a map of the harbour.",platform:"PC Steam",
+    sourceId:"steam:appdetails:about_the_game",quote:"Players can inspect and annotate a map of the harbour."},
    {category:"romance",claim:"An unsupported relationship mechanic was inferred.",platform:"PC Steam",
     sourceId:"steam:appdetails:about_the_game",quote:"Romance with every character is possible"}
  ]},docs);
