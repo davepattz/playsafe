@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildApprovedReportPreview } from "../lib/aiApprovedReportPreview.ts";
+import { buildApprovedReportPreview, consolidateApprovedEvidence } from "../lib/aiApprovedReportPreview.ts";
 const newsUrl = gid => "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/"+gid;
 const base = {
  platform:"PC Steam",sourceType:"steam_news_api",
@@ -63,4 +63,27 @@ test("approved-but-unsupported loot box labels and regional scope removal are ex
  ]});
  assert.equal(result.displayedCount,1);
  assert.equal(result.sections.spendingConsiderations.length,0);
+});
+
+test("private report preview consolidates duplicate voice evidence under one warning chip", () => {
+  const result=buildApprovedReportPreview({appId:730,title:"Counter-Strike 2",findings,reviews});
+  const communications=consolidateApprovedEvidence(result.sections.playerCommunication);
+  const spending=consolidateApprovedEvidence(result.sections.spendingConsiderations);
+  assert.deepEqual(communications.map(group=>group.label),["Voice chat","Communication controls"]);
+  assert.equal(communications[0].state,"potential_concern");
+  assert.equal(communications[0].chipLabel,"Potential concern");
+  assert.equal(communications[0].evidence.length,2);
+  assert.equal(communications[1].state,"informational");
+  assert.equal(communications[1].chipLabel,"Control documented");
+  assert.equal(spending.length,1);
+  assert.equal(spending[0].state,"informational");
+  assert.equal(spending[0].chipLabel,"Regional information");
+  assert.match(spending[0].explanation,/does not establish randomised rewards/i);
+});
+test("exact duplicate approved excerpts are shown only once in Evidence", () => {
+ const result=buildApprovedReportPreview({appId:730,title:"Counter-Strike 2",findings,reviews});
+ const item=result.sections.playerCommunication[0];
+ const grouped=consolidateApprovedEvidence([item,item]);
+ assert.equal(grouped.length,1);
+ assert.equal(grouped[0].evidence.length,1);
 });
