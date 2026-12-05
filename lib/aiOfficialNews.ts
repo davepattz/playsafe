@@ -74,11 +74,13 @@ export function parseSteamNewsItems(payload: unknown, appId: number, retrievedAt
         typeof item.url !== "string") continue;
     let url: URL;
     try { url = new URL(item.url); } catch { continue; }
+    const storeLink = url.hostname === "store.steampowered.com" &&
+      url.pathname.startsWith("/news/app/" + appId + "/view/") &&
+      /^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname);
+    const communityLink = appId === 730 && url.hostname === "steamcommunity.com" &&
+      /^\/games\/(?:CSGO|730)\/announcements\/detail\/\d+\/?$/i.test(url.pathname);
     if (url.protocol !== "https:" || url.username || url.password || url.port ||
-        url.hostname !== "store.steampowered.com" ||
-        (!url.pathname.startsWith("/news/app/" + appId + "/view/") ||
-         !/^\/news\/app\/\d+\/view\/\d+\/?$/.test(url.pathname)) ||
-        url.href.length > 600) continue;
+        (!storeLink && !communityLink) || url.href.length > 600) continue;
     const text = cleanText(item.contents).slice(0, 4500);
     if (!relevant.test(text) || text.length < 100) continue;
     const timestamp = typeof item.date === "number" && item.date > 1200000000 &&
