@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ReportStatus } from "@/components/report/ReportSections";
 import { consolidateApprovedEvidence } from "@/lib/aiApprovedReportPreview";
 import { romanceOnlyEvidence } from "@/lib/aiFindingReview";
@@ -170,17 +170,14 @@ function ReviewItem({finding, draft, review, onSave, busy}: {
     </div>
   </article>;
 }
-export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId,currentRunId}: {
-  requiresKey:boolean; diagnosticKey:string; initialRunId:string; currentRunId?:string|null;
+export default function AiReviewPanel({requiresKey,diagnosticKey,initialRunId}: {
+  requiresKey:boolean; diagnosticKey:string; initialRunId:string;
 }) {
   const [id,setId]=useState(initialRunId);
   const [run,setRun]=useState<Run|null>(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [preview,setPreview]=useState<ApprovedPreview|null>(null);
-  useEffect(()=>{
-    if(currentRunId){setId(currentRunId);setRun(null);setPreview(null);setMessage("Latest saved research selected. Choose Load findings to review it.");}
-  },[currentRunId]);
   async function call(body:object) {
     const response=await fetch("/api/dev/ai/review",{
       method:"POST", headers:{
