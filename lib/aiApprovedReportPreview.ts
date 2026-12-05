@@ -121,7 +121,7 @@ export function buildApprovedReportPreview(input:{
       supportingQuote:finding.supportingQuote,
       sourceUrl:finding.sourceUrl,publishedAt:finding.publishedAt,
       scope:region?"regional_historical_announced":"historical_announced",
-      sourceLabel:"Valve announcement"
+      sourceLabel:steamRomance?"Steam developer description":"Valve announcement"
     };
     if (review.category in communicationLabels) communications.push(evidence);
     else if (review.category in spendingLabels) spending.push(evidence);
