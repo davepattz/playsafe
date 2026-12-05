@@ -1,4 +1,4 @@
-import { ASSESSMENT_RULES } from "./assessmentRules";
+import { ASSESSMENT_RULES } from "./assessmentRules.ts";
 import type { ResearchDocument, SourceFirstFinding } from "./aiSourceFirst";
 
 // Manually reviewed official source IDs; model outputs never control outbound URLs.
