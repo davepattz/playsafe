@@ -5,6 +5,7 @@ import { NONE_IDENTIFIED, REPORT_STATE_LABELS } from "@/lib/reportPresentation";
 import type { ReportState, reportFinding } from "@/lib/reportPresentation";
 import type { SteamAssessment } from "@/lib/assessmentEngine";
 import type { ApprovedPreviewEvidence } from "@/lib/aiApprovedReportPreview";
+import { conciseApprovedEvidence, type PublicOfficialEvidence } from "@/lib/aiPublicEvidenceSummary";
 
 type Category = SteamAssessment["categories"][number];
 const neutral = "bg-ps-neutral-bg text-ps-muted";
@@ -116,27 +117,18 @@ export function ReportExplanation({ explanation, explanationEvidence }: ReturnTy
   return <>{explanation.slice(0, start)}<strong>{label}</strong>{explanation.slice(start + label.length)}</>;
 }
 
-export function ReviewedOfficialEvidence({ evidence }: { evidence: ApprovedPreviewEvidence[] }) {
-  if (!evidence.length) return null;
-  const unique = [...new Map(evidence.map(item => [
-    item.category + "|" + item.sourceUrl + "|" + item.supportingQuote, item
-  ])).values()];
-  return <div className="mt-3 border-t border-ps-border pt-3 text-ps-muted">
-    <p className="mb-2 font-semibold">Reviewed Valve announcements</p>
-    <p className="mb-2">These announcements document features at publication, not necessarily their current availability.</p>
-    <ul className="list-disc space-y-3 pl-5">
-      {unique.map((item,index) => <li key={item.sourceUrl + ":" + index} className="break-words">
-        <p><strong>{item.label}:</strong> {item.claim}</p>
-        <p className="mt-1">{item.sourceLabel} · {item.publishedAt} ·{" "}
-          <a className="font-bold text-ps-accent underline" href={item.sourceUrl}
-            rel="noopener noreferrer" target="_blank">Official source</a></p>
-        <p className="mt-1">Original evidence: “{item.supportingQuote}”</p>
-        {item.scope === "regional_historical_announced" && <p className="mt-1">
-          Switzerland only; this does not establish worldwide availability or randomised paid rewards.
-        </p>}
-      </li>)}
-    </ul>
-  </div>;
+export function ReviewedOfficialEvidence({ evidence }: { evidence: PublicOfficialEvidence | undefined }) {
+  if (!evidence) return null;
+  return <span className="block mt-1 text-ps-muted">
+    {evidence.summary}. <span className="text-xs">Dated announcement evidence, not a current-feature verification.</span>
+    {" "} {evidence.sources.map((source,index) => <span key={source.url}>
+      {index>0 && " · "}
+      <a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-ps-accent underline">
+        Valve {source.publishedAt ?? "source"}
+      </a>
+    </span>)}
+    {evidence.regional && <span className="block text-xs">Region-specific; not evidence of worldwide availability.</span>}
+  </span>;
 }
 export function ReportFinding({ finding, presentation, supplementary = [], reviewedEvidence = [] }: {
   finding: Category; presentation: ReturnType<typeof reportFinding>;
@@ -151,6 +143,7 @@ export function ReportFinding({ finding, presentation, supplementary = [], revie
 }
 
 export function ReportEvidence({ evidence, coverage, supplementary = [], reviewedEvidence = [] }: { evidence: Category["evidence"]; coverage: string; supplementary?: IgdbContentEvidence[]; reviewedEvidence?: ApprovedPreviewEvidence[] }) {
+  const publicEvidence = conciseApprovedEvidence(reviewedEvidence);
   return <details className="mt-2 border-t border-ps-divider pt-1 text-sm">
     <summary className="min-h-11 cursor-pointer py-3 font-bold text-ps-accent">Evidence</summary>
     <p className="mb-2 text-ps-muted">{coverage}</p>
@@ -161,6 +154,7 @@ export function ReportEvidence({ evidence, coverage, supplementary = [], reviewe
         {item.sourceUrl && <a className="ml-1 font-bold text-ps-accent underline" href={item.sourceUrl}>{item.sourceName}</a>}
         {item.originalAdvice && <p className="mt-1 whitespace-pre-line text-ps-muted">Original rating advice: {item.originalAdvice}</p>}
         {item.exclusionReason && <p className="mt-1 text-ps-muted">Excluded from this finding. {item.exclusionReason}</p>}
+        {index===0 && publicEvidence.map(reviewed=><ReviewedOfficialEvidence key={reviewed.category} evidence={reviewed}/>)}
       </li>)}
     </ul>}
     {supplementary.length > 0 && <div className="mt-3 space-y-2 border-t border-ps-border pt-3 text-ps-muted">
@@ -177,6 +171,8 @@ export function ReportEvidence({ evidence, coverage, supplementary = [], reviewe
         })}
       </ul>
     </div>}
-    <ReviewedOfficialEvidence evidence={reviewedEvidence} />
+    {evidence.length === 0 && publicEvidence.length > 0 && <ul className="list-disc space-y-2 pl-5 text-sm">
+      {publicEvidence.map(item=><li key={item.category}><ReviewedOfficialEvidence evidence={item}/></li>)}
+    </ul>}
   </details>;
 }
