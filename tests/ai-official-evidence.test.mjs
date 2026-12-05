@@ -160,7 +160,7 @@ test("positive findings from official news aren't dismissed based on Steam's unr
  };
  assert.equal(excludeAlreadyCoveredFindings([item],docs).findings.length,1);
 });
-test("unverified AI positive gameplay claims are not mislabeled as already covered",()=>{
+test("unverified AI positive gameplay claims stay out of review while remaining visible in diagnostics",()=>{
  const docs=steamResearchDocuments(2142790,{about_the_game:"Customize your character to suit your style."});
  const item={
    category:"positive_gameplay",sourceType:"steam_appdetails",sourceField:"about_the_game",
@@ -168,8 +168,9 @@ test("unverified AI positive gameplay claims are not mislabeled as already cover
    status:"unverified",sourceId:"steam:appdetails:about_the_game"
  };
  const result=excludeAlreadyCoveredFindings([item],docs);
- assert.equal(result.findings.length,1);
+ assert.equal(result.findings.length,0);
  assert.equal(result.alreadyCovered.length,0);
+ assert.equal(result.coverageDecisions[0].coverage,"unverified");
 });
 
 test("Baldur's Gate 3 research #12 does not relabel content-display settings and Twitch integrations as positive gameplay", () => {
@@ -197,9 +198,11 @@ test("Baldur's Gate 3 research #12 does not relabel content-display settings and
   {category:"positive_gameplay",sourceId:"steam:appdetails:about_the_game",reason:"content_display_settings"},
   {category:"positive_gameplay",sourceId:"steam:appdetails:about_the_game",reason:"streaming_audience_integration"}
  ]);
- assert.deepEqual(result.alreadyCovered,[{category:"mature_themes",sourceId:"steam:appdetails:content_descriptors.notes"}]);
- assert.equal(result.findings.length,1);
- assert.equal(result.findings[0].category,"romance");
+ assert.deepEqual(result.alreadyCovered,[
+  {category:"mature_themes",sourceId:"steam:appdetails:content_descriptors.notes"},
+  {category:"romance",sourceId:"steam:appdetails:about_the_game"}
+ ]);
+ assert.equal(result.findings.length,0);
 });
 test("Steam mature-content note is only deduplicated for source-matched content-descriptor evidence",()=>{
  const docs=steamResearchDocuments(1086940,{content_descriptors:{notes:"It contains General Mature Content, and may include Nudity or Sexual Content."}});
@@ -212,7 +215,7 @@ test("Steam mature-content note is only deduplicated for source-matched content-
   category:"mature_themes",sourceId:"steam:appdetails:content_descriptors.notes"
  }]);
  assert.equal(excludeAlreadyCoveredFindings([{...note,sourceType:"steam_news_api",sourceField:"Update"}],docs).findings.length,1);
- assert.equal(excludeAlreadyCoveredFindings([{...note,status:"unverified"}],docs).findings.length,1);
+ assert.equal(excludeAlreadyCoveredFindings([{...note,status:"unverified"}],docs).findings.length,0);
  assert.equal(excludeAlreadyCoveredFindings([{...note,sourceField:"about_the_game"}],docs).findings.length,1);
 });
 test("genuine positive gameplay, ambiguous quotes and official update notes remain eligible for review",()=>{
@@ -227,7 +230,8 @@ test("genuine positive gameplay, ambiguous quotes and official update notes rema
  const result=excludeAlreadyCoveredFindings([good,streaming,news,unmatched],docs);
  assert.equal(result.notPositiveGameplay.length,0);
  assert.equal(result.findings.some(item=>item===news),true);
- assert.equal(result.findings.some(item=>item===unmatched),true);
+ assert.equal(result.findings.some(item=>item===unmatched),false);
+ assert.equal(result.coverageDecisions.find(item=>item.finding===unmatched)?.coverage,"unverified");
  assert.equal(result.alreadyCovered.length,1);
 });
 
@@ -253,12 +257,11 @@ test("audit preserves individually classified claims sharing the same Steam sour
  const audit=excludeAlreadyCoveredFindings(extracted,docs);
  assert.equal(extracted.length,4);
  assert.deepEqual(audit.coverageDecisions.map(({coverage})=>coverage),[
-   "new_finding","misclassified","misclassified","already_covered"
+   "already_covered","misclassified","misclassified","already_covered"
  ]);
- assert.equal(audit.findings.length,1);
- assert.equal(audit.findings[0].category,"romance");
+ assert.equal(audit.findings.length,0);
  assert.equal(audit.notPositiveGameplay.length,2);
- assert.equal(audit.alreadyCovered.length,1);
+ assert.equal(audit.alreadyCovered.length,2);
  assert.ok(audit.coverageDecisions.every((decision,i)=>decision.finding===extracted[i]));
 });
 test("audit keeps unmatched quotes unverified rather than calling them already covered",()=>{
@@ -271,7 +274,7 @@ test("audit keeps unmatched quotes unverified rather than calling them already c
  const audit=excludeAlreadyCoveredFindings(extracted,docs);
  assert.equal(audit.coverageDecisions[0].coverage,"unverified");
  assert.equal(audit.alreadyCovered.length,0);
- assert.equal(audit.findings.length,1);
+ assert.equal(audit.findings.length,0);
  assert.deepEqual(excludeAlreadyCoveredFindings([],docs).coverageDecisions,[]);
 });
 test("research v5 separates extraction and comparison, retains existing approved-only review write path",()=>{
@@ -283,7 +286,75 @@ test("research v5 separates extraction and comparison, retains existing approved
  assert.match(fs,/coverageComparison: \{/);
  assert.match(fs,/findings, alreadyCovered, notPositiveGameplay, parseStatus/);
  assert.match(api,/p_findings: research\.findings/);
- assert.match(api,/source_extraction_coverage_comparison_v5/);
+ assert.match(api,/source_extraction_coverage_comparison_v6/);
  assert.match(inspector,/Extraction and coverage comparison/);
  assert.match(inspector,/No evidence was extracted by Gemini/);
+});
+
+test("short Steam categories verify by full discrete label, never by partial text or invented label",()=>{
+ const docs=steamResearchDocuments(1086940,{
+   categories:[{description:"Online Co-op"},{description:"Single-player"},{description:"Steam Achievements"}]
+ });
+ const entries=[
+   ["Online Co-op","source_quote_matched_unreviewed"],
+   ["online co-op","source_quote_matched_unreviewed"],
+   ["Co-op","unverified"],
+   ["Online Co-op Extra","unverified"],
+   ["Online Co-op; Single-player","unverified"],
+   ["Invented Label","unverified"]
+ ];
+ for(const [quote,status] of entries){
+   const result=validateSourceFirstFindings({findings:[{
+     category:"online",claim:"Online cooperative play is available.",platform:"PC Steam",
+     sourceId:"steam:appdetails:categories",quote
+   }]},docs);
+   assert.equal(result[0].status,status,quote);
+ }
+ const short=validateSourceFirstFindings({findings:[{
+   category:"online",claim:"Online cooperative play is available.",platform:"PC Steam",
+   sourceId:"steam:appdetails:about_the_game",quote:"Online Co-op"
+ }]},[{...docs[0],id:"steam:appdetails:about_the_game",field:"about_the_game"}]);
+ assert.equal(short[0].status,"unverified");
+});
+test("BG3 identified evidence separates covered romance, mature themes and online co-op from unverified claims",()=>{
+ const docs=steamResearchDocuments(1086940,{
+   about_the_game:"Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond. What becomes of them is up to you, as you enter real, vibrant relationships with those you meet along the way. Will you allow love to shape your actions?",
+   categories:[{description:"Online Co-op"},{description:"Single-player"}],
+   content_descriptors:{notes:"It contains General Mature Content, and may include Nudity or Sexual Content."}
+ });
+ const extracted=validateSourceFirstFindings({findings:[
+   {category:"online",claim:"The game features online co-op multiplayer support.",platform:"PC Steam",
+    sourceId:"steam:appdetails:categories",quote:"Online Co-op"},
+   {category:"romance",claim:"The game describes romance across the Forgotten Realms.",platform:"PC Steam",
+    sourceId:"steam:appdetails:about_the_game",quote:"Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond."},
+   {category:"romance",claim:"Players can form relationships and love can influence their decisions.",platform:"PC Steam",
+    sourceId:"steam:appdetails:about_the_game",quote:"What becomes of them is up to you, as you enter real, vibrant relationships with those you meet along the way. Will you allow love to shape your actions?"},
+   {category:"mature_themes",claim:"General mature content is disclosed.",platform:"PC Steam",
+    sourceId:"steam:appdetails:content_descriptors.notes",quote:"It contains General Mature Content, and may include Nudity or Sexual Content."},
+   {category:"online",claim:"A fabricated online chat option exists.",platform:"PC Steam",
+    sourceId:"steam:appdetails:categories",quote:"Online voice chat enabled"}
+ ]},docs);
+ assert.equal(extracted.length,5);
+ assert.deepEqual(extracted.map(f=>f.status),[
+   "source_quote_matched_unreviewed","source_quote_matched_unreviewed","source_quote_matched_unreviewed","source_quote_matched_unreviewed","unverified"
+ ]);
+ const audit=excludeAlreadyCoveredFindings(extracted,docs);
+ assert.deepEqual(audit.coverageDecisions.map(x=>x.coverage),[
+   "already_covered","already_covered","already_covered","already_covered","unverified"
+ ]);
+ assert.equal(audit.findings.length,0);
+ assert.equal(audit.alreadyCovered.length,4);
+});
+test("new verified source claims remain reviewable and unverified ones stay diagnostic-only",()=>{
+ const docs=steamResearchDocuments(123456,{about_the_game:"Players can inspect and annotate a map of the harbour."});
+ const extracted=validateSourceFirstFindings({findings:[
+   {category:"positive_gameplay",claim:"Players can inspect and annotate a map of the harbour.",platform:"PC Steam",
+    sourceId:"steam:appdetails:about_the_game",quote:"Players can inspect and annotate a map of the harbour."},
+   {category:"romance",claim:"An unsupported relationship mechanic was inferred.",platform:"PC Steam",
+    sourceId:"steam:appdetails:about_the_game",quote:"Romance with every character is possible"}
+ ]},docs);
+ const audit=excludeAlreadyCoveredFindings(extracted,docs);
+ assert.equal(audit.findings.length,1);
+ assert.equal(audit.findings[0].status,"source_quote_matched_unreviewed");
+ assert.equal(audit.coverageDecisions[1].coverage,"unverified");
 });

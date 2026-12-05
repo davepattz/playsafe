@@ -310,3 +310,17 @@ test("explicit denials can exclude tags without relying on age limits", () => {
   const qualified = assess({ tags: [tag(4345)], developerMatureDisclosure: "No gore except in the optional mode." });
   assert.equal(category(qualified, "graphicViolence").state, "potential_concern");
 });
+
+test("Baldur's Gate 3 developer description establishes informational romance without inferring mature content", () => {
+  const result=assess({
+    appId:1086940,
+    aboutTheGame:"Whoever you choose to be, adventure, loot, battle and romance your way across the Forgotten Realms and beyond. What becomes of them is up to you, as you enter real, vibrant relationships with those you meet along the way. Will you allow love to shape your actions?"
+  });
+  const romance=category(result,"romance");
+  assert.equal(romance.state,"informational");
+  assert.ok(romance.evidence.some(item=>item.label.includes("romance your way")));
+  assert.ok(romance.evidence.some(item=>item.label.includes("love to shape your actions")));
+  assert.notEqual(category(result,"sexualContent").state,"significant_concern");
+  const negated=category(assess({aboutTheGame:"You cannot romance your way across the world."}),"romance");
+  assert.notEqual(negated.state,"informational");
+});

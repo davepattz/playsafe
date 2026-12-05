@@ -106,6 +106,8 @@ export const ASSESSMENT_RULES: AssessmentRules = {
     /\b(?:courtship|get married|propose marriage|(?:court|date) and marry|go on dates?|pursue (?:a )?romance)\b/i,
     /\btake [^.!?;]{1,55} (?:out )?on (?:(?:a|some|romantic|unlockable) )?dates?\b/i,
     /\b(?:date|court|romance|marry) (?:a |an |your |the |eligible |other |different |one of (?:the )?|\d+ )?(?:villagers?|characters?|companions?|bachelors?|bachelorettes?|love interests?|partners?|NPCs?)\b/i,
+    /\bromance your way\b/i,
+    /\bwill you allow love to shape your actions\b/i,
   ],
   officialAuthorities: ["acb", "oflc", "nzoflc", "esrb", "pegi", "usk", "dejus", "kgrb", "cero", "fpb", "mda", "csrr", "cadpa", "igrs", "agcom", "crl", "gmedia"],
   restrictedAustralianRatings: ["MA15", "R18", "RC"],
