@@ -26,15 +26,15 @@ export type SourceFirstFinding = {
 const allowedCategories = new Set(["voice_chat", "text_chat", "proximity_chat", "communication_controls", "online", "purchases", "loot_boxes", "ugc", "violence", "mature_themes", "romance", "positive_gameplay"]);
 function textValue(value: unknown): string {
   if (typeof value !== "string") return "";
-  return value.replace(/<script\\b[^>]*>[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[^>]*>[\\s\\S]*?<\\/style>/gi, " ")
+  return value.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]*>/g, " ")
     .replace(/&(?:nbsp|amp|quot|apos|lt|gt|#39);/gi, entity => ({
       "&nbsp;": " ", "&amp;": "&", "&quot;": '"', "&apos;": "'", "&lt;": "<", "&gt;": ">", "&#39;": "'"
     }[entity.toLowerCase()] ?? entity))
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\s+/g, " ").trim();
 }
-const comparable = (value: string) => value.replace(/\\s+/g, " ").toLowerCase().trim();
+const comparable = (value: string) => value.replace(/\s+/g, " ").toLowerCase().trim();
 
 export function steamResearchDocuments(appId: number, metadata: unknown, retrievedAt = new Date().toISOString()): ResearchDocument[] {
   if (!Number.isSafeInteger(appId) || appId < 1 || !metadata || typeof metadata !== "object" || Array.isArray(metadata)) return [];
